@@ -42,6 +42,8 @@ from app.schemas.privacy import (
     HealthDataDeleteRequest,
     PrivacyExportRequest,
 )
+from app.services.derived_data import purge_derived_results
+from app.services.plans import delete_user_plans
 from app.services.privacy_export import (
     collect_export_data,
     render_json_bytes,
@@ -58,7 +60,9 @@ _RequireKullanici = Annotated[User, Depends(require_role(Role.KULLANICI))]
 MAX_PROFILE_IDS_PER_REQUEST = 50
 
 
-async def _delete_health_records(db: AsyncSession, profile_ids: list[int]) -> int:
+async def _delete_health_records(
+    db: AsyncSession, user_id: int, profile_ids: list[int]
+) -> int:
     """Seçili profillerin sağlık kayıtlarını siler ve silinen satır sayısını döner.
 
     DB-6.1.8: çağıran uç bu işlemi tek transaction içinde yönetir; hata
@@ -68,6 +72,8 @@ async def _delete_health_records(db: AsyncSession, profile_ids: list[int]) -> in
         delete(HealthRecord).where(HealthRecord.profile_id.in_(profile_ids)),
         # Silinecek satırlar oturumda yüklü değil; oturum eşitlemesi gerekmez.
     )
+    # Sağlık verisinden türetilen uyum sonuçları da silinir (NFR-5.3.14).
+    await purge_derived_results(db, user_id, profile_ids)
     return int(result.rowcount or 0)
 
 
@@ -157,7 +163,9 @@ async def delete_health_data(
         profiles.append(profile)
 
     try:
-        deleted_count = await _delete_health_records(db, [p.id for p in profiles])
+        deleted_count = await _delete_health_records(
+            db, current_user.id, [p.id for p in profiles]
+        )
         await db.commit()
     except Exception:
         # DB-6.1.8 / A3: hata olursa rollback — hiçbir kayıt silinmez.
@@ -192,8 +200,8 @@ async def close_account(
 
     users satırı silinir; ON DELETE CASCADE profilleri (ve onlara bağlı
     sağlık kayıtları, kilo geçmişi), rızaları, yenileme/sıfırlama jetonu
-    kayıtlarını ve kara listeyi kaldırır. Fiş/plan/sohbet tabloları eklendiğinde
-    aynı CASCADE zinciri onları da kapsar (FR-4.9.8, BR-5.5.18). Jeton kayıtları
+    kayıtlarını, kara listeyi, fişleri, planları, sohbet ve yemek analizlerini kaldırır
+    (FR-4.9.8, BR-5.5.18). Jeton kayıtları
     silindiğinden oturum da sonlanmış olur.
     """
     if not payload.confirmed:
@@ -208,6 +216,8 @@ async def close_account(
     await verify_password_or_raise(db, current_user, payload.password)
 
     try:
+        # Plan tarifleri kullanıcıya CASCADE ile bağlı değildir; önce açıkça silinir.
+        await delete_user_plans(db, user_id)
         await db.execute(
             delete(User).where(User.id == user_id).execution_options(
                 synchronize_session=False

@@ -37,6 +37,8 @@ from app.schemas.consent import (
     HealthConsentWithdrawOut,
     HealthConsentWithdrawRequest,
 )
+from app.services.consent import get_active_health_consent
+from app.services.derived_data import purge_derived_results
 
 router = APIRouter(prefix="/consents", tags=["consents"])
 
@@ -54,21 +56,6 @@ def _as_utc(value: datetime | None) -> datetime | None:
     if value is None or value.tzinfo is not None:
         return value
     return value.replace(tzinfo=UTC)
-
-
-async def get_active_health_consent(db: AsyncSession, user_id: int) -> Consent | None:
-    """Kullanıcının geri çekilmemiş aktif sağlık açık rızasını döner."""
-    result = await db.execute(
-        select(Consent)
-        .where(
-            Consent.user_id == user_id,
-            Consent.consent_type == ConsentType.SAGLIK_ACIK_RIZA,
-            Consent.withdrawn_at.is_(None),
-        )
-        .order_by(Consent.given_at.desc(), Consent.id.desc())
-        .limit(1)
-    )
-    return result.scalar_one_or_none()
 
 
 async def require_health_consent(
@@ -234,6 +221,9 @@ async def withdraw_health_consent(
             delete(HealthRecord).where(HealthRecord.profile_id.in_(profile_ids_subq))
         )
         deleted_count = int(del_result.rowcount or 0)
+        # Sağlık verisinden türetilen uyum sonuçları da silinir (KVKK, NFR-5.3.14).
+        profile_ids = (await db.execute(profile_ids_subq)).scalars().all()
+        await purge_derived_results(db, current_user.id, profile_ids)
         await db.commit()
     except Exception:
         await db.rollback()
