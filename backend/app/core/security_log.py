@@ -2,15 +2,33 @@
 """Güvenlik günlüğü: giriş, başarısız giriş, kilit, çıkış, parola sıfırlama olayları.
 
 NFR-5.3.15: günlüklere sağlık verisi (alerji, kronik hastalık, ilaç) yazılmaz;
-bu modül yalnızca olay türü, kullanıcı kimliği ve zaman bilgisi yazar. Pilot
-bitiminden sonraki 30 gün içinde silme betiği Faz 16'da eklenir.
+bu modül yalnızca olay türü, kullanıcı kimliği ve zaman bilgisi yazar.
+SECURITY_LOG_FILE tanımlıysa olaylar ayrıca gece döndürülen dosyaya yazılır; pilot
+bitiminden sonraki 30 gün içinde scripts/pilot_cleanup.py bu dosyaları siler.
 """
 import json
 import logging
 from datetime import UTC, datetime
+from logging.handlers import TimedRotatingFileHandler
+from pathlib import Path
 from typing import Any
 
 security_logger = logging.getLogger("security")
+security_logger.setLevel(logging.INFO)
+
+
+def configure_security_log_file(path: str, retention_days: int = 90) -> None:
+    """Güvenlik olaylarını günlük döndürülen dosyaya da yazar (bir kez eklenir)."""
+    target = Path(path).resolve()
+    for handler in security_logger.handlers:
+        if isinstance(handler, TimedRotatingFileHandler) and Path(handler.baseFilename) == target:
+            return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    handler = TimedRotatingFileHandler(
+        target, when="midnight", backupCount=retention_days, encoding="utf-8", utc=True
+    )
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    security_logger.addHandler(handler)
 
 
 def log_security_event(event: str, user_id: int | None = None, **details: Any) -> None:

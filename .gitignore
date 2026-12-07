@@ -16,7 +16,7 @@ htmlcov/
 dist/
 build/
 
-# Node (admin/mobile — ileride)
+# Node (admin/mobile)
 node_modules/
 
 # Ara dosyalar
@@ -24,3 +24,6 @@ node_modules/
 *.sqlite3
 .DS_Store
 Thumbs.db
+
+# TypeScript artımlı derleme durumu
+*.tsbuildinfo

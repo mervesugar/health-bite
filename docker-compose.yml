@@ -23,6 +23,11 @@ services:
 
   backend:
     build: ./backend
+    # LLM/Vision/SMTP anahtarları kökteki .env'den okunur (dosya yoksa atlanır, NFR-5.3.9).
+    # Aşağıdaki "environment" değerleri .env'dekileri ezer (DB bağlantıları konteyner içi).
+    env_file:
+      - path: .env
+        required: false
     depends_on:
       db:
         condition: service_healthy
@@ -32,6 +37,8 @@ services:
       DATABASE_URL: postgresql+asyncpg://healthbite_app:${APP_PASSWORD:-app_pass}@db:5432/healthbite
       DATABASE_MIGRATION_URL: postgresql+psycopg2://healthbite_migrator:${MIGRATOR_PASSWORD:-migrator_pass}@db:5432/healthbite
       HEALTH_DATA_KEY: ${HEALTH_DATA_KEY:-}
+      RECEIPT_TMP_DIR: /tmp/healthbite-receipts
+      CORS_ALLOW_ORIGINS: '["http://localhost:5173"]'
     ports:
       - "8000:8000"
 

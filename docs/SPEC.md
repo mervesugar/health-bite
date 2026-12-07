@@ -42,7 +42,7 @@ Tam metin: `docs/isterler_raporu.txt`. Bu dosya ajanın hızlı yön bulması i�
 - Yedek: günlük şifreli tam yedek, 7 gün saklama. Silinen sağlık verisi yedeklerden ≤7 gün.
 
 ## 4. Veri modeli (Ek B'den; tablo adları İngilizce snake_case, alan anlamları rapordaki gibi)
-- `users` (id, email UNIQUE, password_hash, role, failed_login_count, locked_until, created_at)
+- `users` (id, email UNIQUE, password_hash, role, failed_login_count, locked_until, token_generation, created_at) — `token_generation` parola sıfırlama/rol değişiminde artar ve önceki tüm erişim jetonlarını geçersiz kılar (NFR-5.3.2).
 - `consents` = AcikRiza (user_id, consent_type [AYDINLATMA, SAGLIK_ACIK_RIZA], text_version, given_at, withdrawn_at)
 - `profiles` (id, user_id, name, birth_date, relation, height_cm, weight_kg, bmi, is_owner, declaration_given, guardian_declaration_given)
 - `weight_history` (profile_id, recorded_at, weight_kg, bmi)
@@ -51,7 +51,7 @@ Tam metin: `docs/isterler_raporu.txt`. Bu dosya ajanın hızlı yön bulması i�
 - `products` (id, barcode UNIQUE, name, brand, ingredients_text, allergens[], traces[], category, nutri_score, source [OFF, KULLANICI, YONETICI], verification_status [DOGRULANMAMIS, DOGRULANMIS, REDDEDILMIS], rejection_reason, fetched_at) + Türkçe aksan duyarsız arama indeksi (`unaccent` + `pg_trgm`).
 - `compat_rules` (id, rule_key, kind, condition, matched_ingredient, result_level, description, source, version, active, created_by, approved_by) — (rule_key, version) UNIQUE; created_by ≠ approved_by CHECK.
 - `compat_results` (id, profile_id, subject_type [URUN, FIS_SATIRI, YEMEK, TARIF], subject_id, result, reasons JSONB, rule_versions JSONB, created_at)
-- `receipts` (id, user_id, receipt_date, receipt_total, uploaded_at) + `receipt_lines` (receipt_id, read_name, price NULL, confidence, corrected, product_id NULL)
+- `receipts` (id, user_id, receipt_date, receipt_total, status [OKUNDU, ONAYLANDI], ocr_fallback, profile_ids, uploaded_at, confirmed_at) + `receipt_lines` (receipt_id, position, read_name, price NULL, confidence, corrected, product_id NULL, result) — mağaza adı/adres/kart/kasiyer alanı yoktur.
 - Tarama geçmişi ayrı tablo değil, `compat_results` kayıtlarından listelenir (Ek B, FR-4.4.9).
 - `meal_analyses`, `weekly_plans`, `plan_profiles` (plan ↔ profil çoka-çok), `plan_meals`, `recipes`, `shopping_lists`, `shopping_items`, `chat_messages`, `announcements` (+ `announcement_imports`), `audit_logs` (yönetici işlemleri, FR-4.11.12), `refresh_tokens` / `token_blacklist`, `idempotency_keys` (FR-4.13.10).
 
@@ -77,6 +77,12 @@ Kurallar sırası: alerjen içerikte → UYGUN_DEGIL; yalnızca "içerebilir" �
 11. **Öneri raporundaki "belge analizi"** (UC-3: "İlgili belge varsa belge analizi yapar") isterler raporuna alınmamış; uygulanmaz.
 12. **Parola değişimi (NFR-5.3.2):** ayrı bir "parola değiştir" FR'si yok; parola sıfırlama onayı parola değişimi sayılır ve tüm jetonları iptal eder.
 13. **HTTPS (NFR-5.3.7, CI-3.4.1):** yerelde HTTP; pilotta Render TLS sonlandırır, backend `X-Forwarded-Proto != https` olan istekleri reddeder.
+14. **Mobil çatı:** React Native, Expo (yönetilen iş akışı) ile; jetonlar `expo-secure-store` ile cihazın Keychain/Keystore'unda (react-native-keychain yerine). Geliştirmede Expo Go ile `EXPO_PUBLIC_API_URL` verilerek çalıştırılır.
+15. **Kural sürümü onayı (FR-4.11.10):** düzeltme yeni sürüm (ONAY_BEKLIYOR) olarak kaydedilir; önceki sürüm, yeni sürüm ikinci bir yönetici tarafından onaylanana kadar AKTIF kalır (motor onaysız kalmaz). Aynı kural için aynı anda tek bekleyen sürüm olabilir (409).
+16. **LLM yokken:** `LLM_API_KEY` boşsa yemek analizi, sohbet ve plan 503 `LLM_UNAVAILABLE` döner; sohbetin tıbbi soru ön süzgeci ve ürün uygunluğu (uyum motoru) LLM'siz çalışır. Her LLM çıktısı (tarif, yemek malzemesi) kullanıcıya gösterilmeden önce uyum motorundan geçer; plan tarifi "Uygun değil" çıkarsa en çok 3 kez yeniden üretilir, sonra "Uygun tarif bulunamadı" yazılır.
+17. **Plan saklama:** kullanıcı başına yalnızca son haftalık plan saklanır (FR-4.8.9).
+18. **Render'da DB rolü:** Render Postgres tek kullanıcı verdiği için pilotta `DATABASE_URL` ve `DATABASE_MIGRATION_URL` aynı bağlantıdır; yerel/Docker'da iki rol ayrımı korunur (karar 10). `postgres://` adresine sürücü öneki yapılandırmada eklenir.
+19. **Güvenlik günlüğü:** `SECURITY_LOG_FILE` tanımlıysa günlük döndürülen dosyaya yazılır; pilot bitiminden sonraki 30 gün içinde `scripts/pilot_cleanup.py` hesapları siler, işlem günlüğünde hesap bağını kaldırır ve günlük dosyalarını siler (NFR-5.3.15).
 
 ## 8. Yasal ve lisans (Bölüm 6.2)
 - LR-6.2.1–6.2.3 açık rıza, aydınlatma, yurt dışı aktarım; LR-6.2.4 teknik tedbirler = Bölüm 5.3; LR-6.2.5 alerjen adları Türk Gıda Kodeksi listesiyle aynı; LR-6.2.6 ilaç uyarıları yalnızca TİTCK KÜB/KT kaynaklı; LR-6.2.7 OFF verisi ODbL (görseller CC BY-SA), türetilen ürün veritabanı aynı lisansla paylaşılır ve ekranda kaynak gösterilir; LR-6.2.8 duyurular değiştirilmeden, kaynak ve tarihle.
