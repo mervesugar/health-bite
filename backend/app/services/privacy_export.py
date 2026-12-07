@@ -29,9 +29,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.i18n import t
+from app.models.chat import ChatMessage
 from app.models.consent import Consent, ConsentType
 from app.models.health_record import HealthRecord, HealthRecordKind, HealthRecordSource
+from app.models.meal import MealAnalysis
+from app.models.plan import PlanMeal, Recipe, ShoppingItem, ShoppingList, WeeklyPlan
 from app.models.profile import Profile, WeightHistory
+from app.models.receipt import Receipt, ReceiptLine
 from app.models.user import User
 from app.schemas.profile import istanbul_tz
 
@@ -184,10 +188,80 @@ async def collect_export_data(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for profile in profiles
         ],
-        # FR-4.9.6: fiş (Faz 11) ve plan (Faz 14) bölümleri; fazlar eklenince
-        # burası doldurulur. Şimdilik boş listelerle yer tutulur.
-        "fisler": [],
-        "planlar": [],
+        # FR-4.9.6: fişler, planlar, sohbet ve yemek analizleri.
+        **(await _collect_activity(db, user)),
+    }
+
+
+async def _collect_activity(db: AsyncSession, user: User) -> dict[str, Any]:
+    receipts = (await db.execute(
+        select(Receipt).where(Receipt.user_id == user.id).order_by(Receipt.id.asc())
+    )).scalars().all()
+    lines_by_receipt: dict[int, list[ReceiptLine]] = {}
+    if receipts:
+        for line in (await db.execute(
+            select(ReceiptLine).where(ReceiptLine.receipt_id.in_([r.id for r in receipts]))
+            .order_by(ReceiptLine.receipt_id, ReceiptLine.position)
+        )).scalars().all():
+            lines_by_receipt.setdefault(line.receipt_id, []).append(line)
+
+    plans = (await db.execute(
+        select(WeeklyPlan).where(WeeklyPlan.user_id == user.id).order_by(WeeklyPlan.id.asc())
+    )).scalars().all()
+    plan_items: list[dict[str, Any]] = []
+    for plan in plans:
+        rows = (await db.execute(
+            select(PlanMeal, Recipe).join(Recipe, Recipe.id == PlanMeal.recipe_id, isouter=True)
+            .where(PlanMeal.plan_id == plan.id).order_by(PlanMeal.day_index, PlanMeal.id)
+        )).all()
+        plan_items.append({
+            "olusturma_tarihi": _iso(plan.created_at),
+            "baslangic": plan.start_date.isoformat(),
+            "ogunler": [
+                {"gun": meal.day_index + 1, "ogun": meal.slot,
+                 "tarif": recipe.name if recipe else None,
+                 "malzemeler": recipe.ingredients if recipe else []}
+                for meal, recipe in rows
+            ],
+        })
+    shopping = (await db.execute(
+        select(ShoppingItem.name, ShoppingItem.checked)
+        .join(ShoppingList, ShoppingList.id == ShoppingItem.list_id)
+        .where(ShoppingList.user_id == user.id).order_by(ShoppingItem.id)
+    )).all()
+    messages = (await db.execute(
+        select(ChatMessage).where(ChatMessage.user_id == user.id).order_by(ChatMessage.id)
+    )).scalars().all()
+    meals = (await db.execute(
+        select(MealAnalysis).where(MealAnalysis.user_id == user.id).order_by(MealAnalysis.id)
+    )).scalars().all()
+    return {
+        "fisler": [
+            {
+                "fis_tarihi": r.receipt_date.isoformat() if r.receipt_date else None,
+                "toplam": float(r.receipt_total) if r.receipt_total is not None else None,
+                "yukleme_tarihi": _iso(r.uploaded_at),
+                "satirlar": [
+                    {"urun": line.read_name,
+                     "fiyat": float(line.price) if line.price is not None else None,
+                     "sonuc": line.result}
+                    for line in lines_by_receipt.get(r.id, [])
+                ],
+            }
+            for r in receipts
+        ],
+        "planlar": plan_items,
+        "alisveris_listesi": [{"ad": name, "alindi": checked} for name, checked in shopping],
+        "sohbet": [
+            {"rol": m.role, "mesaj": m.content, "kaynaklar": m.sources or [],
+             "tarih": _iso(m.created_at)}
+            for m in messages
+        ],
+        "yemek_analizleri": [
+            {"yemek": m.dish_name, "tahmini_icerik": m.ingredients,
+             "onaylanan_icerik": m.confirmed_ingredients, "tarih": _iso(m.created_at)}
+            for m in meals
+        ],
     }
 
 
@@ -405,9 +479,51 @@ def render_pdf_bytes(data: dict[str, Any]) -> bytes:
         else:
             story.append(Paragraph(escape(t("privacy.empty_section")), note_style))
 
-    # Fiş (Faz 11) ve plan (Faz 14) bölümleri
-    for section_key in ("receipts_section", "plans_section"):
-        story.append(Paragraph(escape(t(f"privacy.{section_key}")), heading_style))
+    # Fişler
+    story.append(Paragraph(escape(t("privacy.receipts_section")), heading_style))
+    receipt_rows = [
+        [
+            escape(item["fis_tarihi"] and _fmt_date(_parse_date(item["fis_tarihi"])) or "-"),
+            _fmt_num(item["toplam"]) if item["toplam"] is not None else "-",
+            escape(", ".join(line["urun"] for line in item["satirlar"])[:300] or "-"),
+        ]
+        for item in data["fisler"]
+    ]
+    if receipt_rows:
+        story.append(_grid_table(
+            [t("privacy.receipt_date"), t("privacy.receipt_total"), t("privacy.receipt_items")],
+            receipt_rows,
+        ))
+    else:
+        story.append(Paragraph(escape(t("privacy.empty_section")), note_style))
+
+    # Planlar
+    story.append(Paragraph(escape(t("privacy.plans_section")), heading_style))
+    plan_rows = [
+        [str(meal["gun"]), escape(t(f"privacy.slot_{meal['ogun'].lower()}")),
+         escape(meal["tarif"] or "-")]
+        for plan in data["planlar"] for meal in plan["ogunler"]
+    ]
+    if plan_rows:
+        story.append(_grid_table(
+            [t("privacy.plan_day"), t("privacy.plan_slot"), t("privacy.plan_recipe")], plan_rows
+        ))
+    else:
+        story.append(Paragraph(escape(t("privacy.empty_section")), note_style))
+
+    # Sohbet
+    story.append(Paragraph(escape(t("privacy.chat_section")), heading_style))
+    chat_rows = [
+        [_fmt_dt(_parse_iso(m["tarih"])), escape(t(f"privacy.role_{m['rol'].lower()}")),
+         escape(m["mesaj"][:400])]
+        for m in data["sohbet"]
+    ]
+    if chat_rows:
+        story.append(_grid_table(
+            [t("privacy.recorded_at"), t("privacy.chat_role"), t("privacy.chat_message")],
+            chat_rows,
+        ))
+    else:
         story.append(Paragraph(escape(t("privacy.empty_section")), note_style))
 
     doc.build(story)

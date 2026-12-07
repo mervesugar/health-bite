@@ -473,22 +473,21 @@ def test_options_and_has_rule_read_from_compat_rules_when_present(db_client):
     async def _seed_compat_rules():
         engine = db_client.app.state.test_engine
         async with engine.begin() as conn:
+            # Faz 7: compat_rules gerçek tablo; onaylı (approved_by dolu) satırlar eklenir.
+            approver = (await conn.execute(text("SELECT MIN(id) FROM users"))).scalar_one()
             await conn.execute(
                 text(
-                    "CREATE TABLE IF NOT EXISTS compat_rules ("
-                    "id INTEGER PRIMARY KEY, "
-                    "kind VARCHAR(32) NOT NULL, "
-                    "condition VARCHAR(120) NOT NULL, "
-                    "active BOOLEAN NOT NULL)"
-                )
-            )
-            await conn.execute(
-                text(
-                    "INSERT INTO compat_rules (kind, condition, active) VALUES "
-                    "('KRONIK_HASTALIK', 'Hipertansiyon', 1), "
-                    "('KRONIK_HASTALIK', 'PasifHastalik', 0), "
-                    "('ILAC', 'Varfarin', 1)"
-                )
+                    "INSERT INTO compat_rules (rule_key, kind, condition, matched_ingredient, "
+                    "result_level, description, source, version, status, active, approved_by) "
+                    "VALUES "
+                    "('t-hiper', 'KRONIK_HASTALIK', 'Hipertansiyon', 'tuz', 'DIKKAT', 'a', 'k', "
+                    "1, 'AKTIF', 1, :u), "
+                    "('t-pasif', 'KRONIK_HASTALIK', 'PasifHastalik', 'x', 'DIKKAT', 'a', 'k', "
+                    "1, 'PASIF', 0, NULL), "
+                    "('t-varf', 'ILAC', 'Varfarin', 'ispanak', 'DIKKAT', 'a', 'k', "
+                    "1, 'AKTIF', 1, :u)"
+                ),
+                {"u": approver},
             )
 
     _run_db(db_client, _seed_compat_rules())

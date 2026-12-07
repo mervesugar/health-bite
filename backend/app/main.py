@@ -6,6 +6,10 @@ OpenAPI (Swagger) belgesinde yer alır (NFR-5.4.11, /docs). CI-3.4.2: gövdeler 
 JSON. Ara katmanlar: gövde boyutu sınırı (CI-3.4.5) ve varsayılan istek sınırı
 (NFR-5.3.10, 60/dk). Hata biçimi CI-3.4.6'daki ortak JSON gövdesidir.
 """
+import asyncio
+import contextlib
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,8 +20,11 @@ from app.api.v1 import api_v1_router
 from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import get_settings
 from app.core.errors import error_body, register_exception_handlers
+from app.core.https import HttpsOnlyMiddleware
 from app.core.i18n import t
 from app.core.rate_limit import client_key, state
+from app.core.security_log import configure_security_log_file
+from app.receipts import storage
 
 
 class DefaultRateLimitMiddleware(BaseHTTPMiddleware):
@@ -39,10 +46,26 @@ class DefaultRateLimitMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """NFR-5.3.13: geçici fiş görsellerini 5 dk içinde silen temizleyici arka planda çalışır."""
+    storage.cleanup_stale()
+    task = asyncio.create_task(storage.cleanup_loop())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.SECURITY_LOG_FILE:
+        configure_security_log_file(settings.SECURITY_LOG_FILE)
     # NFR-5.4.11: /docs Swagger UI açık; OpenAPI belgesi tüm uçları listeler.
     app = FastAPI(
+        lifespan=lifespan,
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         docs_url="/docs",
@@ -50,7 +73,7 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
     )
 
-    # CORS yalnızca panel alan adıyla (Faz 8'de doldurulur).
+    # CORS yalnızca yönetici paneli alan adıyla (SPEC §5).
     if settings.CORS_ALLOW_ORIGINS:
         app.add_middleware(
             CORSMiddleware,
@@ -62,6 +85,10 @@ def create_app() -> FastAPI:
     app.add_middleware(DefaultRateLimitMiddleware)
     # CI-3.4.5: görüntü uçları 10 MB, diğerleri 1 MB → 413.
     app.add_middleware(BodySizeLimitMiddleware)
+
+    # NFR-5.3.7: en dışta HTTPS denetimi (üretimde).
+    if settings.REQUIRE_HTTPS:
+        app.add_middleware(HttpsOnlyMiddleware)
 
     register_exception_handlers(app)
 

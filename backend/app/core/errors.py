@@ -10,6 +10,7 @@ import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -54,6 +55,7 @@ class AppException(Exception):
         field: str | None = None,
         headers: dict[str, str] | None = None,
         message_kwargs: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(code)
         self.status_code = status_code
@@ -63,15 +65,21 @@ class AppException(Exception):
         self.headers = headers
         # i18n mesajındaki yer tutucular (örn. kalan kilit saniyesi, NFR-5.3.3).
         self.message_kwargs = message_kwargs or {}
+        # Ortak gövdeye eklenen ek alanlar (örn. FR-4.11.3 çakışmada mevcut ürün).
+        self.extra = extra or {}
 
 
 def _as_json(status_code: int, code: str, message_key: str, field: str | None = None,
              headers: dict[str, str] | None = None,
-             message_kwargs: dict[str, Any] | None = None) -> JSONResponse:
+             message_kwargs: dict[str, Any] | None = None,
+             extra: dict[str, Any] | None = None) -> JSONResponse:
     # CI-3.4.2: gövdeler UTF-8 JSON.
     return JSONResponse(
         status_code=status_code,
-        content=error_body(code, t(message_key, **(message_kwargs or {})), field),
+        content={
+            **error_body(code, t(message_key, **(message_kwargs or {})), field),
+            **(extra or {}),
+        },
         headers=headers or {},
     )
 
@@ -81,7 +89,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
         return _as_json(
             exc.status_code, exc.code, exc.message_key, exc.field, exc.headers,
-            exc.message_kwargs,
+            exc.message_kwargs, jsonable_encoder(exc.extra),
         )
 
     @app.exception_handler(StarletteHTTPException)
@@ -105,6 +113,9 @@ def register_exception_handlers(app: FastAPI) -> None:
             "password_policy": "errors.password_policy",
             "consent_required": "errors.consent_required",
             "invalid_email": "errors.validation",
+            "subject_required": "errors.subject_required",
+            "invalid_barcode": "errors.invalid_barcode",
+            "invalid_allergen": "errors.invalid_allergen",
         }
         message_key = "errors.validation"
         field: str | None = None

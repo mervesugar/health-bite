@@ -1,0 +1,18 @@
+ORNEK MARKET GIDA A.S.
+ATATURK MAH. CUMHURIYET CAD. NO:12
+KADIKOY/ISTANBUL
+TEL: 0216 000 00 00
+KADIKOY V.D. 1234567890
+TARIH: 05.11.2026      SAAT: 14:35
+FIS NO: 0042
+SUT 1L TAM YAGLI        %1    *24,90
+2 AD X 12,50
+CIKOLATA SUTLU 80G      %10   *25,00
+0,535 KG X 89,90
+DOMATES                 %1    *48,10
+EKMEK TAM BUGDAY        %1    *15,00
+TOPKDV                        *8,50
+TOPLAM                        *113,00
+NAKIT                         *120,00
+PARA USTU                     *7,00
+KASIYER: AYSE

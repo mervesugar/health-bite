@@ -36,7 +36,43 @@
     "health_record_exists": "Bu sağlık kaydı seçilen profilde zaten bulunuyor.",
     "consent_withdraw_confirmation_required": "Açık rızayı geri çekmek için işlemin geri alınamayacağını onaylamanız gerekir.",
     "privacy_confirmation_required": "Bu işlem geri alınamaz. Devam etmek için işlemin geri alınamayacağını onaylamanız gerekir.",
-    "privacy_profile_ids_required": "En az bir ve en fazla 50 profil seçmelisiniz."
+    "privacy_profile_ids_required": "En az bir ve en fazla 50 profil seçmelisiniz.",
+    "invalid_barcode": "Barkod numarası yalnızca rakamlardan oluşmalı ve 8, 12 veya 13 haneli olmalıdır.",
+    "product_not_found": "Ürün bulunamadı. Ürünü ad, marka ve alerjen bilgisiyle ekleyebilirsiniz.",
+    "off_unavailable": "Ürün bilgisi şu anda alınamıyor. Lütfen biraz sonra tekrar deneyin.",
+    "invalid_image": "Görüntü okunamadı. Yalnızca JPEG veya PNG biçiminde görüntü yükleyebilirsiniz.",
+    "barcode_unreadable": "Barkod okunamadı. Barkod numarasını elle girebilirsiniz.",
+    "not_food_code": "Bu kod bir gıda ürününe ait değil.",
+    "product_name_required": "Ürün adı boş bırakılamaz ve en fazla 200 karakter olabilir.",
+    "barcode_exists": "Bu barkodla kayıtlı bir ürün zaten var.",
+    "search_min_3": "Arama için en az 3 karakter girin.",
+    "subject_required": "Değerlendirme için bir ürün ya da içerik listesi göndermelisiniz.",
+    "csv_encoding": "Dosya okunamadı. CSV dosyasını UTF-8 olarak kaydedip tekrar deneyin.",
+    "csv_invalid_date": "{row}. satırdaki duyuru tarihi geçersiz. GG.AA.YYYY biçiminde girin.",
+    "csv_empty": "Dosyada aktarılacak duyuru satırı yok.",
+    "csv_missing_column": "Dosyada zorunlu \"{column}\" sütunu eksik. Dosya aktarılmadı; önceki liste korundu.",
+    "csv_missing_value": "{row}. satırda \"{column}\" değeri boş. Dosya aktarılmadı; önceki liste korundu.",
+    "csv_too_many_rows": "Dosya en çok {max} satır içerebilir.",
+    "reason_required": "Ret gerekçesi zorunludur (en az 3 karakter).",
+    "rule_source_required": "Kaynak alanı zorunludur. Kaynağı olmayan kural kaydedilmez.",
+    "rule_drug_level": "İlaç–gıda etkileşimi kuralları yalnızca \"Dikkat\" düzeyinde olabilir.",
+    "rule_drug_source": "İlaç kurallarının kaynağı TİTCK KÜB/KT olmalıdır.",
+    "rule_key_exists": "Bu kural anahtarı zaten kullanılıyor. Mevcut kuralı düzenleyin.",
+    "rule_pending_exists": "Bu kuralın onay bekleyen bir sürümü var. Önce o sürüm onaylanmalıdır.",
+    "rule_self_approval": "Kendi girdiğiniz kuralı onaylayamazsınız. Kural başka bir yönetici tarafından onaylanmalıdır.",
+    "rule_not_pending": "Bu kural sürümü onay beklemiyor.",
+    "rule_not_found": "Kural bulunamadı.",
+    "search_min_2": "Arama için en az 2 karakter girin.",
+    "announcement_not_found": "Duyuru bulunamadı.",
+    "receipt_not_found": "Fiş bulunamadı.",
+    "receipt_lines_required": "Onaylamak için en az bir ürün satırı olmalıdır.",
+    "llm_unavailable": "Yapay zekâ servisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin; barkod ve fiş özellikleri çalışmaya devam eder.",
+    "llm_invalid": "Yanıt doğrulanamadığı için gösterilmedi. Lütfen tekrar deneyin.",
+    "llm_quota": "Bugünkü yapay zekâ kullanım sınırınıza ulaştınız. Yarın tekrar deneyebilirsiniz.",
+    "chat_length": "Soru 1 ile 500 karakter arasında olmalıdır.",
+    "profile_required": "En az bir aile üyesi seçin.",
+    "plan_health_missing": "Şu üyelerin sağlık bilgisi yok: {names}. Plan bu üyeler için kısıtlamasız hazırlanacak. Devam etmek için onaylayın.",
+    "https_required": "Bağlantı güvenli değil. Uygulamaya yalnızca HTTPS üzerinden erişilebilir."
   },
   "health": {
     "ok": "Sistem çalışıyor."
@@ -121,7 +157,21 @@
     "source_elle": "Elle giriş",
     "health_data_deleted": "Seçilen profillere ait sağlık bilgileri kalıcı olarak silindi: {profiles}",
     "no_health_data": "Silinecek sağlık bilgisi bulunmuyor.",
-    "account_closed": "Hesabınız ve hesabınıza bağlı tüm veriler kalıcı olarak silindi."
+    "account_closed": "Hesabınız ve hesabınıza bağlı tüm veriler kalıcı olarak silindi.",
+    "receipt_date": "Fiş tarihi",
+    "receipt_total": "Toplam (TL)",
+    "receipt_items": "Ürünler",
+    "plan_day": "Gün",
+    "plan_slot": "Öğün",
+    "plan_recipe": "Tarif",
+    "slot_kahvalti": "Kahvaltı",
+    "slot_ogle": "Öğle",
+    "slot_aksam": "Akşam",
+    "chat_section": "Sohbet geçmişi",
+    "chat_role": "Gönderen",
+    "chat_message": "Mesaj",
+    "role_kullanici": "Siz",
+    "role_asistan": "Asistan"
   },
   "auth": {
     "logout_success": "Çıkış yapıldı.",
@@ -129,5 +179,90 @@
     "password_changed": "Parolanız değiştirildi. Tüm oturumlarınız kapatıldı; lütfen yeni parolanızla giriş yapın.",
     "reset_email_subject": "Health Bite — Parola Sıfırlama",
     "reset_email_body": "Parolanızı sıfırlamak için aşağıdaki bağlantıyı kullanın. Bağlantı 30 dakika geçerlidir ve tek kullanımlıktır.\n\n{reset_url}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz."
+  },
+  "products": {
+    "off_source_note": "Kaynak: Open Food Facts (ODbL)",
+    "unverified_label": "Doğrulanmamış ürün"
+  },
+  "compat": {
+    "disclaimer": "Tıbbi tavsiye değildir, doktorunuza veya eczacınıza danışınız.",
+    "pharmacist_advice": "Eczacınıza danışınız.",
+    "add_health_info": "Sağlık bilgisi ekleyin.",
+    "note_unverified": "Bu ürün henüz doğrulanmadı; bu nedenle \"Uygun\" sonucu verilmez.",
+    "missing_ingredients": "Ürünün içerik ve alerjen bilgisi eksik.",
+    "no_alternative": "Uygun alternatif bulunamadı.",
+    "result_uygun": "Uygun",
+    "result_dikkat": "Dikkat",
+    "result_uygun_degil": "Uygun değil",
+    "kind_alerji": "Alerji",
+    "kind_kronik_hastalik": "Kronik hastalık",
+    "kind_ilac": "İlaç"
+  },
+  "anonymizer": {
+    "label_allergy": "{value} alerjisi var",
+    "label_chronic": "{value} var",
+    "label_drug": "{value} etken maddeli ilaç kullanıyor"
+  },
+  "seed": {
+    "source_codex": "Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği, Ek-1 (sentetik örnek kural)",
+    "source_titck": "TİTCK onaylı Kısa Ürün Bilgisi / Kullanma Talimatı (sentetik örnek kural)",
+    "allergen_description": "Bu alerjen ürünün içeriğinde yer alıyor.",
+    "celiac_description": "Gluten içeren tahıllar çölyak için uygun değildir.",
+    "lactose_description": "Laktoz içeren ürünler laktoz intoleransında rahatsızlık yaratabilir.",
+    "diabetes_description": "Eklenmiş şeker içeriyor; kan şekeri açısından dikkat edilmesi önerilir.",
+    "hypertension": "Hipertansiyon",
+    "hypertension_description": "Tuz/sodyum içeriyor; tansiyon açısından dikkat edilmesi önerilir.",
+    "warfarin": "Varfarin",
+    "warfarin_description": "K vitamini yönünden zengin besinler bu ilacın etkisini değiştirebilir.",
+    "atorvastatin": "Atorvastatin",
+    "atorvastatin_description": "Greyfurt bu ilacın kandaki düzeyini artırabilir."
+  },
+  "admin": {
+    "import_done": "{count} duyuru aktarıldı; önceki liste yenisiyle değiştirildi.",
+    "db_size_warning": "Veritabanı boyutu {size_mb} MB. 1 GB planın %70 sınırı (700 MB) aşıldı."
+  },
+  "announcements": {
+    "source_name": "T.C. Tarım ve Orman Bakanlığı – Taklit veya Tağşiş Yapılan Gıdalar",
+    "batch_note": "Elinizdeki ürün farklı bir partiye ait olabilir."
+  },
+  "receipts": {
+    "no_lines": "Fişte ürün satırı okunamadı. Fişi düz bir zeminde, iyi ışıkta ve tamamı görünecek şekilde yeniden çekin.",
+    "deleted": "Fiş silindi."
+  },
+  "meals": {
+    "estimate_note": "Bu sonuç bir tahmindir. Malzemeleri kontrol edip düzeltin; değerlendirme yalnızca onayladığınız listeyle yapılır.",
+    "unrecognized": "Yemek tanınamadı. Malzemeleri elle girebilir veya daha net bir fotoğraf çekebilirsiniz.",
+    "default_name": "Yemek"
+  },
+  "chat": {
+    "medical_refusal": "Bu konuda doktorunuza veya eczacınıza danışınız. Tanı, tedavi veya ilaç dozu hakkında yanıt veremem.",
+    "emergency": "Acil bir durumdaysanız hemen 112'yi arayın.",
+    "out_of_scope": "Yalnızca gıda ve beslenme sorularını yanıtlayabiliyorum.",
+    "no_source": "Bu soru için güvenilir bir kaynak bulamadım.",
+    "no_labels": "sağlık bilgisi paylaşılmadı",
+    "product_header": "{product}: {result}",
+    "product_line": "{name}: {result} – {reasons}",
+    "product_line_no_info": "{name}: değerlendirme için sağlık bilgisi ekleyin",
+    "no_restriction": "kısıtlama bulunmadı",
+    "no_result": "değerlendirme yapılamadı",
+    "product_context": "Soru şu ürünle ilgili: {name}. İçindekiler: {ingredients}.",
+    "cleared": "Sohbet geçmişi silindi.",
+    "family_member": "aile üyem"
+  },
+  "plans": {
+    "draft_note": "Bu plan bir taslaktır. Tarifler uyum kontrolünden geçmiştir; tıbbi tavsiye değildir.",
+    "not_found": "Uygun tarif bulunamadı",
+    "no_items": "fiş verisi yok, yaygın mevsim ürünlerini kullan",
+    "item_deleted": "Madde listeden silindi."
+  },
+  "scripts": {
+    "password_prompt": "Parola: ",
+    "admin_created": "{email}: yönetici hesabı oluşturuldu.",
+    "admin_promoted": "{email}: hesap yönetici yapıldı; açık oturumlar kapatıldı.",
+    "pilot_cleanup_done": "Pilot temizliği tamamlandı: {users} hesap silindi, {logs} işlem günlüğü kaydı anonimleştirildi, {files} güvenlik günlüğü dosyası silindi.",
+    "pilot_cleanup_dry_run": "Deneme çalıştırması: {users} hesap silinecek, {logs} işlem günlüğü kaydı anonimleştirilecek, {files} güvenlik günlüğü dosyası silinecek.",
+    "seed_load_done": "Yük verisi eklendi: {products} ürün, {lines} fiş satırı.",
+    "pilot_not_ended": "Pilot henüz bitmedi ({date}); temizlik pilot bitişinden sonra yapılır.",
+    "pilot_cleanup_late": "Pilot bitişinden bu yana {days} gün geçti; temizlik 30 gün içinde yapılmalıydı."
   }
 }

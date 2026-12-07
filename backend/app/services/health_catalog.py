@@ -8,13 +8,13 @@ compat_rules tablosundan okunur (Faz 4'te tablo henüz boş/oluşturulmamış ol
 FR-4.2.8: çölyak, laktoz intoleransı ve diyabet için yalnızca öneri dönen
 hazır profil şablonları (kaydetmez).
 """
-import unicodedata
 from dataclasses import dataclass
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.i18n import t
+from app.core.text import normalize_tr
 from app.models.health_record import HealthRecordKind, HealthRecordSource
 
 # Türk Gıda Kodeksi Ek-1 (14 alerjen) — görüntüleme metinleri tr.json'dan okunur (LOC-6.3.2).
@@ -35,18 +35,6 @@ TURKISH_FOOD_CODEX_ALLERGEN_KEYS: tuple[str, ...] = (
     "yumusakcalar",
 )
 
-_TR_FOLD = str.maketrans({"İ": "i", "I": "ı"})
-
-
-def normalize_tr(text: str) -> str:
-    """LOC-6.3.6: Türkçe büyük/küçük harf ve aksan duyarsız karşılaştırma."""
-    folded = text.strip().translate(_TR_FOLD).casefold()
-    nfkd = unicodedata.normalize("NFKD", folded)
-    without_marks = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
-    # Noktasız ı -> i eşlemesi arama/eşleştirme tutarlılığı içindir.
-    return " ".join(without_marks.replace("ı", "i").split())
-
-
 @dataclass(frozen=True)
 class AllergenOption:
     key: str
@@ -59,6 +47,17 @@ def get_codex_allergens() -> list[AllergenOption]:
         AllergenOption(key=key, name=t(f"health_info.allergens.{key}"))
         for key in TURKISH_FOOD_CODEX_ALLERGEN_KEYS
     ]
+
+
+def codex_allergen_key(raw_value: str) -> str | None:
+    """Girdiyi (anahtar veya Türkçe ad) Kodeks alerjen anahtarına çözer (LR-6.2.5)."""
+    normalized = normalize_tr(raw_value)
+    if not normalized:
+        return None
+    for option in get_codex_allergens():
+        if normalized in (normalize_tr(option.key), normalize_tr(option.name)):
+            return option.key
+    return None
 
 
 def resolve_codex_allergen(raw_value: str) -> str | None:

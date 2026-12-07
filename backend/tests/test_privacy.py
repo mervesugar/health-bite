@@ -331,7 +331,7 @@ def test_delete_health_data_rollback_on_error(db_client, monkeypatch):
         db_client, "rollback-kvkk@example.com"
     )
 
-    async def _failing_delete(db, profile_ids):
+    async def _failing_delete(db, user_id, profile_ids):
         raise RuntimeError("simule-edilen-silme-hatasi")
 
     monkeypatch.setattr("app.api.v1.privacy._delete_health_records", _failing_delete)

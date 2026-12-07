@@ -1,0 +1,8 @@
+DENEME HIPERMARKET
+SUBE: MERKEZ
+01-12-2026
+ZEYTINYAGI 5L          %1    *1.249,90
+FINDIK KAVRULMUS 1KG   %1    *689,00
+BAL SUZME 850G         %1    *315,50
+POSET                  %20   *0,25
+TOPLAM                       *2.254,65

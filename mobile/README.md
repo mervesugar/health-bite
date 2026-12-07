@@ -1,8 +1,40 @@
 # mobile/ — Health Bite Mobil Uygulaması (React Native + TypeScript 5)
 
-Mobil uygulama Faz 9'da kurulacaktır.
+Expo SDK 58 (React Native 0.88, React 19) ile yazılmıştır. Jetonlar `expo-secure-store`
+ile cihazın güvenli deposunda (iOS Keychain / Android Keystore) tutulur (SI-3.3.7).
 
 - Uygulama, verilere **yalnızca backend API** üzerinden erişir; veritabanına ve dış
   servislere doğrudan bağlanmaz (SI-3.3.1).
 - Tüm uçlar `/api/v1` önekli FastAPI API'sidir (SI-3.3.2).
-- Uygulama metinleri `mobile/src/i18n/tr.json` içinde tutulur (LOC-6.3.2).
+- Uygulama metinleri `src/i18n/tr.json` içinde tutulur (LOC-6.3.2).
+
+## Çalıştırma
+
+```bash
+cd mobile
+npm install
+# Telefon ve bilgisayar aynı ağda olmalı; adres bilgisayarın yerel IP'si:
+EXPO_PUBLIC_API_URL=http://192.168.1.20:8000 npx expo start
+```
+
+Telefonda **Expo Go** uygulamasıyla terminaldeki QR kodu okutun. Android emülatörde
+adres `http://10.0.2.2:8000` olur. Windows PowerShell'de:
+`$env:EXPO_PUBLIC_API_URL="http://192.168.1.20:8000"; npx expo start`
+
+## Denetimler
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm test            # jest-expo: belirteç kontrastı, biçimler, barkod, dil dosyası, bileşenler
+```
+
+## Klasörler
+
+| Klasör | İçerik |
+|---|---|
+| `src/api` | axios istemcisi (401'de yenileme, Idempotency-Key), uç noktalar, tipler |
+| `src/auth` | oturum ve profil bağlamları, güvenli jeton deposu |
+| `src/components` | UI_SPEC §3 ortak bileşenleri (UyumRozeti, BuyukSonucKarti, TibbiUyari…) |
+| `src/screens` | E1–E10 ve ayrıntı ekranları |
+| `src/navigation` | kök gezinme ve 5 sekmeli alt gezinme |
+| `src/dev` | yalnızca geliştirme kipinde açılan bileşen galerisi |

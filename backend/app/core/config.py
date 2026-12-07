@@ -2,6 +2,7 @@
 """Uygulama yapılandırması. Tüm sırlar ortam değişkeninden (.env) okunur, koda gömülmez."""
 from functools import lru_cache
 
+from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MB = 1024 * 1024
@@ -16,6 +17,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "Health Bite"
     APP_VERSION: str = "0.1.0"
     ENVIRONMENT: str = "local"  # local | production
+    # NFR-5.3.7 / CI-3.4.1: üretimde true; X-Forwarded-Proto https olmayan istek reddedilir.
+    REQUIRE_HTTPS: bool = False
 
     # Veritabanı — SI-3.3.8 / DB-6.1.10: uygulama DML rolüyle, migration DDL rolüyle bağlanır.
     # DB-6.1.9: zaman damgaları UTC saklanır (timestamaptz), istemcide Europe/Istanbul gösterilir.
@@ -44,12 +47,60 @@ class Settings(BaseSettings):
         "/api/v1/meals/analyze",
     ]
 
-    # Dış servisler (TBD-6.4.5 / NFR-5.4.12) — anahtarlar yanıtta asla istemciye gitmez (SI-3.3.3).
-    LLM_PROVIDER: str = "openai"
-    LLM_MODEL: str = ""
-    LLM_BASE_URL: str = ""
-    LLM_API_KEY: str = ""
+    # Dış servis anahtarları yanıtta asla istemciye gitmez (SI-3.3.3).
+
+    # Open Food Facts — SI-3.3.4/3.3.5, CI-3.4.11: 5 sn zaman aşımı, 30 gün önbellek.
+    OFF_BASE_URL: str = "https://world.openfoodfacts.org"
+    OFF_TIMEOUT_SECONDS: float = 5.0
+    OFF_CACHE_DAYS: int = 30
+
+    # Fiş OCR (FR-4.3.x, TBD-6.4.2): birincil motor vision|tesseract; Vision 15 sn sonra
+    # Tesseract'a düşülür (CI-3.4.11). Anahtar yalnızca ortamdan okunur.
+    OCR_PRIMARY: str = "vision"
     GOOGLE_VISION_API_KEY: str = ""
+    GOOGLE_VISION_URL: str = "https://vision.googleapis.com/v1/images:annotate"
+    VISION_TIMEOUT_SECONDS: float = 15.0
+    OCR_LOW_CONFIDENCE: float = 0.70
+    # NFR-5.3.13: geçici fiş görselleri en geç 5 dk içinde silinir.
+    RECEIPT_TMP_DIR: str = ""
+    RECEIPT_TMP_MAX_AGE_SECONDS: int = 300
+
+    # LLM (NFR-5.4.12, TBD-6.4.5): sağlayıcı ortamdan seçilir; anahtar yoksa LLM özellikleri
+    # "şu an kullanılamıyor" yanıtı verir, diğer özellikler etkilenmez.
+    LLM_PROVIDER: str = "openai"
+    LLM_MODEL: str = "gpt-4o-mini"
+    LLM_BASE_URL: str = "https://api.openai.com/v1"
+    LLM_API_KEY: str = ""
+    LLM_TIMEOUT_SECONDS: float = 30.0
+    # Fizibilite R7: kullanıcı başına günlük çağrı sınırı ve aynı girdiye önbellek.
+    LLM_DAILY_LIMIT_PER_USER: int = 60
+    LLM_CACHE_TTL_SECONDS: int = 86400
+
+    @field_validator("DATABASE_URL", "DATABASE_MIGRATION_URL", mode="before")
+    @classmethod
+    def _driver_scheme(cls, value: object, info: ValidationInfo) -> object:
+        """Barındırma sağlayıcısının verdiği postgres:// adresine sürücü öneki eklenir
+        (uygulama asyncpg, migration psycopg2 kullanır)."""
+        if not isinstance(value, str):
+            return value
+        driver = "asyncpg" if info.field_name == "DATABASE_URL" else "psycopg2"
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return f"postgresql+{driver}://" + value[len(prefix):]
+        return value
+
+    @field_validator("LLM_MODEL", "LLM_BASE_URL", "OCR_PRIMARY", "GOOGLE_VISION_URL", mode="before")
+    @classmethod
+    def _blank_is_default(cls, value: object, info: ValidationInfo) -> object:
+        """.env içinde boş bırakılan (ör. LLM_MODEL=) değer varsayılanı ezmesin."""
+        if isinstance(value, str) and not value.strip():
+            return cls.model_fields[info.field_name].default
+        return value
+
+    # FR-4.10.6 / LR-6.2.8: Bakanlık duyuru sayfası (TBD-6.4.7: elle CSV aktarımı)
+    ANNOUNCEMENTS_SOURCE_URL: str = (
+        "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/gkd/TaklitTagsis"
+    )
 
     # CORS: yalnızca yönetici paneli alan adı (Faz 8'de doldurulur).
     CORS_ALLOW_ORIGINS: list[str] = []
@@ -61,6 +112,9 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "Health Bite <no-reply@healthbite.local>"
     SMTP_USE_TLS: bool = True
+
+    # NFR-5.3.15: güvenlik günlüğü dosyası (boşsa yalnızca standart çıktı).
+    SECURITY_LOG_FILE: str = ""
 
     # Parola sıfırlama bağlantısının temeli (FR-4.1.6).
     FRONTEND_BASE_URL: str = "http://localhost:5173"

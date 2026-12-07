@@ -31,6 +31,7 @@ from app.core.security import get_current_user, require_role
 from app.db.base import Base
 from app.db.session import get_db
 from app.integrations.email import EmailSender, get_email_sender
+from app.integrations.llm import reset_llm_state
 from app.main import create_app
 from app.models.user import Role, User
 
@@ -151,8 +152,11 @@ def _reset_state():
     reset_idempotency_store()
     _counter["value"] = 0
     yield
+    # Testin ortam değişkeni değişiklikleri önbellekte kalmasın.
+    get_settings.cache_clear()
     rate_limit_state.reset()
     reset_idempotency_store()
+    reset_llm_state()
 
 
 @pytest.fixture

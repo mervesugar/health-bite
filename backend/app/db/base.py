@@ -7,4 +7,18 @@ döngüsel hataya yol açmasın diye Base, base_class.py'de tanımlıdır.
 from app.db.base_class import Base  # noqa: F401
 
 # Model import'ları Base.metadata'ya kaydolur; alembic autogenerate bunları görür.
-from app.models import consent, health_record, profile, token, user  # noqa: E402, F401
+from app.models import (  # noqa: E402, F401
+    announcement,
+    audit,
+    chat,
+    compat,
+    consent,
+    health_record,
+    meal,
+    plan,
+    product,
+    profile,
+    receipt,
+    token,
+    user,
+)
