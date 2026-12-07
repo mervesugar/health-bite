@@ -1,0 +1,2051 @@
+          TEKNOLOJİ FAKÜLTESİ
+    BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ
+
+       BMT-315 YAZILIM MÜHENDİSLİĞİ
+                    2026–2027 Güz Yarıyılı
+
+
+
+               İSTERLER RAPORU
+                  Proje Adı: Health Bite
+
+
+                       Grup Üyeleri
+1.​ Datkaiym Beishenalieva — 24181616077 — Veri ve Görüntü İşleme
+2.​ Merve Şeker — 24181616027 — Uyum Motoru ve Test Sorumlusu
+3.​ Elif Kınalı — 24181616038 — Arayüz Geliştiricisi, Güvenlik
+
+
+
+
+                       Şube-1 (Salı)​ ​
+                     Tarih: 01.12.2026
+
+
+                                                                    1
+                                    İÇİNDEKİLER
+1. Giriş​                                                        4
+    1.1. Amaç​                                                   4
+    1.2. Belge Kuralları​                                        4
+    1.3. Hedef Okuyucu​                                          4
+    1.4. Ürün Kapsamı​                                           5
+    1.5. Fizibilite Raporundan Sonraki Kapsam Değişiklikleri​    5
+    1.6. Referanslar​                                            5
+2. Genel Tanım​                                                  6
+    2.1. Ürün Bakış Açısı ve IPO Diyagramı​                      6
+    2.2. Ürün Fonksiyonları ve Veri Akış Diyagramları​           7
+    2.3. Kullanıcı Sınıfları ve Use-Case Diyagramı​              8
+    2.4. İşletim Ortamı​                                        10
+    2.5. Tasarım ve Uygulama Kısıtları​                         10
+    2.6. Kullanıcı Belgeleri​                                   10
+    2.7. Kabuller ve Bağımlılıklar​                             10
+3. Harici Arayüz İsterleri​                                     11
+    3.1. Kullanıcı Arayüzleri​                                  11
+    3.2. Donanım Arayüzleri​                                    14
+    3.3. Yazılım Arayüzleri​                                    15
+    3.4. İletişim Arayüzleri​                                   16
+4. Sistem Özellikleri (Fonksiyonel İsterler)​                   17
+    4.1. Profil ve Aile Üyesi Yönetimi​                         18
+        4.1.1. Açıklama ve Öncelik​                             18
+        4.1.2. Uyarı/Yanıt Dizileri​                            18
+        4.1.3. Fonksiyonel İsterler​                            19
+    4.2. Sağlık Bilgisi ve İlaç Kaydı​                          20
+        4.2.1. Açıklama ve Öncelik​                             20
+        4.2.2. Uyarı/Yanıt Dizileri​                            20
+        4.2.3. Fonksiyonel İsterler​                            21
+    4.3. Fiş Tarama​                                            22
+        4.3.1. Açıklama ve Öncelik​                             22
+        4.3.2. Uyarı/Yanıt Dizileri​                            22
+        4.3.3. Fonksiyonel İsterler​                            23
+    4.4. Barkod ve QR Kod Okutma​                               23
+        4.4.1. Açıklama ve Öncelik​                             23
+        4.4.2. Uyarı/Yanıt Dizileri​                            23
+        4.4.3. Fonksiyonel İsterler​                            24
+    4.5. Ürün Uyum Geri Bildirimi​                              25
+        4.5.1. Açıklama ve Öncelik​                             25
+        4.5.2. Uyarı/Yanıt Dizileri​                            25
+        4.5.3. Fonksiyonel İsterler​                            25
+    4.6. Yemek Fotoğrafı Analizi​                               26
+
+
+
+                                                                2
+        4.6.1. Açıklama ve Öncelik​            26
+        4.6.2. Uyarı/Yanıt Dizileri​           26
+        4.6.3. Fonksiyonel İsterler​           27
+    4.7. Gıda Sohbet Botu​                     27
+        4.7.1. Açıklama ve Öncelik​            27
+        4.7.2. Uyarı/Yanıt Dizileri​           27
+        4.7.3. Fonksiyonel İsterler​           28
+    4.8. Haftalık Beslenme Planı​              28
+        4.8.1. Açıklama ve Öncelik​            28
+        4.8.2. Uyarı/Yanıt Dizileri​           29
+        4.8.3. Fonksiyonel İsterler​           29
+    4.9. Kişisel Verilerin Silinmesi (KVKK)​   30
+        4.9.1. Açıklama ve Öncelik​            30
+        4.9.2. Uyarı/Yanıt Dizileri​           30
+        4.9.3. Fonksiyonel İsterler​           31
+    4.10. Bakanlık Gıda Duyuruları​            31
+        4.10.1. Açıklama ve Öncelik​           31
+        4.10.2. Uyarı/Yanıt Dizileri​          31
+        4.10.3. Fonksiyonel İsterler​          32
+    4.11. Gıda Veritabanı Yönetimi​            33
+        4.11.1. Açıklama ve Öncelik​           33
+        4.11.2. Uyarı/Yanıt Dizileri​          33
+        4.11.3. Fonksiyonel İsterler​          33
+    4.12. İzlenebilirlik Tablosu​              34
+    4.13. Hata ve Sınır Durumları​             35
+5. Fonksiyonel Olmayan İsterler​               36
+    5.1. Performans İsterleri​                 36
+    5.2. Emniyet İsterleri​                    37
+    5.3. Güvenlik İsterleri​                   38
+    5.4. Yazılım Kalite Özellikleri​           39
+    5.5. İş Kuralları​                         40
+6. Diğer İsterler ve Ekler​                    41
+    6.1. Veritabanı İsterleri​                 41
+    6.2. Yasal Gereklilikler​                  42
+    6.3. Dil ve Yerelleştirme​                 43
+    6.4. Belirlenecekler Listesi​              43
+    6.5. Dönem Sonrası Plan​                   44
+Ekler​                                         44
+    Ek A. Terimler ve Kısaltmalar Sözlüğü​     44
+    Ek B. Alan Sınıf Diyagramı​                46
+    Ek C. Aktivite ve Sekans Diyagramları​     48
+
+
+
+
+                                               3
+1. Giriş
+
+1.1. Amaç
+Bu Yazılım İsterleri Belirtimi belgesinin amacı; Health Bite mobil uygulaması ve web tabanlı
+yönetici panelinin fonksiyonel, fonksiyonel olmayan, arayüz, veri ve yasal gereksinimlerini
+eksiksiz, ölçülebilir ve test edilebilir biçimde tanımlamaktır. Belge; geliştirme ekibinin tasarım,
+kodlama ve doğrulama süreçlerine temel oluşturmak ve BMT-315 Yazılım Mühendisliği dersi
+kapsamında dönem sonu pilot tesliminin kapsamını kesinleştirmek amacıyla hazırlanmıştır.
+
+
+1.2. Belge Kuralları
+
+Belgede yer alan isterler, türlerine göre aşağıdaki standart ön eklerle numaralandırılmıştır:
+
+   ●​ UC-nn: Kullanım senaryosu (Use-case) tanımları (UC-01 – UC-12).
+   ●​ UI-3.1.n, HI-3.2.n, SI-3.3.n, CI-3.4.n: Kullanıcı, donanım, yazılım ve iletişim arayüzü
+      isterleri.
+   ●​ FR-4.x.n: Fonksiyonel isterler (x ilgili alt bölümü, n sıra numarasını gösterir).
+   ●​ NFR-5.x.n: Ölçülebilir hedefler içeren fonksiyonel olmayan isterler.
+   ●​ BR-5.5.n: Sistemin uyması gereken iş kuralları.
+   ●​ DB-6.1.n, LR-6.2.n, LOC-6.3.n: Veritabanı, yasal gereklilik ve yerelleştirme isterleri.
+   ●​ TBD-6.4.n / PP-6.5.n: Henüz kesinleşmemiş karar maddeleri ve dönem sonrası plan
+      öğeleri.
+
+Her isterin sonundaki köşeli parantezler öncelik düzeyini ve doğrulama yöntemini belirtir:
+[Yüksek] asgari uygulanabilir ürün (MVP) için zorunlu olanları, [Orta] dönem sonu
+prototipinde hedeflenenleri, [Düşük] ise zaman kalması durumunda eklenecek isterleri ifade
+eder.
+
+
+1.3. Hedef Okuyucu
+
+Bu belgenin hedef okuyucuları şunlardır:
+
+   ●​ Geliştirme Ekibi (Datkaiym Beishenalieva, Merve Şeker, Elif Kınalı): Mimari
+      tasarım, veritabanı modelleme, kod geliştirme ve birim/sistem testlerinin yazımında
+      bu belgeyi birincil başvuru kaynağı olarak kullanacaktır.
+   ●​ Ders Yürütücüsü ve Değerlendiriciler: Projenin kapsam tutarlılığını, mühendislik
+      standartlarına uygunluğunu ve dönem sonu teslim ölçütlerini bu belge üzerinden
+      değerlendirecektir.
+   ●​ Test ve Pilot Süreci Sorumluları: Kabul kriterleri ve doğrulama senaryolarını
+      oluştururken bu belgedeki fonksiyonel ve fonksiyonel olmayan hedefleri esas
+      alacaktır.
+
+
+
+
+                                                                                                  4
+1.4. Ürün Kapsamı
+
+Health Bite; bireylerin ve aynı hane içindeki aile üyelerinin alerji, kronik hastalık ve düzenli
+ilaç bilgilerini tek bir merkezde toplayarak tüketilecek gıdaların kişi bazında uygunluğunu
+değerlendiren bir mobil sağlık ve beslenme ön değerlendirme sistemidir. Sistem; alışveriş
+öncesinde haftalık beslenme planı ve alışveriş listesi oluşturmayı, alışveriş sırasında paketli
+ürün barkodlarını okutarak anında uyum sonucu ("uygun", "dikkat", "uygun değil") ve aynı
+kategoriden uygun alternatif önerisi almayı, alışveriş sonrasında ise market fişlerini OCR ile
+analiz ederek uygun olmayan ürünlere yapılan harcamayı raporlamayı sağlar. Ayrıca
+barkodu bulunmayan yemekler için fotoğraf tabanlı içerik analizi, kaynak gösteren sınırlı
+kapsamlı gıda sohbet botu, Tarım ve Orman Bakanlığı gıda kamuoyu duyurularının takibi ve
+veli onaylı rol tabanlı profil paylaşımı işlevlerini sunar.
+
+Sistem tıbbi tanı koymaz, tedavi veya reçete önermez ve ilaç dozu hesaplamaz. Eczane/
+market fiyat karşılaştırması, akıllı tartı/giyilebilir cihaz entegrasyonu, ödeme sistemleri ve
+kreşlerin idari yönetim süreçleri kapsam dışındadır.
+
+
+1.5. Fizibilite Raporundan Sonraki Güncellemeler
+Fizibilite raporunun onaylanmasından sonra yapılan ayrıntılı ister analizi sonucunda
+aşağıdaki güncellemeler gerçekleştirilmiştir:
+
+   ●​ Bakanlık Gıda Duyurularının İsterlerinin Ayrıntılandırılması (UC-12): Tarım ve
+      Orman Bakanlığı tarafından yayımlanan taklit, tağşiş ve sağlığı tehlikeye düşürecek
+      gıda duyurularının kullanıcılar tarafından marka/ürün bazında sorgulanabilmesi ve
+      alışveriş geçmişiyle eşleştirilebilmesi amacıyla UC-12 Bakanlık Duyurularını
+      Görüntüle use-case'i, öneride tanımlı 11 use-case'e fizibilite raporunda eklenmiştir.
+      Bu rapor use-case sayısını değiştirmemiştir; toplam 12 use-case fizibilite
+      raporundakiyle aynıdır ve UC-12'nin isterleri Bölüm 4.10'da ayrıntılandırılmıştır.
+
+
+
+
+1.6. Referanslar
+[1] Render. Fiyatlandırma (Web Service ve PostgreSQL planları). https://render.com/pricing
+[2] Open Food Facts. Gıda ürünü veritabanı ve API (Open Database License, ODbL).
+https://world.openfoodfacts.org
+[3] 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve ilgili mevzuat. https://
+www.kvkk.gov.tr
+[4] Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği (Alerjen
+Listesi). https://www.mevzuat.gov.tr
+[5] Türkiye İlaç ve Tıbbi Cihaz Kurumu (TİTCK). Kısa Ürün Bilgisi (KÜB) ve Kullanma
+Talimatları (KT). https://www.titck.gov.tr
+[6] T.C. Tarım ve Orman Bakanlığı. Gıda Kamuoyu Duyuruları. https://
+guvenilirgida.tarimorman.gov.tr
+
+
+
+
+                                                                                                 5
+2. Genel Tanım
+
+2.1. Ürün Bakış Açısı ve IPO Diyagramı
+Health Bite; sıfırdan geliştirilen, istemci–sunucu mimarisine sahip bağımsız bir sistemdir.
+Sistem; son kullanıcıların eriştiği Mobil Uygulama (React Native), yöneticilerin veri ve kural
+yönetimi yaptığı Web Tabanlı Yönetici Paneli (React), tüm iş mantığını ve kural tabanlı
+uyum motorunu barındıran Backend API (FastAPI) ve kalıcı verilerin tutulduğu PostgreSQL
+16 veritabanından oluşur. Ürün bilgisi, metin tanıma ve doğal dil işleme ihtiyaçları için Open
+Food Facts API, Google Cloud Vision API (yedek olarak Tesseract OCR) ve OpenAI API
+harici servisleriyle HTTPS üzerinden bütünleşir. Sistemin girdi, işlem ve çıktı akışı Şekil
+2.1'de gösterilmiştir.
+
+                              Şekil 2.1. Health Bite IPO diyagramı
+
+
+
+
+Girdiler (Input): Kullanıcı kayıt ve profil bilgileri, alerji/kronik hastalık/ilaç kayıtları, açık rıza
+ve veli beyanı onayları, paketli ürün barkod/QR görüntüleri, market fişi fotoğrafları, yemek
+fotoğrafları, gıda soruları, yönetici ürün/kural kayıtları ve Bakanlık duyuru CSV dosyası.
+İşlemler (Process): JWT kimlik doğrulama ve RBAC yetkilendirme, AES-256 sağlık verisi
+şifreleme, Open Food Facts ve yerel veritabanı sorgulama, OCR metin ve fiyat ayrıştırma,
+LLM tabanlı yemek içerik tahmini ve tarif/plan üretimi, kural tabanlı uyum motoru
+değerlendirmesi, harcama analizi ve Bakanlık duyurularının marka bazlı eşleştirilmesi.
+Çıktılar (Output): Kişi bazlı uyum sonuçları ("uygun", "dikkat", "uygun değil") ve gerekçeleri,
+aynı kategoriden uygun ürün alternatifleri, fiş bazlı ve aylık harcama özetleri, 7 günlük
+beslenme planı ve alışveriş listesi, kaynaklı sohbet yanıtları, filtrelenmiş Bakanlık duyuruları
+ve JSON/PDF veri indirme çıktıları.
+
+
+
+                                                                                                      6
+2.2. Ürün Fonksiyonları ve Veri Akış Diyagramları
+Sistemin temel fonksiyonları modüler olarak aşağıdaki ana gruplarda toplanmaktadır (veri
+akış diyagramları Şekil 2.2 ve Şekil 2.3'te verilmiştir):
+
+   1.​ Kimlik, Profil ve Yetki Yönetimi: Hesap açma, aile üyesi profilleri oluşturma, kilo/
+       VKİ geçmişi izleme, KVKK açık rıza yönetimi, veri indirme/silme ve veli onaylı rol
+       tabanlı profil paylaşımı.
+   2.​ Sağlık Profili ve Kural Tabanlı Uyum Motoru: Alerjen, kronik hastalık ve ilaç
+       bilgilerinin şifreli saklanması; ürün içeriklerinin sürümlü resmî kurallarla
+       karşılaştırılarak kişi bazlı risk düzeyinin belirlenmesi ve alternatif ürün önerilmesi.
+   3.​ Çok Modlu Gıda ve Harcama Analizi: Barkod/QR okutma, market fişi OCR analizi
+       ile uygun olmayan ürün harcamalarının hesaplanması ve yemek fotoğrafından LLM
+       destekli içerik tahmini.
+   4.​ Akıllı Asistan ve Planlama: Sınırlı kapsamlı gıda sohbet botu, fiş ürünleriyle uyumlu
+       7 günlük beslenme planı taslağı ve eksik malzemelerden oluşan alışveriş listesi
+       üretimi.
+   5.​ Duyuru ve Veritabanı Yönetimi: Tarım ve Orman Bakanlığı gıda duyurularının
+       listelenmesi, kullanıcıların eklediği ürünlerin yönetici onay kuyruğunda doğrulanması
+       ve sürümlü kural yönetimi.
+
+                Şekil 2.2. Health Bite DFD Seviye 0 (bağlam) diyagramı
+
+
+
+
+                                                                                             7
+                       Şekil 2.3. Health Bite DFD Seviye 1 diyagramı
+
+
+
+
+DFD Seviye 0 (Şekil 2.2): Merkezde Health Bite Sistemi; dış varlıklar olarak Kullanıcı,
+Sistem Yöneticisi, Open Food Facts API, OCR Servisi (Google Cloud Vision) ve LLM API
+(OpenAI) yer alır. Kullanıcının kimlik bilgileri dış servislere aktarılmaz; yalnızca ürün barkodu,
+fiş/yemek görseli, soru metni, ürün/malzeme listesi ve anonim sağlık etiketleri iletilir.
+
+DFD Seviye 1 (Şekil 2.3): 1.0 Kimlik ve Profil Yönetimi, 2.0 Ürün ve Barkod Sorgulama, 3.0
+Fiş OCR ve Harcama Analizi, 4.0 Uyum Değerlendirme Motoru, 5.0 LLM Yemek/Plan/Sohbet
+Servisi ve 6.0 Yönetici ve Duyuru Yönetimi süreçleri ile D1 Kullanıcılar & Profiller, D2 Şifreli
+Sağlık Verileri, D3 Ürünler & Kurallar, D4 Fiş & Plan Kayıtları ve D5 Duyurular veri depoları
+arasındaki veri akışlarını gösterir. D3 veri deposu, çizgi kesişimlerini azaltmak için iki kez
+gösterilmiştir (ikinci kopyanın sol kenarında ek bir dikey çizgi bulunur).
+
+
+2.3. Kullanıcı Sınıfları ve Use-Case Diyagramı
+Sistemde iki temel kullanıcı sınıfı (aktör) bulunmaktadır; aktörler ile use-case'ler arasındaki
+ilişki Şekil 2.4'teki use-case diyagramında gösterilmiştir:
+
+   ●​ Kullanıcı: Mobil uygulamayı kullanan bireysel kullanıcılar ve ebeveynlerdir. Kendi
+      profilini ve en fazla 5 aile üyesinin (toplam 6 profil) sağlık ve beslenme bilgilerini
+      yönetir, barkod/fiş/yemek taraması yapar, beslenme planı oluşturur ve Bakanlık
+      duyurularını inceler. Ayrıca bir veli tarafından kendisine rol tabanlı yetki (RBAC)
+
+
+
+                                                                                                  8
+      tanımlanan kreş öğretmeni veya bakıcı da aynı uygulama üzerinden Sınırlı Yetkili
+      İzleyici rolüyle yalnızca yetkilendirildiği çocuğun alerji ve uyum bilgilerini
+      görüntüleyebilir. Bu sınıfın teknik bilgi düzeyi düşük ile orta arasındadır; uygulamayı
+      özel bir eğitim almadan, yalnızca kısa kullanım kılavuzuyla kullanabilmesi hedeflenir
+      (NFR-5.4.3). Kullanım sıklığı yüksektir: uygulama özellikle alışveriş öncesinde,
+      markette ve alışveriş sonrasında olmak üzere haftada birkaç kez kullanılır.
+   ●​ Sistem Yöneticisi: Web tabanlı yönetici panelini kullanan yetkili aktördür. Gıda
+      veritabanını günceller, kullanıcıların eklediği doğrulanmamış ürünleri onaylar veya
+      reddeder, resmî kaynaklara dayalı uyum kurallarını sürümlü olarak ekler ve Bakanlık
+      duyuru listesini sisteme aktarır. Gizlilik gereği kullanıcıların sağlık verilerine ve fiş
+      harcamalarına erişemez. Bu rolü geliştirme ekibi üyeleri üstlendiğinden teknik bilgi
+      düzeyi yüksektir. Kullanım sıklığı düşüktür: panel; onay kuyruğunun denetimi, kural
+      girişi ve haftalık duyuru aktarımı için haftada bir ile birkaç kez kullanılır.
+
+
+
+                  Şekil 2.4. Health Bite use-case diyagramı (UML 2.5.1)
+
+
+
+
+Kullanıcı Aktörü (11 Use-Case): UC-01 Profil Oluştur, UC-02 Aile Üyesi Ekle, UC-03 Sağlık
+Bilgisi Ekle, UC-04 Fiş Yükle, UC-05 Ürün Kodunu Okut, UC-06 Uyum Geri Bildirimi Al
+(<<include>> ile tarama ve plan süreçlerine bağlıdır), UC-07 Yemek Fotoğrafı Yükle, UC-08
+Gıda Sorusu Sor, UC-09 Haftalık Beslenme Planı Oluştur, UC-11 Sağlık Verisini Sil ve UC-12
+Bakanlık Duyurularını Görüntüle.
+
+Sistem Yöneticisi Aktörü (1 Use-Case): UC-10 Gıda Veritabanını Güncelle.
+
+
+
+
+                                                                                                  9
+2.4. İşletim Ortamı
+Mobil İstemci Ortamı: Android 10 (API 29) ve üzeri veya iOS 15.0 ve üzeri işletim sistemine
+sahip, otomatik odaklamalı arka kamerası ve en az 10 Mbit/s internet bağlantısı bulunan
+akıllı telefonlar.
+Yönetici Paneli Ortamı: En az 1280 piksel ekran genişliğine sahip masaüstü/dizüstü
+bilgisayarlarda Google Chrome, Mozilla Firefox veya Microsoft Edge tarayıcılarının son iki
+ana sürümü.
+Sunucu ve Veritabanı Ortamı: Geliştirme aşamasında Docker Engine ve Docker Compose
+v2 üzerinde konteynerize edilmiş yerel ortam; pilot aşamasında Render bulut platformu
+üzerinde Web Service Starter (0,5 CPU, 512 MB RAM) ve PostgreSQL 16 (1 GB
+depolama) planları.
+
+
+2.5. Tasarım ve Uygulama Kısıtları
+Teknoloji Yığını Kısıtı: Backend Python 3.11+ ve FastAPI 0.115 ile, mobil arayüz TypeScript
+5.x ve React Native 0.88 ile, yönetici paneli React 19 ile, veritabanı ise PostgreSQL 16 ile
+geliştirilmelidir.
+Hukuki ve Veri Gizliliği Kısıtları (KVKK): 6698 sayılı KVKK gereği açık rıza alınmadan
+sağlık verisi kaydedilemez; sağlık alanları veritabanında alan düzeyinde AES-256 ile
+şifrelenir; fiş görselleri OCR işleminden hemen sonra silinir ve yurt dışı dış servislere (OCR,
+LLM, Open Food Facts) kullanıcı kimlik/iletişim bilgileri gönderilmez.
+Tıbbi Sorumluluk ve Kural Kaynağı Kısıtı: Sistem tanı koyamaz ve tedavi öneremez;
+uyum kuralları yalnızca Türk Gıda Kodeksi alerjen listesi [4] ve TİTCK onaylı kullanma
+talimatlarından [5] türetilir ve ikinci bir üye tarafından doğrulanmadan etkinleştirilemez.
+Erişilebilirlik ve Yerelleştirme Kısıtı: Arayüz WCAG 2.1 AA standartlarına uygun,
+tamamen Türkçe (tr-TR), UTC+03:00 saat dilimi ve TL para birimi biçiminde tasarlanmalıdır.
+Bütçe ve Kaynak Kısıtı: Pilot dönemi toplam nakit bütçesi $34 ile sınırlıdır; ücretsiz katman
+kotaları (Google Cloud Vision aylık 1.000 birim) aşılmamalıdır.
+
+
+2.6. Kullanıcı Belgeleri
+Mobil Uygulama Hızlı Başlangıç Kılavuzu (PDF): Pilot katılımcılarına dağıtılacak; hesap
+oluşturma, hazır sağlık profili şablonlarını kullanma, barkod/fiş tarama ve veri silme/indirme
+adımlarını ekran görüntüleriyle açıklayan 2–3 sayfalık Türkçe kılavuz.
+Yönetici Paneli Kullanım Kılavuzu (Markdown/PDF): Doğrulanmamış ürün onay kuyruğu
+yönetimi, sürümlü kural ekleme ve Bakanlık duyuru CSV dosyasının yüklenme adımlarını
+açıklayan iç doküman.
+Uygulama İçi Yardım ve Yasal Metinler: Kayıt ekranında sunulan KVKK Aydınlatma Metni,
+sağlık verisi Açık Rıza Metni ve her sonuç ekranının altında yer alan tıbbi uyarı metni.
+
+
+2.7. Kabuller ve Bağımlılıklar
+Kabuller:
+   ●​ Pilot katılımcılarının (20–30 kişi) kameralı ve internet erişimli kendi akıllı telefonlarını
+      kullanacağı kabul edilmiştir.
+   ●​ Kullanıcıların market fişlerini okunaklı, katlanmamış ve yeterli ışık altında
+      fotoğraflayacağı varsayılmıştır.
+
+
+
+                                                                                                10
+      ●​ Aile üyesi ekleyen kullanıcının ilgili bireyin onayını aldığı (18 yaş altı için veli sıfatıyla
+         hareket ettiği) beyanı esas kabul edilir.
+
+Bağımlılıklar:
+   ●​ Barkodlu ürün sorgulama ve kategori bazlı alternatif önerisi Open Food Facts API
+      erişilebilirliğine ve Türkiye ürün kapsamına bağımlıdır.
+   ●​ Fiş satırı okuma Google Cloud Vision API servisine (kesinti durumunda sunucudaki
+      yedek Tesseract 5.x motoruna), yemek fotoğrafı analizi, sohbet botu ve haftalık plan
+      üretimi ise OpenAI API erişimine bağımlıdır.
+   ●​ Parola sıfırlama işlevi harici bir SMTP e-posta servisinin çalışmasına bağımlıdır.
+
+
+
+
+3. Harici Arayüz İsterleri
+Bu bölüm Health Bite'ın kullanıcılarla, donanımla, başka yazılımlarla ve ağla nasıl
+etkileştiğini tanımlar. İsterler UI-3.1.n (kullanıcı arayüzü), HI-3.2.n (donanım arayüzü),
+SI-3.3.n (yazılım arayüzü) ve CI-3.4.n (iletişim arayüzü) biçiminde numaralandırılmıştır.
+Sistemin iki arayüzü vardır: Kullanıcının kullandığı mobil uygulama (React Native) ve Sistem
+Yöneticisinin kullandığı web tabanlı yönetici paneli (React). İkisi de yalnızca backend API ile
+haberleşir; dış servislere (OCR, LLM, Open Food Facts) yalnızca backend bağlanır.
+
+
+3.1. Kullanıcı Arayüzleri
+Mobil uygulamanın ve yönetici panelinin ana ekranları Tablo 3.1'de listelenmiştir. Ana
+ekranlardan altısının (Ana Sayfa, Ürün Sonucu, Fiş Sonucu, Sağlık Bilgisi, Plan ve
+Duyurular) taslakları Şekil 3.1 ve Şekil 3.2'de verilmiştir. Taslaklar ekrandaki öğelerin
+yerleşimini ve içeriğini gösterir; renkler ve görsel tasarım bağlayıcı değildir.
+                                        Tablo 3.1. Ana ekranlar
+
+ No        Ekran               İçerik                                                        İlgili bölüm
+
+ E1        Giriş ve Kayıt      E-posta ve parola alanları, Aydınlatma Metni onayı,           4.1
+                               "Parolamı unuttum" bağlantısı
+
+ E2        Ana Sayfa           Aile üyeleri özeti, hızlı erişim düğmeleri, son taramalar     4.3–4.7
+
+ E3        Tara                Barkod okuma çerçevesi, fiş ve yemek fotoğrafı seçenekleri,   4.3, 4.4, 4.6
+                               elle giriş
+
+ E4        Ürün Sonucu         Ürün bilgisi, kişi bazında uyum sonucu ve gerekçesi, uygun    4.4, 4.5
+                               alternatifler, tıbbi uyarı
+
+ E5        Fiş Sonucu          Okunan satırların düzeltme listesi, sonuca göre               4.3
+                               gruplandırılmış ürünler, harcama özeti
+
+ E6        Sohbet              Soru alanı, yanıt ve kaynakları, tıbbi uyarı                  4.7
+
+ E7        Plan                7 günlük plan, tarif ayrıntısı, alışveriş listesi             4.8
+
+ E8        Duyurular           Arama kutusu, süzgeçler, duyuru kartları, kaynak bağlantısı   4.10
+
+
+
+
+                                                                                                             11
+E9    Profil                Profil listesi, sağlık bilgisi, kilo ve VKİ grafiği, aile üyesi   4.1, 4.2
+                            ekleme
+
+E10   Gizlilik ve Veriler   Açık rıza durumu, "Verilerimi indir", "Sağlık Verisini Sil",      4.2, 4.9
+                            hesabı kapatma
+
+E11   Yönetici Paneli       Onay kuyruğu, ürün ve kural yönetimi, duyuru aktarımı             4.11
+      (web)
+
+
+
+
+          Şekil 3.1. Ana Sayfa, Ürün Sonucu ve Fiş Sonucu ekran taslakları
+
+
+
+
+                                                                                                         12
+                Şekil 3.2. Sağlık Bilgisi, Plan ve Duyurular ekran taslakları
+
+
+
+
+Aşağıdaki ortak arayüz kuralları tüm ekranlar için geçerlidir. Dil, tarih, para ve ölçü birimi
+biçimleri Bölüm 6.3'te (LOC-6.3.1–LOC-6.3.5) tanımlıdır.
+Gezinme
+UI-3.1.1 Mobil uygulama, oturum açıldıktan sonra her ana ekranda beş sekmeli (Ana Sayfa,
+Tara, Plan, Duyurular, Profil) bir alt gezinme çubuğu göstermelidir.
+UI-3.1.2 Mobil uygulama, Ana Sayfa'da Barkod Okut, Fiş Yükle, Yemek Fotoğrafı ve Gıda
+Sorusu Sor işlevleri için birer hızlı erişim düğmesi bulundurmalıdır (NFR-5.4.2).
+UI-3.1.3 Mobil uygulama, her alt ekranın sol üst köşesinde geri düğmesi ve üstünde ekran
+başlığı göstermeli; Android'in sistem geri hareketi aynı işlevi görmelidir.
+UI-3.1.4 Yönetici paneli, sol tarafta Onay Kuyruğu, Ürünler, Kurallar ve Duyurular
+başlıklarından oluşan sabit bir menü göstermelidir.
+Sonuç ve durum gösterimi
+UI-3.1.5 Mobil uygulama, uyum sonuçlarını her ekranda aynı biçimde göstermelidir: "uygun"
+yeşil renk ve onay ikonu, "dikkat" sarı renk ve ünlem ikonu, "uygun değil" kırmızı renk ve
+çarpı ikonu ile; her biri sonucun adını yazan metinle birlikte.
+UI-3.1.6 Mobil uygulama, uyum sonucu gösterilen her ekranın altında tıbbi tavsiye uyarısını
+göstermelidir (NFR-5.2.1).
+
+
+
+
+                                                                                                 13
+UI-3.1.7 Mobil uygulama, 1 saniyeden uzun süren her işlemde ilerleme göstergesini ve
+yürütülen işlemin adını göstermelidir.
+UI-3.1.8 Mobil uygulama, geri alınamayan işlemlerden (veri silme, hesap kapatma, rızayı
+geri çekme) önce işlemin sonucunu açıklayan bir onay penceresi göstermelidir.
+Hata mesajları
+UI-3.1.9 Hata mesajları Türkçe olmalı, neyin yanlış gittiğini ve kullanıcının ne yapabileceğini
+en çok iki cümleyle belirtmeli; hata kodu ve teknik terim içermemelidir.
+UI-3.1.10 Mobil uygulama, form alanına ait hatayı ilgili alanın altında göstermeli, alanı kırmızı
+çerçeve ve ikonla işaretlemeli ve kullanıcının diğer alanlara girdiği değerleri korumalıdır.
+UI-3.1.11 Mobil uygulama, bağlantı ve sunucu hatalarını ekranın altında "Yeniden dene"
+düğmesi bulunan bir bildirim çubuğuyla göstermelidir.
+Erişilebilirlik
+UI-3.1.12 Arayüz WCAG 2.1 AA düzeyine göre tasarlanmalı; metin ile arka plan arasındaki
+kontrast oranı en az 4,5:1 olmalıdır.
+UI-3.1.13 Mobil uygulama, işletim sisteminin yazı boyutu ayarına uymalı ve yazı %200
+büyütüldüğünde metinler kesilmeden görünmelidir.
+UI-3.1.14 Mobil uygulama, tüm düğmeler, ikonlar ve form alanları için ekran okuyucuların
+(TalkBack, VoiceOver) okuyacağı Türkçe etiketler içermelidir.
+UI-3.1.15 Dokunulabilir öğelerin boyutu en az 48 × 48 dp olmalıdır.
+UI-3.1.16 Mobil uygulama, hiçbir bilgiyi yalnızca renkle iletmemeli; renkle birlikte ikon veya
+metin kullanmalıdır.
+
+
+3.2. Donanım Arayüzleri
+Health Bite özel bir donanım gerektirmez. Kullanıcı tarafında kendi akıllı telefonu, Sistem
+Yöneticisi tarafında tarayıcılı bir bilgisayar, sunucu tarafında ise pilot için kiralanan bulut
+sunucusu kullanılır. Akıllı tartı, giyilebilir cihaz ve harici barkod okuyucu bağlantısı kapsam
+dışıdır.
+HI-3.2.1 Mobil uygulama, barkod okutma, fiş yükleme ve yemek fotoğrafı için cihazın arka
+kamerasını kullanmalı ve kamerayı yalnızca kullanıcı tarama ekranını açtığında
+etkinleştirmelidir.
+HI-3.2.2 Mobil uygulama, kamera ve fotoğraf galerisi izinlerini ilgili işlev ilk kez
+kullanıldığında işletim sisteminin izin penceresiyle istemelidir.
+HI-3.2.3 Mobil uygulama, kamera izni verilmediğinde galeriden görüntü seçme ve barkod
+numarasını elle girme seçeneklerini sunmalıdır.
+HI-3.2.4 Mobil uygulama, tarama ekranında cihazın flaşını açıp kapatan bir düğme
+bulundurmalıdır.
+HI-3.2.5 Mobil uygulama, görüntüyü sunucuya göndermeden önce uzun kenarı en çok 2000
+piksel olacak şekilde küçültmelidir.
+HI-3.2.6 Mobil uygulama, konum, mikrofon, rehber, Bluetooth ve NFC erişimi istememelidir.
+
+
+
+                                                                                                  14
+HI-3.2.7 Mobil uygulama, Bölüm 2.4'te belirtilen Android ve iOS sürümlerini çalıştıran,
+otomatik odaklamalı arka kamerası bulunan telefonlarda çalışmalıdır.
+HI-3.2.8 Yönetici paneli, en az 1280 piksel genişliğinde ekranı olan bir bilgisayarda Chrome,
+Firefox ve Edge tarayıcılarının son iki ana sürümünde çalışmalıdır.
+HI-3.2.9 Backend ve veritabanı, pilot süresince Render üzerindeki Web Service Starter (0,5
+CPU, 512 MB bellek) ve 1 GB'lık PostgreSQL planlarında (bkz. [1]) çalışmalı; ek bir sunucu
+donanımı gerektirmemelidir.
+
+
+3.3. Yazılım Arayüzleri
+Sistemin bağlandığı veritabanı, işletim sistemleri, kütüphaneler ve dış servisler ile bunlarla
+alınıp verilen veriler Tablo 3.2'de verilmiştir. Sürümler fizibilite raporundaki teknoloji
+seçimleriyle aynıdır. Dış servislere gönderilen hiçbir istekte ad, e-posta adresi veya kullanıcı
+numarası bulunmaz (NFR-5.3.12). Arayüzlerin ve iletişim kanallarının genel yapısı Şekil
+3.3'te gösterilmiştir.
+                     Şekil 3.3. Health Bite arayüz ve iletişim mimarisi
+
+
+
+
+                   Tablo 3.2. Yazılım arayüzleri ve alınıp verilen veriler
+
+ Bileşen            Sürüm     Kullanım amacı        Gönderilen veri        Alınan veri
+
+ PostgreSQL         16        Kalıcı veri deposu    SQL sorguları          Profil, şifreli sağlık bilgisi,
+                                                                           ürün, kural, fiş satırı, plan
+                                                                           ve duyuru kayıtları
+
+ Open Food Facts    v2        Barkoddan ürün        Ürün numarası (GTIN)   Ürün adı, marka, içerik
+ API                          bilgisi ve kategori                          listesi, alerjenler, Nutri-
+                                                                           Score, kategori (JSON)
+
+ Google Cloud       v1        Fiş OCR (birincil)    Fiş görüntüsü          Metin satırları, konumları
+ Vision API                                                                ve güven değerleri
+                                                                           (JSON)
+
+
+
+
+                                                                                                         15
+ Tesseract OCR         5.x        Fiş OCR (yedek,          Ön işlenmiş fiş              Metin satırları ve güven
+                                  sunucuda)                görüntüsü                    değerleri
+
+ OpenAI API            v1         Yemek fotoğrafı          Yemek fotoğrafı, soru        Tahmini içerik listesi, yanıt
+ (GPT-4o mini sınıfı              analizi, sohbet, tarif   metni, ürün ve malzeme       metni, tarif ve plan taslağı
+ model)                           ve plan                  listesi, anonim sağlık       (JSON)
+                                                           etiketleri
+
+ pyzbar (zbar)         0.1.9      Sunucuda barkod          Kamera görüntüsü             Kod türü ve kodun içeriği
+                                  ve QR kod çözme
+
+ OpenCV / Pillow       OpenC      Görüntü ön işleme        Ham görüntü                  İşlenmiş görüntü
+                       V 5.x;     (döndürme,
+                       Pillow     kontrast, kırpma)
+                       10.x
+
+ Android ve iOS        Bölüm      Kamera, galeri ve        İzin istekleri, saklanacak   Görüntü dosyası,
+                       2.4        güvenli depolama         jetonlar                     saklanan jetonlar
+
+ E-posta (SMTP)        Belirlen   Parola sıfırlama         Alıcı adresi, sıfırlama      Teslim durumu
+ servisi               ecek       bağlantısı               bağlantısı
+
+
+
+Backend API'nin uç noktaları şu gruplarda toplanır: /auth (kayıt, giriş, jeton yenileme), /
+profiles, /health-info, /products, /compatibility, /receipts, /meals, /chat, /plans, /
+announcements, /privacy (veri indirme ve silme) ve /admin.
+SI-3.3.1 Mobil uygulama ve yönetici paneli verilere yalnızca backend API (FastAPI 0.162)
+üzerinden erişmeli; veritabanına ve dış servislere doğrudan bağlanmamalıdır.
+SI-3.3.2 Backend API'nin tüm uç noktaları /api/v1 önekiyle sunulmalı ve OpenAPI belgesinde
+yer almalıdır (NFR-5.4.11).
+SI-3.3.3 Backend, dış servislerin API anahtarlarını hiçbir yanıtta istemciye göndermemelidir.
+SI-3.3.4 Backend, Open Food Facts isteklerinde uygulamanın adını ve sürümünü içeren bir
+User-Agent başlığı göndermelidir.
+SI-3.3.5 Backend, Open Food Facts'ten aldığı ürün kaydını kendi veritabanında saklamalı ve
+aynı ürün numarası için 30 gün içinde yeniden sorgu göndermemelidir.
+SI-3.3.6 Backend, LLM'den tanımlı bir JSON şemasına uygun yanıt istemeli ve şemaya
+uymayan yanıtı kullanıcıya göstermeden reddetmelidir.
+SI-3.3.7 Mobil uygulama, erişim ve yenileme jetonlarını işletim sisteminin güvenli deposunda
+(Android Keystore, iOS Keychain) saklamalıdır.
+SI-3.3.8 Backend, veritabanına şema değiştirme yetkisi olmayan uygulama hesabıyla
+bağlanmalıdır (DB-6.1.10).
+
+
+3.4. İletişim Arayüzleri
+Mobil uygulama ve yönetici paneli backend API ile, backend ise dış servislerle ağ üzerinden
+haberleşir. Kullanılan protokoller, veri biçimleri, bildirim kanalları ve iletişimin güvenliği
+aşağıda tanımlanmıştır; şifreleme ve jeton süreleri Bölüm 5.3'teki isterlerle aynıdır.
+Protokol ve veri biçimi
+
+
+
+
+                                                                                                                    16
+CI-3.4.1 İstemci ile sunucu arasındaki tüm iletişim HTTPS (TLS 1.2 veya üzeri) üzerinden
+REST çağrılarıyla yapılmalı; sunucu şifresiz HTTP isteklerini reddetmelidir (NFR-5.3.7).
+CI-3.4.2 İstek ve yanıt gövdeleri UTF-8 kodlu JSON (application/json) biçiminde olmalı;
+görüntü yüklemeleri multipart/form-data biçiminde gönderilmelidir.
+CI-3.4.3 Tarih ve saat değerleri API'de ISO 8601 biçiminde ve UTC olarak taşınmalıdır
+(DB-6.1.9).
+CI-3.4.4 Liste döndüren uç noktalar sayfalama parametrelerini (page, page_size) kabul
+etmeli ve bir yanıtta en çok 50 kayıt döndürmelidir.
+CI-3.4.5 Sunucu, görüntü yükleme isteklerinde 10 MB'tan, diğer isteklerde 1 MB'tan büyük
+gövdeyi HTTP 413 yanıtıyla reddetmelidir.
+CI-3.4.6 Sunucu, hata yanıtlarını hata kodu (code), kullanıcıya gösterilecek mesaj (message)
+ve varsa hatalı alan (field) bilgisini içeren ortak bir JSON biçiminde döndürmeli ve şu HTTP
+durum kodlarını kullanmalıdır: 400 ve 422 (geçersiz girdi), 401 (kimlik doğrulanmadı), 403
+(yetki yok), 404 (kayıt bulunamadı), 409 (çakışan kayıt), 413 (dosya büyük), 429 (istek
+sınırı), 500 ve 503 (sunucu veya dış servis hatası).
+İletişimin güvenliği
+CI-3.4.7 İstemci, erişim jetonunu (JWT) her istekte Authorization: Bearer başlığında
+göndermeli; jeton adres satırında (URL) taşınmamalıdır.
+CI-3.4.8 Sunucu ile dış servisler (Open Food Facts, Google Cloud Vision, OpenAI)
+arasındaki iletişim HTTPS üzerinden yapılmalı; API anahtarları yalnızca sunucudan, istek
+başlığında gönderilmelidir.
+CI-3.4.9 Sunucu, tarayıcıdan gelen isteklerde (CORS) yalnızca yönetici panelinin alan adına
+izin vermelidir.
+Zaman aşımları
+CI-3.4.10 Mobil uygulama, bağlantı kurma için 10 saniye; yanıt bekleme için OCR veya LLM
+gerektiren isteklerde 60 saniye, diğer isteklerde 15 saniye zaman aşımı uygulamalıdır.
+CI-3.4.11 Sunucu, dış servis çağrılarında OCR için 15 saniye, LLM için 30 saniye ve Open
+Food Facts için 5 saniye zaman aşımı uygulamalıdır (NFR-5.4.5, NFR-5.4.6).
+Bildirim kanalları
+CI-3.4.12 Sistem, işlem sonuçlarını, uyarıları ve hata mesajlarını kullanıcıya uygulama içi
+bildirimle (ekran içi mesaj ve bildirim çubuğu) iletmelidir.
+CI-3.4.13 Sistem, e-postayı yalnızca parola sıfırlama bağlantısını göndermek için kullanmalı;
+e-posta sunucusuna TLS ile bağlanmalı ve e-posta içeriğine sağlık verisi yazmamalıdır.
+CI-3.4.14 Sistem, dönem sonu prototipinde anlık bildirim (push) ve SMS göndermemelidir.
+
+
+4. Sistem Özellikleri (Fonksiyonel İsterler)
+Bu bölüm Health Bite'ın fonksiyonel isterlerini özellik özellik tanımlar. Her özellik üç alt
+başlıkta verilmiştir: kısa açıklama ve öncelik, kullanıcının yaptığı ile sistemin verdiği yanıtı
+gösteren uyarı/yanıt dizileri (temel ve alternatif akışlar) ve numaralı fonksiyonel isterler.
+İsterler FR-4.özellik.sıra biçiminde numaralandırılmıştır; örneğin FR-4.3.2, Bölüm 4.3'teki
+
+
+                                                                                                   17
+ikinci isterdir. Her ister tek bir cümledir ve test edilerek doğrulanır. İster sonundaki köşeli
+parantez önceliği gösterir: Yüksek, MVP için zorunlu olanı; Orta, dönem sonu prototipinde
+hedefleneni; Düşük, zaman kalırsa yapılacak olanı belirtir. Alternatif akışlar A1, A2 biçiminde
+numaralandırılmıştır. Ölçülebilir hedefler (yanıt süresi, doğruluk) Bölüm 5'te, iş kuralları
+Bölüm 5.5'te tanımlıdır; bu bölümde yalnızca ilgili ister numarasıyla anılmıştır. İsterlerin use-
+case'lerle eşlemesi Bölüm 4.12'de, birden çok özelliği ilgilendiren hata ve sınır durumları
+Bölüm 4.13'te verilmiştir. Özelliklerin use-case'lerle ve birbirleriyle ilişkisi Şekil 4.1'de
+gösterilmiştir.
+                       Şekil 4.1. Health Bite sistem özellikleri haritası
+
+
+
+
+4.1. Profil ve Aile Üyesi Yönetimi
+
+4.1.1. Açıklama ve Öncelik
+Bu özellik UC-01 Profil Oluştur ve UC-02 Aile Üyesi Ekle use-case'lerini karşılar. Kullanıcı e-
+posta adresi ve parolayla hesap açar, kendi profilini oluşturur ve aynı hesaba aile üyelerinin
+profillerini ekler. Her profil ad, doğum tarihi, boy ve kilo bilgisini taşır; sağlık bilgisi Bölüm
+4.2'de ayrıca eklenir. Kilo değişiklikleri saklanır ve kilo ile VKİ geçmişi grafikle izlenir.
+Kullanıcı yalnızca kendi hesabındaki profilleri görebilir ve yönetebilir (BR-5.5.1). Kilo bilgisi
+elle girilir; akıllı tartı ve giyilebilir cihaz entegrasyonu kapsam dışıdır.
+Öncelik: Yüksek. Diğer bütün özellikler oturum açmış bir kullanıcıya ve en az bir profile
+ihtiyaç duyar; özellik MVP kapsamındadır (İP3).
+
+4.1.2. Uyarı/Yanıt Dizileri
+Temel akış (kayıt ve profil oluşturma)
+1. Kullanıcı uygulamayı açar ve "Kayıt Ol" düğmesine dokunur. Sistem kayıt formunu ve
+Aydınlatma Metnini gösterir.
+
+
+                                                                                                18
+2. Kullanıcı e-posta adresini ve parolasını girer, Aydınlatma Metnini okuduğunu onaylar.
+Sistem parolayı NFR-5.3.1'deki kurala göre denetler, hesabı oluşturur ve oturumu açar.
+3. Kullanıcı adını, doğum tarihini, boyunu ve kilosunu girer. Sistem profili kaydeder, VKİ
+değerini hesaplar ve ana ekranı açar.
+Temel akış (aile üyesi ekleme)
+1. Kullanıcı Profil sekmesinde "Aile Üyesi Ekle" düğmesine dokunur. Sistem aile üyesi
+formunu gösterir.
+2. Kullanıcı üyenin adını, doğum tarihini, yakınlık derecesini, boyunu ve kilosunu girer, beyan
+kutusunu işaretler ve kaydeder. Sistem üyeyi kaydeder ve profil listesinde gösterir.
+Alternatif akışlar
+A1. E-posta adresi başka bir hesapta kayıtlıdır: Sistem hesap oluşturmaz ve giriş ekranına
+giden bağlantıyı gösterir.
+A2. Parola kurala uymaz: Sistem hesap oluşturmaz ve parola kuralını parola alanının altında
+gösterir.
+A3. Zorunlu bir alan boştur veya boy, kilo ya da doğum tarihi geçerli aralığın dışındadır:
+Sistem kayıt yapmaz ve hatalı alanı işaretler (FR-4.13.1).
+A4. Kullanıcı art arda 5 kez yanlış parolayla giriş yapmayı dener: Sistem hesabı 15 dakika
+kilitler ve kalan süreyi bildirir (NFR-5.3.3).
+A5. Kullanıcı parolasını unutmuştur: Kullanıcı "Parolamı unuttum" bağlantısına dokunur ve e-
+posta adresini girer; sistem adres kayıtlıysa sıfırlama bağlantısı gönderir ve adresin kayıtlı
+olup olmadığını belli etmeyen aynı mesajı gösterir.
+A6. Hesapta 6 profil vardır: Sistem yeni aile üyesi eklemez ve profil sınırını bildirir.
+A7. Kullanıcı beyan kutusunu işaretlemez: Sistem aile üyesini kaydetmez ve beyanın zorunlu
+olduğunu bildirir.
+A8. Kullanıcı kilosunu günceller: Sistem önceki değeri tarihiyle geçmişe ekler ve VKİ değerini
+yeniden hesaplar.
+
+4.1.3. Fonksiyonel İsterler
+FR-4.1.1 Sistem, kullanıcının e-posta adresi ve parolayla hesap oluşturmasını sağlamalıdır.
+[Yüksek]
+FR-4.1.2 Sistem, kayıtlı bir e-posta adresiyle ikinci bir hesap oluşturulmasını reddetmelidir.
+[Yüksek]
+FR-4.1.3 Sistem, kayıt sırasında Aydınlatma Metnini göstermeli ve kullanıcı metni
+okuduğunu onaylamadan hesabı oluşturmamalıdır. [Yüksek]
+FR-4.1.4 Sistem, e-posta adresi ve parolası doğru olan kullanıcıya erişim jetonu ve yenileme
+jetonu vererek oturum açmalıdır. [Yüksek]
+FR-4.1.5 Sistem, kullanıcı çıkış yaptığında oturuma ait jetonları geçersiz kılmalı ve giriş
+ekranını açmalıdır. [Yüksek]
+FR-4.1.6 Sistem, parolasını unutan kullanıcının kayıtlı e-posta adresine 30 dakika geçerli,
+tek kullanımlık bir parola sıfırlama bağlantısı göndermelidir. [Orta]
+
+
+                                                                                                 19
+FR-4.1.7 Sistem, kullanıcının profilinde ad, doğum tarihi, boy (cm) ve kilo (kg) bilgilerini
+kaydetmesini ve düzeltmesini sağlamalıdır. [Yüksek]
+FR-4.1.8 Sistem, boy için 30–250 cm, kilo için 2–300 kg aralığının dışındaki ve bugünden
+sonraki doğum tarihi değerlerini kabul etmemelidir. [Yüksek]
+FR-4.1.9 Sistem, boy ve kilo girilen her profil için vücut kitle indeksini kilo (kg) / boy (m)²
+formülüyle hesaplamalı ve bir ondalık basamakla göstermelidir. [Orta]
+FR-4.1.10 Sistem, kilo değeri her değiştiğinde önceki değeri tarihiyle saklamalı ve kilo ile VKİ
+geçmişini çizgi grafikle göstermelidir. [Orta]
+FR-4.1.11 Sistem, kullanıcının kilo geçmişi kayıtlarını tek tek silmesini sağlamalıdır. [Düşük]
+FR-4.1.12 Sistem, kullanıcının ad, doğum tarihi, yakınlık derecesi, boy ve kilo bilgileriyle aile
+üyesi profili eklemesini sağlamalıdır. [Yüksek]
+FR-4.1.13 Sistem, bir hesapta hesap sahibi dahil en çok 6 profil bulunmasına izin vermeli ve
+yedinci profilin eklenmesini reddetmelidir. [Orta]
+FR-4.1.14 Sistem, aile üyesi eklenirken kullanıcıdan, eklediği kişinin bilgisi ve onayı
+olduğuna dair beyanı almalı; 18 yaşından küçük üyeler için bu beyanı veli sıfatıyla
+istemelidir. [Yüksek]
+FR-4.1.15 Sistem, kullanıcının eklediği aile üyesi profilini düzeltmesini ve silmesini
+sağlamalı; profil silindiğinde o üyeye ait sağlık bilgisini ve uyum sonuçlarını da silmelidir.
+[Yüksek]
+
+
+4.2. Sağlık Bilgisi ve İlaç Kaydı
+
+4.2.1. Açıklama ve Öncelik
+Bu özellik UC-03 Sağlık Bilgisi Ekle use-case'ini karşılar. Kullanıcı kendi profili ve eklediği
+aile üyeleri için alerji, kronik hastalık ve kullanılan ilaç bilgisini girer; uyum motoru
+değerlendirmeyi bu bilgiye göre yapar. Bu bilgiler özel nitelikli kişisel veridir; açık rıza
+alınmadan kaydedilmez (BR-5.5.2, LR-6.2.1) ve şifreli saklanır (NFR-5.3.8). Hazır profil
+şablonları ilk kurulumda girilecek bilgiyi azaltır. Sistem ilaç dozu istemez ve hesaplamaz; ilaç
+kaydı yalnızca ilaç–gıda uyarısı için kullanılır. Kural setinin kapsayacağı hastalık ve ilaçlar
+TBD-6.4.4'te izlenmektedir.
+Öncelik: Yüksek. Sağlık bilgisi olmadan uyum sonucu üretilemez; özellik MVP
+kapsamındadır (İP3).
+
+4.2.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı Profil sekmesinde bir profil seçer ve "Sağlık Bilgisi Ekle" düğmesine dokunur.
+Sistem, hesap için açık rıza verilmemişse açık rıza ekranını gösterir.
+2. Kullanıcı rıza metnini okur ve onaylar. Sistem rızayı tarih ve metin sürümüyle kaydeder ve
+sağlık bilgisi ekranını açar.
+
+
+
+
+                                                                                                  20
+3. Kullanıcı hazır bir şablon seçer ya da alerji, kronik hastalık ve ilaç listelerinden seçim
+yapar ve "Kaydet" düğmesine dokunur. Sistem bilgiyi şifreli olarak kaydeder ve profilde
+özetini gösterir.
+Alternatif akışlar
+A1. Kullanıcı açık rızayı onaylamaz: Sistem sağlık bilgisi ekranını açmaz; kullanıcı Bakanlık
+duyuruları gibi sağlık bilgisi gerektirmeyen bölümleri kullanmayı sürdürebilir.
+A2. Profil 18 yaşından küçük bir aile üyesine aittir: Sistem veli beyanını ister; beyan
+verilmezse sağlık bilgisini kaydetmez (NFR-5.3.11).
+A3. Kullanıcının ilacı listede yoktur: Kullanıcı ilacın adını yazar; sistem ilacı kaydeder ve bu
+ilaç için uyum kuralı tanımlı olmadığını bildirir.
+A4. Kullanıcı hiçbir seçim yapmadan "Kaydet" düğmesine dokunur: Sistem kayıt yapmaz ve
+en az bir seçim gerektiğini bildirir.
+A5. Kullanıcı açık rızasını geri çeker: Sistem geri alınamayacağını belirten onayı aldıktan
+sonra hesaptaki tüm sağlık verisini siler (BR-5.5.2).
+
+4.2.3. Fonksiyonel İsterler
+FR-4.2.1 Sistem, kullanıcı açık rıza ekranını onaylamadan sağlık bilgisi giriş ekranını
+açmamalıdır. [Yüksek]
+FR-4.2.2 Sistem, verilen açık rızayı onay tarihi ve rıza metninin sürüm numarasıyla
+kaydetmelidir. [Yüksek]
+FR-4.2.3 Sistem, kullanıcının seçtiği profil için Türk Gıda Kodeksi alerjen listesindeki
+alerjenlerden bir veya birkaçını seçmesini sağlamalıdır. [Yüksek]
+FR-4.2.4 Sistem, kullanıcının seçtiği profil için kural setinde tanımlı kronik hastalıklardan bir
+veya birkaçını seçmesini sağlamalıdır. [Yüksek]
+FR-4.2.5 Sistem, kullanıcının seçtiği profil için kural setinde tanımlı etken madde listesinden
+ilaç seçmesini sağlamalıdır. [Yüksek]
+FR-4.2.6 Sistem, listede bulunmayan bir ilacı kullanıcının yazdığı adla kaydetmeli ve "Bu ilaç
+için uyum kuralı tanımlı değildir" bilgisini göstermelidir. [Orta]
+FR-4.2.7 Sistem, ilaç kaydında doz bilgisi istememeli ve doz hesabı yapmamalıdır. [Yüksek]
+FR-4.2.8 Sistem, çölyak, laktoz intoleransı ve diyabet için hazır profil şablonu sunmalı;
+şablon seçildiğinde ilgili alanları doldurmalı ve kullanıcı onaylamadan kaydetmemelidir. [Orta]
+FR-4.2.9 Sistem, kullanıcının kayıtlı her alerji, kronik hastalık ve ilaç kaydını tek tek silmesini
+sağlamalıdır. [Yüksek]
+FR-4.2.10 Sistem, kullanıcının açık rızasını "Gizlilik ve Veriler" bölümünden geri çekmesini
+sağlamalı ve rıza geri çekildiğinde hesaptaki tüm sağlık verisini silmelidir. [Yüksek]
+
+
+
+
+                                                                                                 21
+4.3. Fiş Tarama
+
+4.3.1. Açıklama ve Öncelik
+Bu özellik UC-04 Fiş Yükle use-case'ini karşılar. Kullanıcı market fişinin fotoğrafını yükler;
+sistem fişteki ürünleri ve fiyatları OCR ile okur, alışverişin tamamını seçilen aile üyeleri için
+tek seferde değerlendirir ve uygun olmayan ürünlere yapılan harcamayı gösterir. OCR
+hatalarına karşı kullanıcı okunan satırları onaylamadan önce düzeltebilir (Risk R1). Fiş
+görüntüsü OCR'dan sonra silinir (NFR-5.3.13); harcama hesabının kuralları BR-5.5.10–
+BR-5.5.12'de tanımlıdır. Fişteki ürünler ayrıca tarif önerisinde kullanılır (Bölüm 4.8).
+Öncelik: Yüksek. Özellik MVP kapsamındadır (İP6); aylık harcama özeti ve fiş geçmişi
+(FR-4.3.9, FR-4.3.10) orta önceliklidir.
+
+4.3.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı "Tara" sekmesinde "Fiş Yükle" seçeneğine dokunur ve fişin fotoğrafını çeker ya
+da galeriden seçer. Sistem görüntüyü OCR servisine iletir ve ilerleme göstergesi gösterir.
+2. Sistem okunan ürün ve fiyat satırlarını listeler; okuma güveni düşük satırları işaretler.
+3. Kullanıcı satırları kontrol eder, gerekirse düzeltir ve "Onayla" düğmesine dokunur. Sistem
+satırları ürün veritabanıyla eşleştirir ve seçilen aile üyeleri için her ürünün uyum sonucunu
+üretir.
+4. Sistem ürünleri sonuca göre gruplandırır, fişin toplam harcamasını ve uygun olmayan
+ürünlere yapılan harcamayı gösterir.
+5. Kullanıcı bir ürüne dokunur. Sistem o ürünün kişi bazındaki sonucunu ve gerekçesini
+gösterir (Bölüm 4.5).
+Alternatif akışlar
+A1. Kamera veya galeri izni verilmemiştir: Sistem iznin neden gerektiğini açıklar ve cihaz
+ayarlarına giden bağlantıyı gösterir.
+A2. Görüntüden hiçbir ürün satırı okunamaz: Sistem "Fiş okunamadı" mesajını ve yeniden
+çekim için ipuçlarını (fişi düzleştirin, ışığı artırın) gösterir.
+A3. OCR servisi 15 saniyede yanıt vermez: Sistem okumayı sunucudaki Tesseract ile
+sürdürür ve bunu kullanıcıya bildirir (NFR-5.4.5).
+A4. Satır fiyatlarının toplamı fiş toplamına eşit değildir: Sistem aradaki farkı göstererek
+kullanıcıyı uyarır; kullanıcı satırları düzeltebilir veya bu haliyle onaylayabilir.
+A5. Bir satırın fiyatı okunamaz: Sistem satırı işaretler; kullanıcı fiyatı girmezse ürün harcama
+özetine katılmaz (BR-5.5.10).
+A6. Bir satır ürün veritabanıyla eşleşmez: Sistem satırı "eşleşmedi" olarak gösterir; kullanıcı
+ürünü adıyla arayarak veya barkodunu okutarak eşleştirebilir.
+A7. Dosya 10 MB'tan büyüktür veya biçimi desteklenmez: Sistem FR-4.13.9'daki yanıtı verir.
+
+
+
+
+                                                                                                    22
+4.3.3. Fonksiyonel İsterler
+FR-4.3.1 Sistem, kullanıcının kamerayla çektiği veya galeriden seçtiği tek bir fiş görüntüsünü
+(JPEG veya PNG, en çok 10 MB) almalıdır. [Yüksek]
+FR-4.3.2 Sistem, fiş görüntüsünden ürün adlarını, satır fiyatlarını, fiş toplamını ve fiş tarihini
+OCR ile çıkarmalıdır. [Yüksek]
+FR-4.3.3 Sistem, OCR okuma güven değeri 0,70'in altında olan satırları kullanıcıya işaretli
+olarak göstermelidir. [Yüksek]
+FR-4.3.4 Sistem, kullanıcının okunan satırları onaylamadan önce ürün adını ve fiyatı
+düzeltmesini, satır silmesini ve satır eklemesini sağlamalıdır. [Yüksek]
+FR-4.3.5 Sistem, onaylanan her satırı ürün veritabanındaki kayıtlarla eşleştirmeli ve
+eşleşmeyen satırı "eşleşmedi" olarak gösterip uyum değerlendirmesinin dışında tutmalıdır.
+[Yüksek]
+FR-4.3.6 Sistem, fişteki eşleşen her ürün için seçilen aile üyelerine göre uyum sonucunu
+üretmeli ve ürünleri sonuca göre gruplandırarak listelemelidir. [Yüksek]
+FR-4.3.7 Sistem, onaylanan satır fiyatlarının toplamı fiş toplamına eşit değilse aradaki farkı
+TL olarak göstererek kullanıcıyı uyarmalıdır. [Yüksek]
+FR-4.3.8 Sistem, her fiş için toplam harcamayı ve "uygun değil" sonucu alan ürünlere
+yapılan harcamayı TL olarak göstermelidir. [Yüksek]
+FR-4.3.9 Sistem, takvim ayı bazında toplam harcamayı ve uygun olmayan ürünlere yapılan
+harcamayı gösteren aylık harcama özetini sunmalıdır. [Orta]
+FR-4.3.10 Sistem, kullanıcının fişlerini fiş tarihi, toplam tutar ve uygun olmayan ürün
+sayısıyla listelemeli ve seçilen fişin silinmesini sağlamalıdır. [Orta]
+FR-4.3.11 Sistem, fişten yalnızca ürün adı, satır fiyatı, fiş toplamı ve fiş tarihini kaydetmeli;
+kart numarası, mağaza adresi ve kasiyer bilgisini kaydetmemelidir. [Yüksek]
+
+
+4.4. Barkod ve QR Kod Okutma
+
+4.4.1. Açıklama ve Öncelik
+Bu özellik UC-05 Ürün Kodunu Okut use-case'ini karşılar. Kullanıcı markette veya evde
+paketli bir ürünün barkodunu ya da QR kodunu telefon kamerasıyla okutur; sistem ürünü
+tanır ve uyum sonucunu gösterir. Ürün bilgisi önce sistemin kendi veritabanından,
+bulunamazsa Open Food Facts'ten alınır. Hiçbir kaynakta bulunmayan ürünü kullanıcı adı ve
+alerjen bilgisiyle ekleyebilir; bu ürün Sistem Yöneticisi onaylayana kadar "doğrulanmamış"
+etiketi taşır (BR-5.5.9). Ev yemekleri için QR kodu üretimi kapsam dışıdır.
+Öncelik: Yüksek. Özellik MVP kapsamındadır (İP4) ve Türkiye ürünlerinin veri kapsamı
+riskini (R2) doğrudan karşılar.
+
+4.4.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı "Tara" sekmesinde "Barkod Okut" seçeneğine dokunur. Sistem kamerayı açar ve
+okuma çerçevesini gösterir.
+
+
+                                                                                                    23
+2. Kullanıcı ürünün barkodunu veya QR kodunu çerçeveye getirir. Sistem kodu çözer, ürünü
+önce kendi veritabanında, bulamazsa Open Food Facts'te sorgular.
+3. Sistem ürünün adını, markasını, içerik listesini ve alerjenlerini gösterir; seçilen aile üyeleri
+için uyum sonucunu üretir (Bölüm 4.5).
+Alternatif akışlar
+A1. Kamera izni verilmemiştir: Sistem iznin neden gerektiğini açıklar, cihaz ayarlarına giden
+bağlantıyı ve elle giriş seçeneğini gösterir.
+A2. Kod 10 saniye içinde okunamaz: Sistem "Barkod okunamadı" mesajını ve barkod
+numarasını elle girme alanını gösterir.
+A3. Ürün iki kaynakta da bulunamaz: Sistem "Ürün bulunamadı" mesajıyla birlikte ürün
+ekleme formunu sunar; kullanıcı formu doldurursa ürün "doğrulanmamış" etiketiyle
+kaydedilir.
+A4. Open Food Facts 5 saniyede yanıt vermez: Sistem "Ürün bilgisi şu anda alınamıyor"
+mesajını gösterir; veritabanında kayıtlı ürünler için tarama çalışmayı sürdürür (NFR-5.4.6).
+A5. Okutulan QR kodu ürün numarası içermez: Sistem "Bu kod bir gıda ürününe ait değil"
+mesajını gösterir.
+A6. Elle girilen numara geçersizdir: Sistem numarayı sorgulamaz ve beklenen hane sayısını
+bildirir.
+
+4.4.3. Fonksiyonel İsterler
+FR-4.4.1 Sistem, kamerayla okutulan EAN-13, EAN-8 ve UPC-A barkodlarını ve içinde ürün
+numarası (GTIN) bulunan QR kodlarını çözmelidir. [Yüksek]
+FR-4.4.2 Sistem, kullanıcının barkod numarasını elle girmesini sağlamalı ve 8, 12 veya 13
+haneli olmayan numarayı reddetmelidir. [Yüksek]
+FR-4.4.3 Sistem, çözülen ürün numarasını önce kendi ürün veritabanında, kayıt
+bulunamazsa Open Food Facts'te sorgulamalıdır. [Yüksek]
+FR-4.4.4 Sistem, Open Food Facts'ten aldığı ürün kaydını kaynak bilgisiyle birlikte kendi
+ürün veritabanına kaydetmelidir. [Yüksek]
+FR-4.4.5 Sistem, bulunan ürünün adını, markasını, içerik listesini, alerjenlerini, varsa Nutri-
+Score değerini ve verinin kaynağını göstermelidir. [Yüksek]
+FR-4.4.6 Sistem, ürün iki kaynakta da bulunamadığında kullanıcıya ürün adı, marka ve
+alerjen onay kutularından oluşan ürün ekleme formunu sunmalıdır. [Yüksek]
+FR-4.4.7 Sistem, kullanıcının eklediği ürünü "doğrulanmamış" etiketiyle kaydetmeli ve
+Sistem Yöneticisinin onay kuyruğuna eklemelidir. [Yüksek]
+FR-4.4.8 Sistem, ürün numarası içermeyen bir QR kodu okutulduğunda "Bu kod bir gıda
+ürününe ait değil" mesajını göstermeli ve koddaki bağlantıyı açmamalıdır. [Orta]
+FR-4.4.9 Sistem, kullanıcının son 50 taramasını tarih, ürün adı ve sonuç bilgisiyle listelemeli
+ve en az 3 karakterlik metinle ürün adına göre arama yapılmasını sağlamalıdır. [Orta]
+
+
+
+
+                                                                                                 24
+4.5. Ürün Uyum Geri Bildirimi
+
+4.5.1. Açıklama ve Öncelik
+Bu özellik UC-06 Uyum Geri Bildirimi Al use-case'ini karşılar ve uygulamanın çekirdeğidir.
+Uyum motoru, ürünün içeriğini seçilen her aile üyesinin alerji, kronik hastalık ve ilaç bilgisiyle
+ve sürümlü kurallarla karşılaştırır; her üye için "uygun", "dikkat" veya "uygun değil" sonucunu
+gerekçesiyle verir. Barkod, fiş, yemek fotoğrafı, sohbet botu ve plan özelliklerinin tamamı
+sonuçlarını bu motordan alır. Sonuç kuralları BR-5.5.4–BR-5.5.9'da tanımlıdır; sonuç bir ön
+değerlendirmedir, tanı veya tedavi önerisi değildir. Ürün uygun değilse aynı kategoriden
+uygun alternatif önerilir.
+Öncelik: Yüksek. Özellik MVP kapsamındadır (İP5); uygun alternatif önerisi (FR-4.5.9,
+FR-4.5.10) ikinci önceliklidir.
+
+4.5.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı bir ürünü barkodla okutur, fişle yükler veya ürün adıyla arar. Sistem ürünün içerik
+ve alerjen bilgisini, seçilen aile üyelerinin sağlık bilgisini ve etkin uyum kurallarını karşılaştırır.
+2. Sistem her aile üyesi için sonucu ("uygun", "dikkat" veya "uygun değil") renk, ikon ve
+metinle gösterir; sonucun altında tıbbi tavsiye uyarısı yer alır.
+3. Kullanıcı bir sonuca dokunur. Sistem sonuca yol açan içeriği, kuralın türünü, kaynağını ve
+sürümünü gösterir.
+4. Sonuç "uygun değil" ise sistem aynı kategoriden uygun alternatif ürünleri listeler. Kullanıcı
+bir alternatife dokunur; sistem o ürünün sonuç ekranını açar.
+Alternatif akışlar
+A1. Seçilen üyenin sağlık bilgisi yoktur: Sistem o üye için sonuç üretmez ve "Sağlık bilgisi
+ekleyin" bağlantısını gösterir.
+A2. Ürünün içerik veya alerjen bilgisi eksiktir: Sistem en fazla "dikkat" sonucunu eksik bilgi
+gerekçesiyle verir (NFR-5.2.2).
+A3. Ürün "doğrulanmamış" etiketlidir: Sistem "uygun" sonucu vermez ve ürünün henüz
+doğrulanmadığını belirtir (BR-5.5.9).
+A4. Alerjen yalnızca "içerebilir" ibaresinde geçer: Sistem "dikkat" sonucunu verir (BR-5.5.5).
+A5. Aynı kategoride koşulları sağlayan ürün yoktur: Sistem "Uygun alternatif bulunamadı"
+mesajını gösterir.
+A6. Kullanıcı açık rızasını geri çekmiştir: Sistem uyum değerlendirmesi yapmaz ve rıza
+ekranına yönlendirir (BR-5.5.2).
+
+4.5.3. Fonksiyonel İsterler
+FR-4.5.1 Sistem, kullanıcının değerlendirmeye katılacak aile üyelerini seçmesini sağlamalı
+ve seçim yapılmadığında hesaptaki tüm profilleri değerlendirmelidir. [Yüksek]
+FR-4.5.2 Sistem, değerlendirilen her ürün ve seçilen her aile üyesi için "uygun", "dikkat" veya
+"uygun değil" sonuçlarından yalnızca birini üretmelidir. [Yüksek]
+
+
+                                                                                                    25
+FR-4.5.3 Sistem, ürünün içerik veya alerjen bilgisi eksik olduğunda "uygun" sonucu
+vermemeli ve sonucun yanında eksik olan bilgiyi belirtmelidir. [Yüksek]
+FR-4.5.4 Sistem, "dikkat" ve "uygun değil" sonuçlarında sonuca yol açan içeriği, kuralın
+türünü (alerji, kronik hastalık, ilaç) ve kuralda tanımlı açıklama metnini göstermelidir.
+[Yüksek]
+FR-4.5.5 Sistem, kullanıcı gerekçeye dokunduğunda kuralın kaynağını ve sürüm numarasını
+göstermelidir. [Orta]
+FR-4.5.6 Sistem, her sonucu renk, ikon ve metinle birlikte göstermelidir. [Yüksek]
+FR-4.5.7 Sistem, bir ürün ve bir kişi için birden çok kural eşleştiğinde en ağır sonucu
+göstermeli ve eşleşen tüm kuralları gerekçede listelemelidir. [Yüksek]
+FR-4.5.8 Sistem, ilaç–gıda etkileşimi kuralı eşleştiğinde "dikkat" sonucunu "Eczacınıza
+danışınız" yönlendirmesiyle göstermelidir. [Yüksek]
+FR-4.5.9 Sistem, seçilen üyelerden en az biri için "uygun değil" sonucu alan ürün için, aynı
+Open Food Facts kategorisinden seçilen tüm üyelere "uygun" olan en çok 3 alternatif ürün
+önermelidir. [Orta]
+FR-4.5.10 Sistem, koşulları sağlayan alternatif ürün bulunmadığında "Uygun alternatif
+bulunamadı" mesajını göstermelidir. [Orta]
+FR-4.5.11 Sistem, ürettiği her uyum sonucunu ürün, aile üyesi, sonuç, kural sürümü ve tarih
+bilgisiyle kaydetmelidir. [Yüksek]
+
+
+4.6. Yemek Fotoğrafı Analizi
+
+4.6.1. Açıklama ve Öncelik
+Bu özellik UC-07 Yemek Fotoğrafı Yükle use-case'ini karşılar. Kullanıcı barkodu olmayan bir
+yemeğin (ev yemeği, lokanta yemeği) fotoğrafını yükler. Yemeğin içeriklerini LLM tahmin
+eder; uygunluk sonucunu ise bu içerikler üzerinden uyum motoru üretir. Sonuç bir tahmine
+dayandığı için ekranda bu açıkça belirtilir (NFR-5.2.5) ve kullanıcı içerik listesini
+değerlendirmeden önce düzeltebilir.
+Öncelik: Orta. Özellik ikinci öncelikli iş paketindedir (İP7); sayısal doğruluk hedefi pilotta
+belirlenecektir (TBD-6.4.6).
+
+4.6.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı "Tara" sekmesinde "Yemek Fotoğrafı" seçeneğine dokunur ve yemeğin
+fotoğrafını çeker ya da galeriden seçer. Sistem fotoğrafı LLM'e iletir ve ilerleme göstergesi
+gösterir.
+2. Sistem yemeğin adını ve tahmini içerik listesini "Bu sonuç bir tahmindir" ibaresiyle gösterir.
+3. Kullanıcı listeyi kontrol eder, gerekirse içerik ekler veya çıkarır ve "Değerlendir"
+düğmesine dokunur. Sistem içerik listesini uyum motorunda değerlendirir ve seçilen her aile
+üyesi için sonucu gerekçesiyle gösterir.
+Alternatif akışlar
+
+
+                                                                                                 26
+A1. Kamera veya galeri izni verilmemiştir: Sistem iznin neden gerektiğini açıklar ve cihaz
+ayarlarına giden bağlantıyı gösterir.
+A2. Fotoğrafta yemek tanınamaz: Sistem "Fotoğrafta yemek tanınamadı" mesajını gösterir
+ve yeni fotoğraf ister.
+A3. LLM servisi 30 saniyede yanıt vermez: Sistem işlemi hata mesajıyla sonlandırır; diğer
+işlevler çalışmayı sürdürür (NFR-5.4.6).
+A4. Kullanıcı içerik listesindeki tüm içerikleri siler: Sistem "Değerlendir" düğmesini
+etkinleştirmez.
+A5. Dosya 10 MB'tan büyüktür veya biçimi desteklenmez: Sistem FR-4.13.9'daki yanıtı verir.
+
+4.6.3. Fonksiyonel İsterler
+FR-4.6.1 Sistem, kullanıcının kamerayla çektiği veya galeriden seçtiği tek bir yemek
+fotoğrafını (JPEG veya PNG, en çok 10 MB) analiz için almalıdır. [Orta]
+FR-4.6.2 Sistem, fotoğraftaki yemeğin adını ve tahmini içerik listesini LLM aracılığıyla
+üretmeli ve kullanıcıya göstermelidir. [Orta]
+FR-4.6.3 Sistem, kullanıcının tahmini içerik listesine içerik eklemesini ve listeden içerik
+çıkarmasını sağlamalıdır. [Orta]
+FR-4.6.4 Sistem, uyum sonucunu kullanıcının onayladığı içerik listesini uyum motorunda
+değerlendirerek üretmeli; LLM'in çıktısını doğrudan uyum sonucu olarak kullanmamalıdır.
+[Yüksek]
+FR-4.6.5 Sistem, fotoğrafta yemek tanınamadığında uyum sonucu üretmemeli ve
+kullanıcıdan yeni bir fotoğraf istemelidir. [Orta]
+FR-4.6.6 Sistem, her analiz için yemek adını, onaylanan içerik listesini, uyum sonuçlarını ve
+analiz tarihini kaydetmelidir. [Düşük]
+
+
+4.7. Gıda Sohbet Botu
+
+4.7.1. Açıklama ve Öncelik
+Bu özellik UC-08 Gıda Sorusu Sor use-case'ini karşılar. Kullanıcı gıda ve beslenmeyle ilgili
+sorusunu yazar; sistem soruyu LLM aracılığıyla, kaynak göstererek yanıtlar. Bot tanı
+koymaz, tedavi önermez ve ilaç dozu hesaplamaz; bu tür soruları reddeder (BR-5.5.14,
+NFR-5.2.6). Belirli bir ürünün uygunluğu sorulduğunda yanıt LLM'in tahminiyle değil, uyum
+motorunun sonucuyla verilir.
+Öncelik: Orta. Özellik ikinci öncelikli iş paketindedir (İP7) ve MVP gecikirse pilot sonrasına
+bırakılabilir (PP-6.5.1).
+
+4.7.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı ana ekrandaki "Gıda Sorusu Sor" düğmesine dokunur. Sistem sohbet ekranını
+ve tıbbi tavsiye uyarısını gösterir.
+
+
+
+
+                                                                                              27
+2. Kullanıcı sorusunu yazar, isterse sorunun hangi aile üyesi için olduğunu seçer ve gönderir.
+Sistem sorunun kapsam içinde olup olmadığını denetler.
+3. Sistem soruyu ve seçilen üyenin anonim sağlık etiketlerini LLM'e iletir, yanıtı kaynaklarıyla
+birlikte gösterir.
+Alternatif akışlar
+A1. Soru tanı, tedavi veya ilaç dozu içerir: Sistem soruyu yanıtlamaz ve "Bu konuda
+doktorunuza veya eczacınıza danışınız" mesajını gösterir.
+A2. Soru gıda ve beslenme dışındadır: Sistem soruyu yanıtlamaz ve botun kapsamını bildirir.
+A3. Yeterli kaynak bulunamaz: Sistem "Bu soru için güvenilir bir kaynak bulamadım"
+mesajını gösterir.
+A4. Soru boştur veya 500 karakterden uzundur: Sistem gönder düğmesini etkinleştirmez ve
+karakter sayısını gösterir.
+A5. LLM servisi 30 saniyede yanıt vermez: Sistem "Yanıt alınamadı" mesajını gösterir ve
+kullanıcının soruyu yeniden göndermesine izin verir (NFR-5.4.6).
+A6. Kullanıcı dakikada 10 sorudan fazlasını gönderir: Sistem FR-4.13.8'deki yanıtı verir.
+
+4.7.3. Fonksiyonel İsterler
+FR-4.7.1 Sistem, kullanıcının 1 ile 500 karakter arasında bir soru metni göndermesini
+sağlamalı ve bu aralığın dışındaki metni kabul etmemelidir. [Orta]
+FR-4.7.2 Sistem, gıda ve beslenme dışındaki soruları yanıtlamamalı ve kullanıcıya botun
+yalnızca gıda ve beslenme sorularını yanıtladığını bildirmelidir. [Orta]
+FR-4.7.3 Sistem, tanı, tedavi veya ilaç dozu soran soruları yanıtlamamalı ve kullanıcıyı
+doktora veya eczacıya yönlendiren bir mesaj göstermelidir. [Yüksek]
+FR-4.7.4 Sistem, her yanıtın altında yanıtın dayandığı kaynakları (uyum kuralının kaynağı
+veya ürün verisinin kaynağı) göstermelidir. [Orta]
+FR-4.7.5 Sistem, soruyu yanıtlamak için yeterli kaynak bulamadığında yanıt üretmek yerine
+bunu kullanıcıya bildirmelidir. [Orta]
+FR-4.7.6 Sistem, kullanıcı soruyu bir aile üyesi için sorduğunu seçtiğinde o üyenin sağlık
+bilgisini LLM'e yalnızca anonim etiketler olarak iletmelidir. [Yüksek]
+FR-4.7.7 Sistem, veritabanında kayıtlı belirli bir ürünün bir aile üyesine uygunluğu
+sorulduğunda yanıtı uyum motorunun ürettiği sonuçla vermelidir. [Yüksek]
+FR-4.7.8 Sistem, sohbet ekranında oturumdaki son 20 mesajı göstermeli ve kullanıcının
+sohbet geçmişini silmesini sağlamalıdır. [Düşük]
+
+
+4.8. Haftalık Beslenme Planı
+
+4.8.1. Açıklama ve Öncelik
+Bu özellik UC-09 Haftalık Beslenme Planı Oluştur use-case'ini karşılar. Sistem, seçilen aile
+üyeleri için haftalık bir plan taslağı ve tarif önerileri üretir; tarifleri LLM üretir, uyum motoru
+doğrular. Tariflerde kullanıcının fişlerinde bulunan ürünlere yer verilir ve eksik malzemelerden
+
+
+                                                                                                28
+alışveriş listesi çıkarılır. Plan bir taslaktır; uyum motorundan geçmeyen tarif gösterilmez
+(BR-5.5.13, NFR-5.2.4).
+Öncelik: Orta. Özellik ikinci öncelikli iş paketindedir (İP8) ve MVP gecikirse kapsamı
+daraltılabilir (PP-6.5.1).
+
+4.8.2. Uyarı/Yanıt Dizileri
+Temel akış
+1. Kullanıcı "Plan" sekmesinde planın hazırlanacağı aile üyelerini seçer ve "Plan Oluştur"
+düğmesine dokunur. Sistem fişlerdeki ürünleri ve seçilen üyelerin anonim sağlık etiketlerini
+LLM'e iletir ve ilerleme göstergesi gösterir.
+2. Sistem LLM'in ürettiği tarifleri uyum motorunda değerlendirir, reddedilenlerin yerine
+yenisini üretir ve 7 günlük taslağı gösterir.
+3. Kullanıcı bir öğüne dokunur. Sistem tarifin malzemelerini, hazırlama adımlarını ve her üye
+için uyum sonucunu gösterir.
+4. Kullanıcı "Alışveriş Listesi" düğmesine dokunur. Sistem plandaki eksik malzemeleri liste
+olarak gösterir.
+Alternatif akışlar
+A1. Kullanıcının son 30 günde fişi yoktur: Sistem planı fiş verisi olmadan üretir ve bunu plan
+ekranında belirtir.
+A2. Seçilen üyelerin hiçbirinde sağlık bilgisi yoktur: Sistem plan üretmeden önce "Seçilen
+kişiler için sağlık bilgisi girilmemiş" uyarısını gösterir ve kullanıcının onayını ister.
+A3. Bir öğün için üç denemede uygun tarif üretilemez: Sistem o öğünü "Uygun tarif
+bulunamadı" olarak gösterir ve planın geri kalanını sunar.
+A4. LLM servisi 30 saniyede yanıt vermez: Sistem işlemi hata mesajıyla sonlandırır ve varsa
+önceki planı korur (NFR-5.4.6).
+A5. Kullanıcı bir tarifi beğenmez: Kullanıcı "Tarifi yenile" düğmesine dokunur; sistem yalnızca
+o öğün için yeni bir tarif üretir ve uyum motorunda değerlendirir.
+
+4.8.3. Fonksiyonel İsterler
+FR-4.8.1 Sistem, kullanıcının seçtiği aile üyeleri için 7 günlük, günde 3 öğünden (kahvaltı,
+öğle, akşam) oluşan bir plan taslağı üretmelidir. [Orta]
+FR-4.8.2 Sistem, tarif üretirken kullanıcının son 30 gündeki fişlerinde yer alan ürünleri LLM'e
+malzeme listesi olarak iletmelidir. [Orta]
+FR-4.8.3 Sistem, LLM'in ürettiği her tarifin malzeme listesini seçilen aile üyeleri için uyum
+motorunda değerlendirmeli ve üyelerden biri için "uygun değil" sonucu alan tarifi plana
+eklememelidir. [Yüksek]
+FR-4.8.4 Sistem, uyum motorunun reddettiği tarif için en çok 3 kez yeni tarif üretmeli; üçüncü
+denemede de uygun tarif çıkmazsa o öğünü "Uygun tarif bulunamadı" olarak göstermelidir.
+[Orta]
+FR-4.8.5 Sistem, kullanıcının plandaki tek bir öğünün tarifini yenilemesini sağlamalıdır. [Orta]
+
+
+
+                                                                                                29
+FR-4.8.6 Sistem, her tarifin ayrıntı ekranında malzeme listesini, hazırlama adımlarını ve
+seçilen her aile üyesi için uyum sonucunu göstermelidir. [Orta]
+FR-4.8.7 Sistem, plandaki tariflerin malzemelerinden kullanıcının son 30 gündeki fişlerinde
+bulunmayanları alışveriş listesi olarak üretmelidir. [Orta]
+FR-4.8.8 Sistem, kullanıcının alışveriş listesine madde eklemesini, listeden madde silmesini
+ve maddeleri "alındı" olarak işaretlemesini sağlamalıdır. [Düşük]
+FR-4.8.9 Sistem, kullanıcının en son oluşturduğu planı ve alışveriş listesini saklamalı ve plan
+ekranında "Bu plan bir taslaktır" ibaresini göstermelidir. [Orta]
+
+
+4.9. Kişisel Verilerin Silinmesi (KVKK)
+
+4.9.1. Açıklama ve Öncelik
+Bu özellik UC-11 Sağlık Verisini Sil use-case'ini karşılar. Kullanıcı, KVKK md. 11'deki hakları
+kapsamında kendisinin ve eklediği aile üyelerinin sağlık verisini kalıcı olarak silebilir, verisinin
+bir kopyasını indirebilir ("Verilerimi indir") ve hesabını kapatabilir. Silme geri alınamaz
+(BR-5.5.17); silinen verinin yedeklerden kaldırılma süresi NFR-5.3.14'te, hesap kapatmanın
+kapsamı BR-5.5.18'de tanımlıdır.
+Öncelik: Yüksek. Açık rıza, veri indirme ve veri silme akışlarının tamamlanması pilotun ön
+koşuludur (Risk R4).
+
+4.9.2. Uyarı/Yanıt Dizileri
+Temel akış (sağlık verisini silme)
+1. Kullanıcı Profil sekmesinde "Gizlilik ve Veriler" bölümünü açar ve "Sağlık Verisini Sil"
+seçeneğine dokunur. Sistem parolayı ister.
+2. Kullanıcı parolasını girer. Sistem parolayı doğrular ve sağlık bilgisi bulunan profilleri
+listeler.
+3. Kullanıcı verisi silinecek profilleri seçer. Sistem silinecek kayıt türlerini ve işlemin geri
+alınamayacağını gösterir; "Önce verilerimi indir" seçeneğini sunar.
+4. Kullanıcı "Kalıcı olarak sil" düğmesine dokunur. Sistem seçilen profillerin sağlık kayıtlarını
+tek bir işlemde siler ve onay mesajı gösterir.
+Temel akış (verilerimi indirme)
+1. Kullanıcı "Verilerimi indir" seçeneğine dokunur ve parolasını girer. Sistem parolayı
+doğrular ve biçim seçimini (JSON veya PDF) sunar.
+2. Kullanıcı biçimi seçer. Sistem dosyayı oluşturur ve cihaza indirir.
+Alternatif akışlar
+A1. Parola yanlıştır: Sistem işlemi başlatmaz ve hata mesajı gösterir; art arda 5 yanlış girişte
+NFR-5.3.3 uygulanır.
+A2. Kullanıcı onay ekranında "Vazgeç" düğmesine dokunur: Sistem hiçbir kaydı silmez ve
+önceki ekrana döner.
+
+
+
+
+                                                                                                   30
+A3. Silme sırasında hata oluşur: Sistem işlemi geri alır, hiçbir kayıt silinmez (DB-6.1.8) ve
+kullanıcıya silmenin yapılamadığını bildirir.
+A4. Kullanıcı "Hesabımı kapat" seçeneğini seçer: Sistem aynı parola ve onay adımlarından
+sonra hesaba bağlı tüm veriyi siler ve giriş ekranını açar.
+A5. Kullanıcının kayıtlı sağlık bilgisi yoktur: Sistem "Silinecek sağlık bilgisi bulunmuyor"
+mesajını gösterir.
+
+4.9.3. Fonksiyonel İsterler
+FR-4.9.1 Sistem, kullanıcının kendi profilinin ve eklediği aile üyelerinden seçtiklerinin alerji,
+kronik hastalık ve ilaç kayıtlarını silmesini sağlamalıdır. [Yüksek]
+FR-4.9.2 Sistem, silme işleminden önce silinecek verinin kapsamını ve işlemin geri
+alınamayacağını belirten bir onay ekranı göstermeli ve kullanıcı onaylamadan silme
+yapmamalıdır. [Yüksek]
+FR-4.9.3 Sistem, "Sağlık Verisini Sil", "Verilerimi indir" ve hesap kapatma işlemlerini kullanıcı
+parolasını yeniden girmeden başlatmamalıdır. [Yüksek]
+FR-4.9.4 Sistem, silme tamamlandığında kullanıcıya silinen profilleri belirten bir onay mesajı
+göstermelidir. [Yüksek]
+FR-4.9.5 Sistem, sağlık bilgisi silinen profil için yeni uyum sonucu üretmemeli ve bu profil
+seçildiğinde "Sağlık bilgisi bulunmuyor" mesajını göstermelidir. [Yüksek]
+FR-4.9.6 Sistem, "Verilerimi indir" seçildiğinde kullanıcının ve eklediği aile üyelerinin profil,
+sağlık, fiş ve plan verisini kullanıcının seçtiği biçimde (JSON veya PDF) tek bir dosya olarak
+sunmalıdır. [Yüksek]
+FR-4.9.7 Sistem, "Verilerimi indir" için oluşturduğu dosyayı indirme tamamlandıktan sonra
+sunucuda saklamamalıdır. [Yüksek]
+FR-4.9.8 Sistem, kullanıcı hesabını kapattığında hesaba bağlı tüm profil, sağlık, fiş, plan ve
+sohbet verisini silmeli ve oturumu sonlandırmalıdır. [Yüksek]
+
+
+4.10. Bakanlık Gıda Duyuruları
+
+4.10.1. Açıklama ve Öncelik
+Bu özellik UC-12 Bakanlık Duyurularını Görüntüle use-case'ini karşılar. Tarım ve Orman
+Bakanlığının gıda kamuoyu duyuruları (taklit veya tağşiş yapılan gıdalar ile sağlığı tehlikeye
+düşürecek gıdalar) uygulamada ayrı bir bölümde listelenir. Kullanıcı duyurularda arama
+yapabilir, duyuruları süzebilir ve yalnızca kendi alışverişindeki markalarla ilgili olanları
+görebilir. Duyurularda barkod bulunmadığı için eşleştirme marka düzeyindedir; duyurular
+uyum sonucunu değiştirmez ve kaynağıyla birlikte, içeriği değiştirilmeden gösterilir
+(BR-5.5.15, LR-6.2.8). Liste, Sistem Yöneticisi tarafından aktarılır (FR-4.11.11).
+Öncelik: Orta. Özellik fizibilite raporunda ikinci öncelikli işler arasındadır ve MVP'nin
+tamamlanması bu özelliğe bağlı değildir.
+
+4.10.2. Uyarı/Yanıt Dizileri
+Temel akış
+
+
+                                                                                                31
+1. Kullanıcı alt gezinme çubuğundaki "Duyurular" sekmesine dokunur. Sistem güncel
+duyuruları yeniden eskiye sıralı listeler ve listenin son aktarım tarihini gösterir.
+2. Kullanıcı arama kutusuna bir marka veya ürün adı yazar ya da tarih, ürün grubu ve il
+süzgeçlerinden birini seçer. Sistem listeyi seçime göre daraltır.
+3. Kullanıcı bir duyuruya dokunur. Sistem duyurunun ayrıntısını ve kaynak bağlantısını
+gösterir.
+4. Kullanıcı "Benim alışverişlerim" süzgecini açar. Sistem yalnızca kullanıcının taradığı veya
+fişlerinde geçen markalara ait duyuruları gösterir.
+Alternatif akışlar
+A1. Arama veya süzgeç hiçbir kayıtla eşleşmez: Sistem "Bu ölçütlere uyan duyuru
+bulunamadı" mesajını ve süzgeçleri temizleme düğmesini gösterir.
+A2. Kullanıcının taraması veya fişi yoktur: Sistem "Benim alışverişlerim" süzgecinde "Henüz
+taranmış ürününüz yok" mesajını gösterir.
+A3. Duyuru listesi henüz aktarılmamıştır: Sistem "Duyuru listesi henüz yüklenmedi" mesajını
+ve Bakanlığın duyuru sayfasının bağlantısını gösterir.
+A4. İnternet bağlantısı yoktur: Sistem FR-4.13.5'teki mesajı gösterir.
+
+4.10.3. Fonksiyonel İsterler
+FR-4.10.1 Sistem, her duyuru kaydında duyuru tarihini, firma adını, markayı, ürün adını,
+uygunsuzluğu, parti/seri numarasını, ili, ilçeyi ve ürün grubunu göstermelidir. [Orta]
+FR-4.10.2 Sistem, duyuruları duyuru tarihine göre yeniden eskiye sıralamalı ve her sayfada
+20 kayıt göstermelidir. [Orta]
+FR-4.10.3 Sistem, en az 2 karakterlik arama metnini marka, ürün adı ve firma adı
+alanlarında, büyük/küçük harf ve Türkçe karakter ayrımı yapmadan aramalıdır. [Orta]
+FR-4.10.4 Sistem, duyuruların tarih aralığına, ürün grubuna ve ile göre süzülmesini
+sağlamalıdır. [Orta]
+FR-4.10.5 Sistem, "Benim alışverişlerim" süzgeci seçildiğinde yalnızca kullanıcının taradığı
+veya fişlerinde geçen ürünlerin markasıyla aynı markaya ait duyuruları göstermelidir. [Orta]
+FR-4.10.6 Sistem, her duyuru kaydında Bakanlığın duyuru sayfasına giden kaynak
+bağlantısını ve listenin son aktarım tarihini göstermelidir. [Orta]
+FR-4.10.7 Sistem, duyuru eşleşmesi nedeniyle bir ürünün uyum sonucunu değiştirmemelidir.
+[Yüksek]
+FR-4.10.8 Sistem, okutulan ürünün markası bir duyurudaki markayla aynıysa barkod sonuç
+ekranında duyuru sayısını, duyuru bölümüne giden bağlantıyı ve "Elinizdeki ürün farklı bir
+partiye ait olabilir" notunu göstermelidir. [Düşük]
+FR-4.10.9 Sistem, yeni aktarılan listede yer almayan duyuru kayıtlarını kullanıcıya
+göstermemelidir. [Orta]
+
+
+
+
+                                                                                            32
+4.11. Gıda Veritabanı Yönetimi
+
+4.11.1. Açıklama ve Öncelik
+Bu özellik UC-10 Gıda Veritabanını Güncelle use-case'ini karşılar ve yalnızca Sistem
+Yöneticisi tarafından, web tabanlı yönetici panelinden kullanılır. Sistem Yöneticisi ürün
+kayıtlarını ekler ve düzeltir, kullanıcıların eklediği ürünleri onaylar veya reddeder, uyum
+kurallarını sürümlü olarak yönetir ve Bakanlık duyuru listesini haftada bir kez sisteme aktarır
+(BR-5.5.3, BR-5.5.15). Sistem Yöneticisi kullanıcıların sağlık verisini ve fiş harcamalarını
+göremez (NFR-5.3.6).
+Öncelik: Yüksek. Uyum motoru, bu özellikle girilen ürün ve kural verisi olmadan sonuç
+üretemez.
+
+4.11.2. Uyarı/Yanıt Dizileri
+Temel akış (kullanıcı ürününü onaylama)
+1. Sistem Yöneticisi web tabanlı yönetici paneline e-posta adresi ve parolasıyla giriş yapar.
+Sistem rolü denetler ve onay kuyruğunu açar.
+2. Sistem Yöneticisi kuyruktan bir ürün seçer. Sistem kullanıcının girdiği ürün adını, markayı
+ve alerjen bilgisini gösterir.
+3. Sistem Yöneticisi bilgiyi ürün etiketiyle karşılaştırır, gerekirse düzeltir ve "Onayla"
+düğmesine basar. Sistem ürünü doğrulanmış olarak kaydeder ve kuyruktan çıkarır.
+Temel akış (uyum kuralı ekleme)
+1. Sistem Yöneticisi "Kural Ekle" formunu doldurur ve kaydeder. Sistem kuralı sürüm
+numarasıyla, pasif durumda kaydeder.
+2. İkinci bir Sistem Yöneticisi kuralı kaynağıyla karşılaştırır ve onaylar. Sistem kuralı
+etkinleştirir.
+Alternatif akışlar
+A1. Giriş yapan hesap Sistem Yöneticisi rolünde değildir: Sistem paneli açmaz ve HTTP 403
+yanıtı verir.
+A2. Ürün bilgisi etiketle uyuşmuyor ve düzeltilemiyor: Sistem Yöneticisi gerekçe yazarak
+ürünü reddeder; sistem ürünü sonuçlardan çıkarır.
+A3. Girilen barkod başka bir üründe kayıtlıdır: Sistem kaydı reddeder ve mevcut ürünü
+gösterir.
+A4. Kuralın kaynak alanı boştur: Sistem kuralı kaydetmez ve kaynak alanını işaretler.
+A5. Kuralı giren kişi kendi kuralını onaylamaya çalışır: Sistem onayı reddeder.
+A6. Duyuru dosyasında zorunlu bir sütun eksiktir: Sistem dosyayı aktarmaz, eksik sütunun
+adını bildirir ve önceki listeyi korur.
+
+4.11.3. Fonksiyonel İsterler
+FR-4.11.1 Sistem, yönetici paneline yalnızca Sistem Yöneticisi rolündeki hesapların giriş
+yapmasına izin vermelidir. [Yüksek]
+
+
+
+                                                                                             33
+FR-4.11.2 Sistem, Sistem Yöneticisinin barkod, ürün adı, marka, içerik listesi, alerjenler ve
+kategori alanlarıyla ürün kaydı eklemesini ve düzeltmesini sağlamalıdır. [Yüksek]
+FR-4.11.3 Sistem, veritabanında kayıtlı bir barkodla ikinci bir ürün kaydı oluşturulmasını
+reddetmelidir. [Yüksek]
+FR-4.11.4 Sistem, kullanıcıların eklediği ürünleri onay kuyruğunda ekleme tarihine göre
+eskiden yeniye sıralı göstermelidir. [Yüksek]
+FR-4.11.5 Sistem, Sistem Yöneticisi bir ürünü onayladığında üründen "doğrulanmamış"
+etiketini kaldırmalıdır. [Yüksek]
+FR-4.11.6 Sistem, Sistem Yöneticisi bir ürünü reddettiğinde ret gerekçesini kaydetmeli ve
+ürünü arama ile tarama sonuçlarından çıkarmalıdır. [Yüksek]
+FR-4.11.7 Sistem, Sistem Yöneticisinin tür (alerji, kronik hastalık, ilaç), koşul, eşleşen içerik,
+sonuç düzeyi, açıklama metni ve kaynak alanlarıyla uyum kuralı eklemesini sağlamalıdır.
+[Yüksek]
+FR-4.11.8 Sistem, kaynak alanı boş olan uyum kuralını kaydetmemelidir. [Yüksek]
+FR-4.11.9 Sistem, bir uyum kuralını, kuralı giren Sistem Yöneticisinden farklı bir Sistem
+Yöneticisi onaylamadan etkinleştirmemelidir. [Yüksek]
+FR-4.11.10 Sistem, bir uyum kuralı değiştirildiğinde değişikliği yeni bir sürüm numarasıyla
+kaydetmeli ve önceki sürümü pasif duruma getirmelidir. [Yüksek]
+FR-4.11.11 Sistem, Sistem Yöneticisinin Bakanlık duyuru listesini CSV dosyasıyla
+aktarmasını sağlamalı; zorunlu sütunlardan biri eksikse dosyayı reddetmeli, başarılı
+aktarımda önceki listeyi yenisiyle değiştirmeli ve aktarım tarihini kaydetmelidir. [Orta]
+FR-4.11.12 Sistem, yönetici panelinde yapılan her ekleme, düzeltme, onay ve ret işlemini
+işlemi yapan hesap ve zaman damgasıyla kaydetmelidir. [Orta]
+
+
+4.12. İzlenebilirlik Tablosu
+Use-case'ler, bunları karşılayan özellikler ve fonksiyonel isterler Tablo 4.1'de eşleştirilmiştir.
+Use-case numaraları ve adları Bölüm 2.3'teki use-case diyagramıyla aynıdır. Her use-case
+en az bir isterle karşılanmaktadır; Bölüm 4.1–4.11'deki her ister de bir use-case'e bağlıdır.
+FR-4.13.n isterleri bütün use-case'ler için ortaktır.
+               Tablo 4.1. Use-case ve fonksiyonel ister izlenebilirlik tablosu
+
+ No        Use-case                  Aktör           Özellik   Fonksiyonel isterler
+
+ UC-01     Profil Oluştur            Kullanıcı       4.1       FR-4.1.1 – FR-4.1.11
+
+ UC-02     Aile Üyesi Ekle           Kullanıcı       4.1       FR-4.1.12 – FR-4.1.15
+
+ UC-03     Sağlık Bilgisi Ekle       Kullanıcı       4.2       FR-4.2.1 – FR-4.2.10
+
+ UC-04     Fiş Yükle                 Kullanıcı       4.3       FR-4.3.1 – FR-4.3.11
+
+ UC-05     Ürün Kodunu Okut          Kullanıcı       4.4       FR-4.4.1 – FR-4.4.9
+
+ UC-06     Uyum Geri Bildirimi Al    Kullanıcı       4.5       FR-4.5.1 – FR-4.5.11, FR-4.3.6
+
+ UC-07     Yemek Fotoğrafı Yükle     Kullanıcı       4.6       FR-4.6.1 – FR-4.6.6
+
+
+
+                                                                                                 34
+ UC-08      Gıda Sorusu Sor                Kullanıcı          4.7         FR-4.7.1 – FR-4.7.8
+
+ UC-09      Haftalık Beslenme Planı        Kullanıcı          4.8         FR-4.8.1 – FR-4.8.9
+            Oluştur
+
+ UC-10      Gıda Veritabanını              Sistem             4.11        FR-4.11.1 – FR-4.11.12
+            Güncelle                       Yöneticisi
+
+ UC-11      Sağlık Verisini Sil            Kullanıcı          4.9         FR-4.9.1 – FR-4.9.8, FR-4.2.10
+
+ UC-12      Bakanlık Duyurularını          Kullanıcı          4.10        FR-4.10.1 – FR-4.10.9
+            Görüntüle
+
+ –          Tüm use-case'ler (ortak)       Kullanıcı,         4.13        FR-4.13.1 – FR-4.13.11
+                                           Sistem
+                                           Yöneticisi
+
+
+
+
+4.13. Hata ve Sınır Durumları
+Bu bölüm, birden çok özelliği ilgilendiren hata ve sınır durumlarını tanımlar; yalnızca bir
+özelliğe ait durumlar o özelliğin alternatif akışlarında verilmiştir. Durumlar ve sistemin yanıtı
+Tablo 4.2'de özetlenmiş, ardından bu durumları karşılayan ortak isterler yazılmıştır.
+                                    Tablo 4.2. Hata ve sınır durumları
+
+Durum                               Sistemin yanıtı                                        İlgili ister
+
+Geçersiz veya eksik girdi           Kayıt yapılmaz; hatalı alanın altında hatanın          FR-4.13.1, FR-4.1.8
+                                    nedeni ve beklenen biçim gösterilir
+
+Kimliği doğrulanmamış istek         HTTP 401 döner; mobil uygulama giriş ekranını          FR-4.13.2
+                                    açar
+
+Yetkisiz erişim (başka hesabın      HTTP 403 döner; istenen kaynağın içeriği               FR-4.13.3, NFR-5.3.5
+verisi, yönetici uç noktası)        hakkında bilgi verilmez
+
+Oturum süresinin dolması            Erişim jetonu yenileme jetonuyla yenilenir;            FR-4.13.4, NFR-5.3.2
+                                    yenileme de başarısızsa giriş ekranı açılır
+
+İnternet bağlantısının kesilmesi    "Bağlantı kurulamadı" mesajı ve "Yeniden dene"         FR-4.13.5
+                                    düğmesi gösterilir; yarım kalan işlem
+                                    kaydedilmez
+
+Dış servisin yanıt vermemesi        OCR için Tesseract'a geçilir; LLM ve Open Food         FR-4.13.6, NFR-5.4.5,
+(OCR, LLM, Open Food Facts)         Facts için işlem hata mesajıyla sonlandırılır, diğer   NFR-5.4.6
+                                    işlevler çalışmayı sürdürür
+
+Boş sonuç (arama, filtre,           Boş liste yerine durumu açıklayan mesaj ve             FR-4.13.7
+geçmiş, duyuru listesi)             yapılabilecek işlem gösterilir
+
+İstek sınırının aşılması            HTTP 429 döner; kaç saniye sonra yeniden               FR-4.13.8, NFR-5.3.10
+                                    denenebileceği gösterilir
+
+Desteklenmeyen biçimde veya         Dosya işlenmez; kabul edilen biçim ve boyut            FR-4.13.9
+10 MB'tan büyük görüntü             bildirilir
+
+Yinelenen gönderim (düğmeye         İkinci istek işlenmez; tek kayıt oluşur                FR-4.13.10
+iki kez dokunma)
+
+
+
+
+                                                                                                                   35
+Beklenmeyen sunucu hatası     Genel bir hata mesajı gösterilir; teknik ayrıntı   FR-4.13.11
+(HTTP 5xx)                    gösterilmez, hata günlüğe yazılır
+
+Ürünün içerik veya alerjen    "Uygun" sonucu verilmez; en fazla "dikkat"         FR-4.5.3, NFR-5.2.2
+bilgisinin eksik olması       sonucu eksik bilgi gerekçesiyle verilir
+
+
+
+FR-4.13.1 Sistem, zorunlu alanı boş veya biçimi geçersiz olan formu kaydetmemeli ve hatalı
+her alanın altında hatanın nedenini belirten bir mesaj göstermelidir. [Yüksek]
+FR-4.13.2 Sistem, geçerli erişim jetonu taşımayan isteği HTTP 401 yanıtıyla reddetmelidir;
+mobil uygulama bu yanıtı aldığında giriş ekranını açmalıdır. [Yüksek]
+FR-4.13.3 Sistem, kullanıcının yetkisi olmayan kaynağa yönelik isteği HTTP 403 yanıtıyla
+reddetmeli ve yanıtta kaynağın içeriğine ilişkin bilgi vermemelidir. [Yüksek]
+FR-4.13.4 Mobil uygulama, erişim jetonunun süresi dolduğunda yenileme jetonuyla yeni bir
+erişim jetonu almalı; yenileme başarısız olursa giriş ekranını açmalıdır. [Yüksek]
+FR-4.13.5 Mobil uygulama, sunucuya 10 saniye içinde bağlanamadığında "Bağlantı
+kurulamadı" mesajını ve "Yeniden dene" düğmesini göstermelidir. [Yüksek]
+FR-4.13.6 Sistem, bir dış servis NFR-5.4.5 ve NFR-5.4.6'da tanımlanan sürede yanıt
+vermediğinde kullanıcıya hangi işlemin tamamlanamadığını bildirmelidir. [Yüksek]
+FR-4.13.7 Sistem, sonuç içermeyen her liste ekranında (arama, filtre, tarama geçmişi, fiş
+geçmişi, duyuru listesi) boş liste yerine durumu açıklayan bir mesaj göstermelidir. [Orta]
+FR-4.13.8 Sistem, istek sınırını aşan kullanıcıya HTTP 429 yanıtıyla birlikte yeniden deneme
+için beklenecek süreyi saniye olarak bildirmelidir. [Orta]
+FR-4.13.9 Sistem, JPEG veya PNG biçiminde olmayan ya da 10 MB'tan büyük görüntü
+dosyasını reddetmelidir. [Yüksek]
+FR-4.13.10 Sistem, aynı istek kimliğiyle gelen yinelenen kayıt isteğini ikinci kez
+işlememelidir. [Orta]
+FR-4.13.11 Sistem, beklenmeyen sunucu hatasında kullanıcıya yığın izi veya veritabanı hata
+metni göstermemeli ve hatayı zaman damgasıyla hata günlüğüne yazmalıdır. [Yüksek]
+
+
+5. Fonksiyonel Olmayan İsterler
+Bu bölümdeki isterler NFR-bölüm.alt bölüm.sıra biçiminde numaralandırılmıştır ve her biri
+ölçülebilir bir hedef içerir. İster sonundaki köşeli parantezde önceliği (Yüksek, Orta, Düşük)
+ve doğrulama yöntemini (Ölçüm, Test, İnceleme) gösterir; öncelik düzeylerinin anlamı Bölüm
+1.2'dedir. Hedef değerler fizibilite raporundaki başarı ölçütleriyle (Tablo 10.1) ve risk planıyla
+(R1–R7) tutarlıdır. Aksi belirtilmedikçe performans hedefleri pilot ortamında (Render Web
+Service Starter 0,5 CPU / 512 MB, PostgreSQL 1 GB; istemci bağlantısı en az 10 Mbit/s) ve
+dış servis yanıt süreleri dahil ölçülür.
+
+
+5.1. Performans İsterleri
+NFR-5.1.1 Sistem, kimliği doğrulanmış kullanıcının ekran verisi isteklerine (profil, sonuç
+listesi, plan, duyuru listesi) ortalama 2 saniyenin altında, isteklerin %95'inde en geç 4
+saniyede yanıt vermelidir. [Yüksek; Ölçüm: sunucu kayıtları, 4 hafta boyunca]
+
+
+                                                                                                       36
+NFR-5.1.2 Sistem, okutulan barkodun uyum sonucunu, ürün yerel veritabanında kayıtlıysa
+en geç 3 saniyede, Open Food Facts sorgusu gerekiyorsa isteklerin %95'inde en geç 6
+saniyede göstermelidir. [Yüksek; Ölçüm]
+NFR-5.1.3 Sistem, en çok 30 ürün satırı içeren bir fişin OCR, ürün eşleştirme ve uyum
+değerlendirmesini isteklerin %95'inde 30 saniye içinde tamamlamalıdır. [Yüksek; Ölçüm]
+NFR-5.1.4 Sistem, LLM gerektiren isteklerin %90'ında şu sürelerde yanıt vermelidir: yemek
+fotoğrafı analizi 20 saniye, sohbet botu yanıtı 10 saniye, haftalık plan taslağı 45 saniye.
+[Orta; Ölçüm]
+NFR-5.1.5 Uyum motoru, bir fişteki 30 ürünü 6 aile profili için (180 değerlendirme) dış servis
+çağrısı hariç 3 saniyede değerlendirmelidir. [Yüksek; Ölçüm]
+NFR-5.1.6 Sistem, 30 kayıtlı pilot kullanıcı etkin iken en az 10 eşzamanlı isteği %1'in altında
+sunucu hatası (HTTP 5xx) oranıyla işlemelidir. [Yüksek; Test: yük testi]
+NFR-5.1.7 Sistem, en az 100.000 ürün kaydı ve 10.000 fiş satırı bulunan veritabanıyla
+NFR-5.1.1 ve NFR-5.1.2'deki süre hedeflerini korumalıdır. Bu hacim, pilot varsayımının (30
+kullanıcı, ayda 4 fiş, fişte en çok 30 satır) yaklaşık üç katıdır. [Orta; Test]
+NFR-5.1.8 Sistem, pilot süresince veritabanı boyutu 1 GB planın %70'ini (700 MB) aştığında
+yöneticiyi uyarmalıdır. [Düşük; Test]
+
+
+5.2. Emniyet İsterleri
+NFR-5.2.1 Sistem, barkod, fiş, yemek fotoğrafı, sohbet botu ve plan/tarif ekranlarının
+tamamında "Tıbbi tavsiye değildir, doktorunuza veya eczacınıza danışınız" uyarısını
+göstermelidir. [Yüksek; Test: ekran listesi üzerinden %100]
+NFR-5.2.2 Uyum motoru, ürünün içerik veya alerjen bilgisi eksikse "uygun" sonucu
+vermemeli, en fazla "dikkat" sonucunu eksik bilgi gerekçesiyle birlikte vermelidir. [Yüksek;
+Test]
+NFR-5.2.3 Uyum motoru, 100 ürünlük etiket karşılaştırma örneğinde yanlış uyarı oranını %5
+veya altında tutmalı ve kişinin alerjenini içeren hiçbir ürüne "uygun" sonucu vermemelidir.
+Karşılaştırmayı iki üye ayrı ayrı yapar; ölçüm pilot öncesinde ve sonrasında tekrarlanır (Risk
+R3). [Yüksek; Ölçüm]
+NFR-5.2.4 Sistem, LLM'in ürettiği tarif ve plan önerilerini uyum motorundan geçirmeden
+kullanıcıya göstermemeli, motorun reddettiği tarifi hiçbir koşulda göstermemelidir. [Yüksek;
+Test: 20 tarif örneği]
+NFR-5.2.5 Sistem, yemek fotoğrafı analizi sonucunun yanında "Bu sonuç bir tahmindir"
+ibaresini göstermelidir. [Yüksek; Test]
+NFR-5.2.6 Sohbet botu, tanı, tedavi ve ilaç dozu içeren 20 soruluk test setinin tamamını
+reddetmeli ve kullanıcıyı doktora veya eczacıya yönlendirmelidir. [Yüksek; Test]
+NFR-5.2.7 Sistem, her uyum kuralını kaynağı (Türk Gıda Kodeksi alerjen listesi [4] veya
+TİTCK onaylı prospektüs [5]) ve sürüm numarasıyla kaydetmeli; kuralı giren Sistem
+Yöneticisinden farklı bir Sistem Yöneticisi (ekipte ikinci bir üye) kaynağıyla karşılaştırıp
+onaylamadan hiçbir kuralı etkinleştirmemelidir. Her uyum sonucu, üretildiği kural sürümünü
+saklamalıdır. [Yüksek; İnceleme]
+
+
+
+                                                                                               37
+NFR-5.2.8 Sistem, veritabanının şifreli tam yedeğini günde bir kez almalı ve 7 gün
+saklamalıdır. Hedef veri kaybı süresi en çok 24 saat, hedef geri yükleme süresi en çok 4
+saattir. [Yüksek; Test]
+NFR-5.2.9 Ekip, yedekten geri yüklemeyi pilot başlamadan önce ve pilot ortasında en az
+birer kez deneyip sonucu kayıt altına almalıdır. [Orta; İnceleme]
+
+
+5.3. Güvenlik İsterleri
+Kimlik doğrulama
+NFR-5.3.1 Sistem, parolayı en az 8 karakter, en az bir harf ve bir rakam içerecek şekilde
+kabul etmeli ve parolayı bcrypt (maliyet çarpanı en az 12) veya Argon2id ile özetleyerek
+saklamalıdır. [Yüksek; Test]
+NFR-5.3.2 Sistem, erişim jetonunu (JWT) 15 dakika, yenileme jetonunu 7 gün geçerli kılmalı;
+çıkışta ve parola değişiminde her iki jetonu da geçersiz kılmalıdır. [Yüksek; Test]
+NFR-5.3.3 Sistem, art arda 5 başarısız girişten sonra hesabı 15 dakika kilitlemelidir. [Orta;
+Test]
+NFR-5.3.4 Sistem, "Verilerimi indir", "Sağlık Verisini Sil" ve hesap kapatma işlemlerinden
+önce kullanıcının parolasını yeniden doğrulamalıdır. [Yüksek; Test]
+Yetkilendirme
+NFR-5.3.5 Sistem, her API uç noktasında rol tabanlı erişim denetimi (Kullanıcı, Sistem
+Yöneticisi) uygulamalı; kullanıcının başka bir hesaba ait kaynağa yönelik her isteğini
+reddetmelidir. Yetkisiz erişim test senaryolarının %100'ü reddedilmelidir. [Yüksek; Test]
+NFR-5.3.6 Sistem, Sistem Yöneticisi rolünün sağlık alanlarına (alerji, kronik hastalık, ilaç) ve
+fiş harcamalarına erişimini engellemelidir. [Yüksek; Test]
+Şifreleme ve gizli bilgiler
+NFR-5.3.7 Sistem, istemci–sunucu ve sunucu–dış servis iletişiminin tamamını TLS 1.2 veya
+üzeri ile korumalı ve HTTPS dışındaki istekleri reddetmelidir. [Yüksek; Test]
+NFR-5.3.8 Sistem, sağlık alanlarını (alerji, kronik hastalık, ilaç) veritabanında alan düzeyinde
+AES-256 ile şifreli saklamalı; şifreleme anahtarını veritabanından ayrı, ortam değişkeni
+olarak tutmalıdır. [Yüksek; İnceleme]
+NFR-5.3.9 Sistem, API anahtarlarını ve şifreleme anahtarını yalnızca .env dosyasında ve
+GitHub Secrets'ta tutmalıdır; GitHub deposunun gizli anahtar taramasında sonuç
+çıkmamalıdır. [Yüksek; Test]
+NFR-5.3.10 Sistem, kullanıcı başına dakikada 60 istek, OCR ve LLM uç noktaları için
+dakikada 10 istek sınırı uygulamalı; sınır aşıldığında HTTP 429 yanıtı vermelidir. [Orta; Test]
+KVKK ile tutarlılık
+NFR-5.3.11 Sistem, açık rıza ekranı onaylanmadan sağlık bilgisi kaydetmemeli; rıza kaydını
+(tarih ve metin sürümü) saklamalı; 18 yaşından küçük aile üyesi için veli beyanı olmadan
+sağlık bilgisi kaydetmemelidir. [Yüksek; Test]
+
+
+
+
+                                                                                                38
+NFR-5.3.12 Sistem, OCR, LLM ve Open Food Facts servislerine gönderdiği isteklere ad, e-
+posta ve kullanıcı numarası eklememeli; LLM'e yalnızca içerik listesi ve "gluten alerjisi var"
+gibi anonim etiketler iletmelidir. [Yüksek; İnceleme: istek günlüğü]
+NFR-5.3.13 Sistem, fiş görselini OCR sonucu alınır alınmaz silmeli; işlem hatayla
+sonuçlansa bile görseli en geç 5 dakika içinde silmeli ve yalnızca ürün adı, satır fiyatı, fiş
+toplamı ve fiş tarihini saklamalıdır. [Yüksek; Test]
+NFR-5.3.14 Sistem, "Sağlık Verisini Sil" işleminden sonra ilgili kayıtları veritabanından kalıcı
+olarak kaldırmalı (silme sonrası sorguda 0 kayıt) ve yedeklerden en geç 7 gün içinde yok
+etmelidir. [Yüksek; Test]
+NFR-5.3.15 Sistem, güvenlik günlüğüne (giriş, başarısız giriş, rıza, indirme ve silme olayları)
+sağlık verisi yazmamalı; günlükleri pilot bitiminden sonraki 30 gün içinde silmelidir. [Orta;
+İnceleme]
+
+
+5.4. Yazılım Kalite Özellikleri
+Kullanılabilirlik
+NFR-5.4.1 Pilot sonunda uygulamanın SUS (Sistem Kullanılabilirlik Ölçeği) puanı en az 68
+olmalıdır. [Yüksek; Ölçüm: pilot anketi]
+NFR-5.4.2 Sistem, fiş yükleme, barkod okutma, yemek fotoğrafı ve gıda sorusu sorma
+işlevlerine ana ekrandan en çok 2 dokunuşla erişim sağlamalıdır. [Orta; İnceleme]
+NFR-5.4.3 Kısa kullanım kılavuzunu okuyan ilk kullanıcılar arasında, pilot başındaki
+gözlemde en az 5 katılımcıdan 4'ü (%80) profilini oluşturup ilk barkod sonucunu 5 dakika
+içinde görebilmelidir. [Orta; Ölçüm]
+Güvenilirlik ve doğruluk
+NFR-5.4.4 Pilot sunucusu, pilot süresince en az %95 erişilebilir olmalıdır. [Orta; Ölçüm]
+NFR-5.4.5 Sistem, OCR servisi 15 saniyede yanıt vermezse sunucudaki Tesseract 5.x ile
+okumayı sürdürmeli ve kullanıcıya bunu bildirmelidir. [Yüksek; Test]
+NFR-5.4.6 Sistem, LLM servisi 60 saniyede veya Open Food Facts 5 saniyede yanıt
+vermezse ilgili işlemi bir hata mesajıyla sonlandırmalı; diğer işlevlerin çalışmasını
+sürdürmelidir. [Yüksek; Test]
+NFR-5.4.7 OCR, 50 fişlik Türkçe test setinde ürünlerin en az %85'ini ve fiyatların en az
+%90'ını doğru okumalıdır. Ölçüm her sprint sonunda tekrarlanır (Risk R1). [Yüksek; Ölçüm]
+Sürdürülebilirlik
+NFR-5.4.8 Uyum motorunun birim testleri kodun en az %80'ini (satır kapsamı) kapsamalıdır.
+[Orta; Ölçüm: pytest]
+NFR-5.4.9 GitHub Actions, her pull request'te pytest testlerini çalıştırmalı; testleri geçmeyen
+veya yazan kişi dışında bir üye tarafından onaylanmayan kod ana dala (main)
+birleştirilmemelidir. [Yüksek; İnceleme]
+NFR-5.4.10 Sistem Yöneticisi, uyum kurallarını ve ürün kayıtlarını uygulamayı yeniden
+başlatmadan, kod değişikliği olmadan ekleyebilmeli ve düzeltebilmelidir. [Orta; Test]
+
+
+
+
+                                                                                                 39
+NFR-5.4.11 Sistem, tüm API uç noktalarını FastAPI'nin otomatik ürettiği OpenAPI (Swagger)
+belgesinde sunmalıdır. [Düşük; İnceleme]
+NFR-5.4.12 LLM sağlayıcısı ve model adı, kod değiştirilmeden yapılandırma dosyasından
+değiştirilebilmelidir (Risk R7). [Orta; Test]
+Taşınabilirlik
+NFR-5.4.13 Mobil uygulama tek React Native kod tabanından üretilmeli ve Bölüm 2.4'te
+belirtilen Android ve iOS sürümlerinde, en az bir Android ve bir iOS cihazda aynı test
+senaryolarıyla çalışmalıdır. Yönetici paneli Bölüm 2.4'te belirtilen tarayıcı sürümlerinde
+çalışmalıdır. [Yüksek; Test]
+NFR-5.4.14 Geliştirici, backend ve veritabanını yerel ortamda tek bir komutla (docker
+compose up) ayağa kaldırabilmelidir. [Orta; Test]
+
+
+5.5. İş Kuralları
+Yetki kuralları
+BR-5.5.1 Hesap sahibi olan Kullanıcı, yalnızca kendi profilini ve kendi eklediği aile üyesi
+profillerini (hesap sahibi dahil en çok 6 profil) oluşturabilir, düzenleyebilir ve silebilir; başka
+hesabın profillerini ve verilerini göremez.
+BR-5.5.2 Sağlık bilgisi, ancak Kullanıcı açık rıza ekranını onayladıktan sonra kaydedilebilir;
+18 yaşından küçük aile üyesi için ayrıca veli beyanı gerekir. Rıza geri çekilirse o hesabın
+sağlık verisi silinir ve uyum değerlendirmesi, yeniden rıza verilene kadar çalışmaz.
+BR-5.5.3 Yalnızca Sistem Yöneticisi gıda ürünü ve uyum kuralı ekleyebilir veya düzeltebilir,
+kullanıcıların eklediği ürünleri onaylayabilir veya reddedebilir ve Bakanlık duyuru listesini
+sisteme aktarabilir. Sistem Yöneticisi sağlık verisine ve fiş harcamalarına erişemez.
+Uyum sonucu kuralları
+BR-5.5.4 Uyum sonucu "uygun", "dikkat" veya "uygun değil" değerlerinden biridir. Bir ürün
+için birden çok kural eşleşirse en ağır sonuç gösterilir (uygun değil, dikkat, uygun sırasıyla).
+BR-5.5.5 Kişinin alerjeni ürünün içerik listesinde geçiyorsa sonuç "uygun değil" olur; alerjen
+yalnızca "içerebilir" ibaresinde geçiyorsa sonuç "dikkat" olur.
+BR-5.5.6 Kronik hastalık veya ilaç kuralı eşleşirse sonuç, kuralda tanımlı düzeyde ("dikkat"
+veya "uygun değil") verilir. İlaç–gıda etkileşimi uyarısı "dikkat" düzeyindedir ve "eczacınıza
+danışınız" yönlendirmesi içerir; sistem ilaç dozu hesaplamaz.
+BR-5.5.7 Kural seti yalnızca resmî kaynaklara (Türk Gıda Kodeksi alerjen listesi, TİTCK
+onaylı prospektüsler) dayanır; kuralı giren Sistem Yöneticisinden farklı bir Sistem Yöneticisi
+onaylamadıkça kural etkinleştirilmez (FR-4.11.9).
+BR-5.5.8 Birden çok aile üyesi seçildiğinde sonuç her üye için ayrı gösterilir; ürün, seçilen
+üyelerden en az biri için "uygun değil" ise ürün listesinde "uygun değil" olarak işaretlenir.
+BR-5.5.9 Kullanıcının eklediği ürün, Sistem Yöneticisi onaylayana kadar "doğrulanmamış"
+etiketi taşır ve bu ürün için "uygun" sonucu verilmez; en fazla "dikkat" verilir.
+Fiş ve harcama kuralları
+
+
+
+
+                                                                                                      40
+BR-5.5.10 Fiyatı okunamayan ürün harcama özetine katılmaz. Okunan satır fiyatlarının
+toplamı fiş toplamından farklıysa Kullanıcı uyarılır.
+BR-5.5.11 "Uygun olmayan ürünlere yapılan harcama", seçilen aile üyelerinden en az biri için
+"uygun değil" sonucu alan ürünlerin fiyatları toplamıdır; "dikkat" sonuçlu ürünler bu toplama
+katılmaz.
+BR-5.5.12 Harcama özeti yalnızca Kullanıcının kendi fişlerindeki tutarları kullanır; sistem
+marka veya market fiyatı karşılaştırması yapmaz.
+Diğer içerik kuralları
+BR-5.5.13 Haftalık plan bir taslaktır; plandaki her tarif uyum motorundan geçmeden
+gösterilmez.
+BR-5.5.14 Sohbet botu yalnızca gıda ve beslenme sorularını yanıtlar, yanıtlarında kaynak
+gösterir, yeterli kaynak bulamadığında bunu açıkça belirtir ve tıbbi soruları reddeder.
+BR-5.5.15 Bakanlık duyuruları uyum sonucunu değiştirmez; kaynak bağlantısı ve duyuru
+tarihiyle, içeriği değiştirilmeden gösterilir. Sistem Yöneticisi duyuru listesini haftada bir kez
+aktarır.
+Süre, iptal ve iade kuralları
+BR-5.5.16 Uygulama ücretsizdir; ödeme, abonelik, iptal veya iade işlemi bulunmaz.
+BR-5.5.17 "Sağlık Verisini Sil" onaylandığında silme geri alınamaz; Kullanıcı silmeden önce
+"Verilerimi indir" seçeneğiyle verisini indirebilir.
+BR-5.5.18 Hesap kapatıldığında hesaba bağlı tüm profil, sağlık, fiş, plan ve sohbet verisi
+silinir (FR-4.9.8); pilot verileri çalışma bitiminden sonraki 30 gün içinde silinir veya
+anonimleştirilir.
+
+
+6. Diğer İsterler ve Ekler
+Bu bölüm, Bölüm 1–5'e girmeyen isterleri, belgenin anlaşılmasına yardım eden ekleri ve
+dönem sonrası planı içerir. İsterler DB-6.1.n (veritabanı), LR-6.2.n (yasal gereklilik) ve
+LOC-6.3.n (dil ve yerelleştirme) biçiminde numaralandırılmıştır.
+
+
+6.1. Veritabanı İsterleri
+DB-6.1.1 Sistem, tüm kalıcı verisini PostgreSQL 16'da ilişkisel şemayla saklamalıdır.
+DB-6.1.2 Sistem, Ek B'de tanımlanan her sınıfı ayrı bir tabloya karşılık getirmeli ve ilişkileri
+yabancı anahtarla tanımlamalıdır; referans bütünlüğünü bozan kayıt veritabanı tarafından
+reddedilmelidir.
+DB-6.1.3 Ekip, şema değişikliklerini sürümlü migration betikleriyle (Alembic) yapmalı; aynı
+betikler yerel Docker ortamında ve Render'daki pilot ortamında çalışmalıdır.
+DB-6.1.4 Sistem, ürün tablosunda barkod alanını benzersiz indeksle tanımlamalı ve ürün adı
+için arama indeksi bulundurmalıdır; bu sayede barkod sorgusu veritabanında 100
+milisaniyenin altında tamamlanmalıdır.
+
+
+
+
+                                                                                                    41
+DB-6.1.5 Sistem, sağlık alanlarını şifreli sütunlarda saklamalıdır (NFR-5.3.8). Fiş görseli
+veritabanında saklanmamalı ve geçici dosyası NFR-5.3.13'teki sürede silinmeli; fiş için
+yalnızca ürün adı, satır fiyatı, fiş toplamı ve fiş tarihi tutulmalıdır (FR-4.3.11).
+DB-6.1.6 Sistem, her uyum kuralını sürüm numarası, kaynak ve etkin/pasif bilgisiyle
+saklamalıdır. Yeni sürüm eklendiğinde önceki sürüm silinmemeli, pasif yapılmalıdır; böylece
+eski uyum sonuçlarının hangi kural sürümüyle üretildiği izlenebilir.
+DB-6.1.7 Sistem, her ürün kaydında verinin kaynağını (Open Food Facts veya kullanıcı) ve
+doğrulanma durumunu tutmalıdır. Open Food Facts'ten alınan kayıtlar ODbL kaynak notuyla
+gösterilmelidir [2].
+DB-6.1.8 Sistem, hesap kapatma ve "Sağlık Verisini Sil" işlemlerinde kullanıcıya bağlı tüm
+kayıtları tek bir işlem (transaction) içinde silmelidir; işlem yarıda kalırsa hiçbir kayıt
+silinmemelidir.
+DB-6.1.9 Sistem, zaman damgalarını UTC olarak saklamalı ve kullanıcıya Europe/Istanbul
+saat dilimine çevirerek göstermelidir.
+DB-6.1.10 Uygulama, veritabanına şema değiştirme yetkisi olmayan ayrı bir hesapla
+bağlanmalıdır.
+DB-6.1.11 Geliştirme ve test ortamlarında gerçek sağlık verisi kullanılmamalı, yalnızca
+sentetik test verisi kullanılmalıdır.
+
+
+6.2. Yasal Gereklilikler
+LR-6.2.1 Sistem, sağlık verisini 6698 sayılı KVKK md. 6 uyarınca özel nitelikli kişisel veri
+olarak işlemeli ve işlemeden önce Kullanıcıdan, aydınlatmadan ayrı, belirli konuya ilişkin ve
+geri çekilebilir açık rıza almalıdır [3].
+LR-6.2.2 Sistem, kayıt sırasında Aydınlatma Metnini (md. 10) göstermelidir; metin, ilgili
+kişinin md. 11 haklarını, saklama sürelerini ve dış servislere aktarımı içermelidir.
+LR-6.2.3 Sistem, yurt dışı sunuculu OCR ve LLM servislerine veri aktarımında md. 9
+koşullarına uymalı, bu aktarımı açık rıza metninde belirtmeli ve kimlik veya iletişim verisi
+göndermemelidir (NFR-5.3.12).
+LR-6.2.4 Sistem, md. 12 kapsamındaki teknik tedbirleri Bölüm 5.3'teki isterlerle
+uygulamalıdır.
+LR-6.2.5 Uyum kuralları ve alerjen adları, Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri
+Bilgilendirme Yönetmeliği'ndeki alerjen listesiyle uyumlu olmalıdır [4].
+LR-6.2.6 İlaç–gıda uyarıları yalnızca TİTCK onaylı kısa ürün bilgisi ve kullanma
+talimatlarından türetilmeli; sistem tanı koymamalı, tedavi önermemeli ve ilaç dozu
+hesaplamamalıdır [5].
+LR-6.2.7 Sistem, Open Food Facts verisini ODbL, görselleri CC BY-SA koşullarıyla
+kullanmalı; türetilen ürün veritabanını aynı lisansla paylaşmalıdır. Diğer yazılım bileşenlerinin
+lisans koşulları fizibilite raporundaki Tablo 5.1'e göre korunmalıdır.
+LR-6.2.8 Sistem, Bakanlık gıda kamuoyu duyurularını [6] kaynak bağlantısı ve duyuru
+tarihiyle, içeriğini değiştirmeden göstermelidir.
+
+
+
+
+                                                                                               42
+6.3. Dil ve Yerelleştirme
+LOC-6.3.1 Sistem, arayüz metinlerini, hata mesajlarını, aydınlatma ve rıza metinlerini ve
+tıbbi uyarıları Türkçe (tr-TR) sunmalıdır.
+LOC-6.3.2 Sistem, arayüz metinlerini kaynak koduna gömmeden dil dosyalarında tutmalıdır.
+Pilot yalnızca Türkçe sunulur; ikinci bir dil eklemek yalnızca yeni bir dil dosyası
+gerektirmelidir.
+LOC-6.3.3 Sistem, tarihi GG.AA.YYYY, saati 24 saatlik biçimde ve Europe/Istanbul
+(UTC+03:00) saat diliminde göstermelidir.
+LOC-6.3.4 Sistem, tutarları TL cinsinden, ondalık ayırıcı virgül ve binlik ayırıcı nokta ile (örn.
+1.234,56 TL) göstermelidir.
+LOC-6.3.5 Sistem, ölçüleri metrik birimlerle (kg, g, cm, ml) göstermelidir.
+LOC-6.3.6 Sistem, tüm metni UTF-8 ile saklamalı; Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü)
+ekranda, veritabanında ve aramada doğru işlemelidir. Büyük/küçük harf dönüşümünde "I/ı"
+ve "İ/i" Türkçe kurallarına göre eşlenmeli, ürün adı araması Türkçe karakter kullanılmadan
+yazılan sorguyu da eşleştirmelidir (örn. "sut" aramasında "süt" bulunmalıdır).
+LOC-6.3.7 Sistem, OCR'ı Türkçe dil desteğiyle çalıştırmalı ve LLM yanıtlarını Türkçe
+üretmelidir.
+LOC-6.3.8 Sistem, Open Food Facts'ten gelen içerik ve alerjen adlarını Türk Gıda
+Kodeksi'ndeki Türkçe terimlerle eşleyerek göstermelidir.
+
+
+6.4. Belirlenecekler Listesi
+Aşağıdaki konular henüz kesinleşmemiştir. Her madde için sorumlu üye ve karar zamanı
+verilmiştir.
+TBD-6.4.1 Uygulamanın tıbbi cihaz sayılıp sayılmayacağı hukuki görüşle netleştirilecektir
+(fizibilite raporu, Bölüm 10.1). Sorumlu: Merve Şeker. Karar zamanı: pilot başlamadan önce
+(KT4).
+TBD-6.4.2 Fiş OCR'ında Google Cloud Vision ile Tesseract'tan hangisinin birincil olacağı, 50
+fişlik test sonucuna (R1) göre belirlenecektir. Sorumlu: Datkaiym Beishenalieva. Karar
+zamanı: pilot başlamadan önce (KT4).
+TBD-6.4.3 Open Food Facts'te Türkiye ürünlerinin kapsamı 50 ürünlük testle ölçülecek,
+bulunan ürün oranı %60'ın altındaysa ek veri stratejisi belirlenecektir (R2). Sorumlu:
+Datkaiym Beishenalieva. Karar zamanı: pilot başlamadan önce.
+TBD-6.4.4 Kural setinin kapsayacağı hastalıklar ve ilaçlar belirlenecektir; hazır profil
+şablonları için çölyak, laktoz intoleransı ve diyabet öngörülmüştür, ilaç–gıda etkileşimi listesi
+henüz netleşmemiştir. Sorumlu: Merve Şeker. Karar zamanı: pilot başlamadan önce (KT4).
+TBD-6.4.5 LLM sağlayıcısı ve modeli ile sağlayıcıların veri saklama ve model eğitiminde
+kullanma koşulları kontrol edilecektir (R7). Sorumlu: Elif Kınalı. Karar zamanı: pilot
+başlamadan önce.
+TBD-6.4.6 Yemek fotoğrafı analizi için sayısal doğruluk hedefi, pilot verisi olmadan
+belirlenemediğinden pilot sırasında ölçülerek kararlaştırılacaktır. Sorumlu: Elif Kınalı. Karar
+zamanı: pilot sonu (15. hafta).
+
+
+                                                                                                43
+TBD-6.4.7 Bakanlık duyuru sitesinin kullanım koşulları kontrol edilecek, duyuru listesinin
+CSV dosyasıyla aktarılmasına (FR-4.11.11) izin verilip verilmediği doğrulanacaktır. Sorumlu:
+Datkaiym Beishenalieva. Karar zamanı: pilot başlamadan önce.
+TBD-6.4.8 Veri sorumlusu yükümlülüklerinin (VERBİS kaydı gerekip gerekmediği) pilot için
+geçerli olup olmadığı netleştirilecektir. Sorumlu: Merve Şeker. Karar zamanı: pilot
+başlamadan önce.
+TBD-6.4.9 Parola sıfırlama e-postası için kullanılacak SMTP servisi (sağlayıcı ve ücretsiz
+kota) belirlenecektir (FR-4.1.6, Tablo 3.2). Sorumlu: Merve Şeker. Karar zamanı: KT4.
+
+
+6.5. Dönem Sonrası Plan
+Aşağıdaki işler dönem kapsamı dışındadır ve proje konusunu değiştirmez. Tıbbi tanı, ilaç
+dozu hesabı, eczane ve market API entegrasyonu, akıllı cihaz entegrasyonu ve ödeme
+sistemi bu planın da dışındadır.
+PP-6.5.1 MVP gecikirse yemek fotoğrafı analizi, sohbet botu, haftalık plan ve alışveriş listesi,
+uygun alternatif önerisi ve Bakanlık duyuruları bölümünün kapsamı daraltılacak veya bu
+işlevler pilot sonrasına bırakılacaktır (Risk R5).
+PP-6.5.2 Pilot sonuçlarına göre uyum kuralları ve ürün veritabanı genişletilecek, Türkiye
+ürünleri Open Food Facts'e ODbL koşullarıyla katkı olarak sunulacaktır.
+PP-6.5.3 Kural seti, bir diyetisyen veya eczacı tarafından uzman incelemesinden geçirilecek
+ve kapsadığı hastalık ve ilaç sayısı artırılacaktır.
+PP-6.5.4 Bakanlık duyuruları, kullanım koşulları izin veriyorsa CSV dosyasıyla elle aktarım
+yerine otomatik aktarımla güncellenecektir.
+PP-6.5.5 Dil dosyası yapısından yararlanılarak ikinci bir arayüz dili eklenecektir.
+PP-6.5.6 Mağaza yayını, ancak tıbbi cihaz değerlendirmesi (TBD-6.4.1) ve KVKK
+yükümlülükleri (TBD-6.4.8) tamamlandıktan sonra ele alınacaktır.
+PP-6.5.7 Ticari senaryo için abonelik geliri ve kullanıcı başına maliyet ayrıca hesaplanacak,
+destek programlarının güncel çağrı koşulları kontrol edilecektir (fizibilite raporu, Bölüm 8.3 ve
+8.4).
+
+
+Ekler
+
+Ek A. Terimler ve Kısaltmalar Sözlüğü
+Alerjen: Bir kişide alerjik tepkiye yol açabilen gıda bileşeni.
+API: Yazılımların birbiriyle veri alışverişi yapmasını sağlayan uygulama programlama
+arayüzü.
+Aydınlatma Metni: Kişisel verilerin kim tarafından, hangi amaçla ve hangi haklarla işlendiğini
+anlatan KVKK metni.
+Açık Rıza: Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle verilen onay.
+Barkod / QR Kod: Paketli ürünü tanımlayan, kamerayla okunan kod.
+
+
+
+                                                                                              44
+BR (Business Rule): İş kuralı; Bölüm 5.5'teki numaralı kural.
+CI/CD: Kodun otomatik test edilip dağıtılması (burada GitHub Actions).
+CSV: Virgülle ayrılmış değerler dosyası; Bakanlık duyuru listesinin aktarım biçimi.
+DB, LR, LOC, PP, TBD: Bölüm 6'daki ister numarası önekleri (veritabanı, yasal gereklilik,
+yerelleştirme, dönem sonrası plan, belirlenecek).
+DFD: Veri akış diyagramı.
+Doğrulanmamış ürün: Kullanıcının eklediği ve Sistem Yöneticisi onaylayana kadar bu etiketi
+taşıyan ürün.
+FR (Functional Requirement): Bölüm 4'teki numaralı fonksiyonel ister.
+GTIN: Ürün barkodunun taşıdığı küresel ticari ürün numarası (EAN-13, EAN-8, UPC-A).
+HTTPS / TLS: Şifreli web iletişim protokolü ve taşıma katmanı güvenliği.
+IPO: Girdi–işlem–çıktı diyagramı.
+İP / KT: İş paketi / kilometre taşı (fizibilite raporu, Bölüm 7).
+JSON: Hafif veri alışverişi biçimi.
+JWT: Kimlik doğrulama için kullanılan imzalı jeton.
+KVKK: 6698 sayılı Kişisel Verilerin Korunması Kanunu.
+LLM: Büyük dil modeli; gıda soruları, yemek fotoğrafı analizi ve tarif/plan önerisi için
+kullanılan yapay zekâ servisi.
+MVP: Profil, barkod, uyum motoru, fiş ve harcama özetinden oluşan asgari uygulanabilir
+ürün.
+NFR (Non-Functional Requirement): Bölüm 5'teki numaralı fonksiyonel olmayan ister.
+Nutri-Score: Gıdanın besin kalitesini A–E ölçeğiyle gösteren işaret.
+OCR: Görüntüdeki yazıyı metne çeviren optik karakter tanıma.
+ODbL: Open Food Facts verisinin açık veritabanı lisansı.
+Open Food Facts: Ürün içeriği ve besin değerlerini sunan açık gıda veritabanı.
+Özel nitelikli kişisel veri: KVKK md. 6 kapsamında sağlık verisi gibi ek koruma gerektiren
+veri.
+Profil: Kullanıcının veya bir aile üyesinin doğum tarihi, boy, kilo ve yakınlık derecesi bilgilerini
+taşıyan kayıt.
+RBAC: Rol tabanlı erişim denetimi.
+REST: Kaynakları HTTP istekleriyle yöneten API tasarım biçimi.
+RPO / RTO: Kabul edilen en çok veri kaybı süresi / en çok geri yükleme süresi.
+Sistem Yöneticisi: Ürün ve uyum kurallarını yöneten yetkili aktör.
+SMTP: E-posta gönderme protokolü; parola sıfırlama bağlantısı için kullanılır.
+SUS: Kullanılabilirliği 0–100 puanla ölçen anket (68 ve üzeri hedeflenir).
+TİTCK: Türkiye İlaç ve Tıbbi Cihaz Kurumu.
+
+
+                                                                                                 45
+Uyum motoru: Ürünü, kişinin sağlık profilini ve sürümlü kuralları karşılaştırıp sonuç üreten
+bileşen.
+Uyum sonucu: Ürünün bir kişi için "uygun", "dikkat" veya "uygun değil" olarak
+değerlendirilmesi.
+UC, UI, HI, SI, CI: Bölüm 1.2'de tanımlanan use-case ve arayüz ister numarası önekleri.
+UML: Birleşik modelleme dili (sürüm 2.5.1).
+Use-case: Kullanıcının sistemle gerçekleştirdiği, fiille biten kullanım senaryosu.
+Veri minimizasyonu: Yalnızca gerekli verinin toplanması ve saklanması.
+VKİ: Vücut kitle indeksi, kilo (kg) / boy (m)².
+WCAG: Web İçeriği Erişilebilirlik Yönergeleri; arayüz 2.1 AA düzeyine göre tasarlanır
+(UI-3.1.12).
+
+
+Ek B. Alan Sınıf Diyagramı
+Şekil B.1'de Health Bite'ın alan sınıf diyagramı gösterilmiştir. Sınıflar ve ilişkiler aşağıda
+metin olarak da verilmiştir.
+Sınıflar ve özellikleri
+Kullanici: kullaniciId, eposta, parolaOzeti, rol (Kullanıcı veya Sistem Yöneticisi),
+olusturmaTarihi.
+AcikRiza: rizaTuru, metinSurumu, verilmeTarihi, geriCekmeTarihi.
+Profil: profilId, ad, dogumTarihi, yakinlikDerecesi, boyCm, kiloKg, vki, hesapSahibiMi,
+beyanVar (aile üyesi ekleme beyanı; 18 yaşından küçükler için veli beyanı).
+KiloGecmisi: tarih, kiloKg, vki.
+SaglikKaydi (soyut): kayitId, kaynak (şablon veya elle giriş). Alt sınıfları: Alerji (alerjenAdi),
+KronikHastalik (hastalikAdi), Ilac (ilacAdi).
+Fis: fisId, fisTarihi, fisToplami, yuklemeTarihi. FisSatiri: okunanAd, fiyat, duzeltildi.
+Urun: barkod, ad, marka, icerikListesi, alerjenler, kategori, nutriScore, kaynak (Open Food
+Facts veya kullanıcı), dogrulamaDurumu (doğrulanmamış, doğrulanmış, reddedilmiş),
+retGerekcesi.
+UyumKurali: kuralId, tur (alerji, kronik hastalık, ilaç), kosul, eslesenIcerik, sonucDuzeyi,
+aciklama, kaynak, surum, aktif.
+UyumSonucu: sonuc (Uygun, Dikkat, UygunDegil), gerekce, kuralSurumu, tarih. Tarama
+geçmişi bu kayıtlardan listelenir (FR-4.4.9).
+YemekAnalizi: analizId, yemekAdi, icerikListesi, tarih.
+HaftalikPlan: planId, olusturmaTarihi. PlanOgunu: gun, ogun. Tarif: tarifAdi, malzemeler,
+hazirlamaAdimlari. AlisverisListesi: olusturmaTarihi. AlisverisKalemi: ad, alindi.
+SohbetMesaji: mesajId, soru, yanit, kaynaklar, tarih.
+BakanlikDuyurusu: duyuruId, duyuruTarihi, firmaAdi, marka, urunAdi, uygunsuzluk, partiNo,
+il, ilce, urunGrubu, kaynakBaglantisi, aktarimTarihi.
+
+
+                                                                                                     46
+IslemKaydi: islemTuru, nesne, zaman (yönetici panelindeki ekleme, düzeltme, onay ve ret
+işlemleri; FR-4.11.12).
+İlişkiler
+Kullanici 1 — 1..* Profil; Kullanici 1 — 1..* AcikRiza; Kullanici 1 — 0..* Fis; Kullanici 1 — 0..*
+YemekAnalizi; Kullanici 1 — 0..* HaftalikPlan; Kullanici 1 — 0..* SohbetMesaji; Kullanici 1 —
+0..* IslemKaydi.
+Profil 1 — 0..* KiloGecmisi; Profil 1 — 0..* SaglikKaydi; Profil 1 — 0..* UyumSonucu.
+Fis 1 ◆— 1..* FisSatiri (kompozisyon); FisSatiri 0..* — 0..1 Urun (eşleşmeyen satırın ürünü
+yoktur).
+UyumKurali 0..* — 1 Kullanici (kuralı giren) ve 0..* — 0..1 Kullanici (kuralı onaylayan farklı
+Sistem Yöneticisi).
+UyumSonucu 0..* — 1..* UyumKurali (uygulanan kurallar); UyumSonucu 0..* — 0..1 Urun,
+FisSatiri, YemekAnalizi veya Tarif (değerlendirilen konu); UyumSonucu 0..* — 0..* Urun
+(önerilen alternatif).
+HaftalikPlan 0..* — 1..* Profil; HaftalikPlan 1 ◆— 1..* PlanOgunu; PlanOgunu 0..* — 1 Tarif;
+HaftalikPlan 1 ◆— 0..1 AlisverisListesi; AlisverisListesi 1 ◆— 0..* AlisverisKalemi.
+BakanlikDuyurusu, diğer sınıflarla ilişki kurmaz; marka adıyla Urun ve FisSatiri kayıtlarına
+eşlenir (FR-4.10.5).
+                    Şekil B.1. Health Bite alan sınıf diyagramı (UML 2.5.1)
+
+
+
+
+                                                                                                 47
+Ek C. Aktivite ve Sekans Diyagramları
+Ek C'de "Fiş Yükle" ve "Uyum Geri Bildirimi Al" use-case'lerini birleştiren temel akış (Bölüm
+4.3), bir aktivite diyagramı (Şekil C.1) ve bir sekans diyagramıyla (Şekil C.2) gösterilmiştir.
+Aktivite diyagramı akışı (Şekil C.1)
+1. Kullanıcı fişin fotoğrafını çeker veya galeriden seçer (JPEG veya PNG, en çok 10 MB);
+uygulama görüntüyü HTTPS ile sunucuya gönderir.
+2. Sistem dosya türünü ve boyutunu denetler. Geçersizse FR-4.13.9'daki hata mesajını
+gösterir ve akış biter.
+3. Sistem görüntüyü OCR servisine gönderir. Servis 15 saniyede yanıt vermezse sunucudaki
+Tesseract ile okur ve bunu kullanıcıya bildirir.
+4. Sistem ürün adı, satır fiyatı, fiş toplamı ve fiş tarihini çıkarır ve fiş görselini siler. Hiçbir satır
+okunamazsa "Fiş okunamadı" mesajını gösterir ve akış biter.
+5. Sistem satırları listeler ve okuma güveni 0,70'in altındaki satırları işaretler.
+6. Kullanıcı satırları düzeltir ve onaylar.
+7. Sistem onaylanan satır fiyatlarının toplamını fiş toplamıyla karşılaştırır. Fark varsa farkı TL
+olarak gösterip kullanıcıyı uyarır; kullanıcı satırları düzeltir veya bu haliyle onaylar.
+8. Sistem satırları ürün veritabanıyla eşleştirir; eşleşmeyen satırı "eşleşmedi" olarak gösterir
+ve uyum değerlendirmesinin dışında tutar.
+9. Uyum motoru, eşleşen her ürünü seçilen aile üyelerinin profilleri ve etkin kural sürümüyle
+değerlendirir.
+10. Sistem ürünleri sonuca göre gruplandırarak gösterir; toplam harcamayı ve "uygun değil"
+sonuçlu ürünlere yapılan harcamayı TL olarak gösterir. Akış biter.
+  Şekil C.1. "Fiş Yükle" ve "Uyum Geri Bildirimi Al" akışının aktivite diyagramı (UML 2.5.1)
+
+
+
+
+                                                                                                       48
+Sekans diyagramı mesajları (Şekil C.2)
+Yaşam çizgileri: Kullanıcı, MobilUygulama, BackendAPI, OCRServisi, UyumMotoru,
+VeriTabanı.
+
+
+                                                                                 49
+1. Kullanıcı → MobilUygulama: fiş fotoğrafını yükle.
+2. MobilUygulama → BackendAPI: POST /fis (JWT, görüntü). BackendAPI jetonu ve dosyayı
+doğrular.
+3. BackendAPI → OCRServisi: görüntüyü oku. Alternatif: 15 saniyelik zaman aşımında
+BackendAPI kendi içinde Tesseract ile okur.
+4. OCRServisi → BackendAPI: metin satırları. BackendAPI fiş görselini siler.
+5. BackendAPI → MobilUygulama → Kullanıcı: okunan satırlar (güveni düşük olanlar
+işaretli).
+6. Kullanıcı → MobilUygulama → BackendAPI: düzeltilmiş satırları onayla. BackendAPI →
+VeriTabanı: satırları kaydet.
+7. BackendAPI → VeriTabanı: ürün eşleştirme sorgusu. VeriTabanı → BackendAPI: eşleşen
+ürünler.
+8. BackendAPI → UyumMotoru: değerlendir(profiller, ürünler). UyumMotoru → VeriTabanı:
+sağlık kayıtlarını ve kural sürümünü oku.
+9. UyumMotoru → BackendAPI: kişi bazlı sonuçlar. BackendAPI → VeriTabanı: sonuçları
+kaydet.
+10. BackendAPI → MobilUygulama → Kullanıcı: uyum sonuçları ve harcama özeti.
+  Şekil C.2. "Fiş Yükle" ve "Uyum Geri Bildirimi Al" akışının sekans diyagramı (UML 2.5.1)
+
+
+
+
+                                                                                         50
+51
+

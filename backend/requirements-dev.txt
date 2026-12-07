@@ -1,0 +1,4 @@
+# backend/requirements-dev.txt — test ve lint araçları (NFR-5.4.9)
+pytest==9.2.0
+ruff==0.17.6
+aiosqlite==0.22.1

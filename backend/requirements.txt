@@ -1,0 +1,15 @@
+# backend/requirements.txt — FastAPI sürümü kurulum anındaki kararlı sürüm olarak sabitlenir (SPEC karar 1)
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+greenlet==3.5.6
+asyncpg==0.32.0
+alembic==1.20.1
+psycopg2-binary==2.9.13
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+httpx2==2.18.0
+cryptography==51.0.1
+reportlab==5.1.3

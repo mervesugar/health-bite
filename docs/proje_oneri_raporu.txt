@@ -1,0 +1,118 @@
+        GAZİ ÜNİVERSİTESİ
+      TEKNOLOJİ FAKÜLTESİ
+BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ
+  BMT-315 YAZILIM MÜHENDİSLİĞİ
+
+          2026-2027 GÜZ YARIYILI
+
+
+     PROJE ÖNERİ RAPORU
+
+
+             Proje Adı: Health Bite
+                  Grup Üyeleri
+      1. Datkaiym Beishenalieva, 24181616077
+            2. Merve Şeker, 24181616027
+             3. Elif Kınalı, 24181616038
+
+
+                   Şube - Salı
+
+
+
+
+               Tarih: 13.10.2026
+
+
+
+
+                     Sayfa 1 / 3
+1. Problem ve Amaç
+Problem:
+Bireyler, sağlıklı beslenme konusunda üç ayrı bilgiyi bir arada tutmakta zorlanıyor: her bireyin alerjileri,
+kronik hastalıkları ve kullandığı ilaçlar; satın alınan gıdaların içeriği; ve bu ikisinin birbiriyle uyumu. Bu
+bilgiler genelde sağlık kâğıtlarında, market fişinde, paket etiketinde ve kişisel hafızada dağınık duruyor.
+Kullanıcılar etiketleri tek tek okuyor, internette arama yapıyor ya da doktor/eczacıya soruyor. Bu yöntemler
+zaman alıyor, aile üyeleri arasındaki farkları birleştirmiyor ve alışveriş anında değil, çoğu zaman sonradan
+işe yarıyor. Mevcut uygulamaların çoğu kalori takibine odaklı, aile bazlı alerji/ilaç uyumu ve fiş üzerinden
+toplu geri bildirim ise nadirdir.
+Kimin sorunu:
+Kronik hastalığı, alerjisi, çocuğu olan ve birden fazla aile üyesinin beslenmesini birlikte yöneten hane
+halkları, sağlıklı beslenmeyi önemseyen bireylerin sorunudur.
+Amaç:
+Kullanıcının sağlık profillerini tek yerde tutup, alışveriş fişi ve yemek fotoğrafları üzerinden “bu ürün bu
+kişi için uygun mu, nasıl kullanılmalı” sorusuna anlaşılır bir ön değerlendirme sunmaktır. Beklenen sonuç:
+alışverişte ve yemek hazırlığında bilinçli kararlar ve bireysel-aile beslenme planı sağlanmasıdır.
+Kapsam:
+Yapılacaklar: Kullanıcı profili ve isteğe bağlı aile profilleri (yaş, boy, kilo, VKİ, alerji, kronik hastalık, ilaç
+listesi).Fiş fotoğrafından OCR ile ürün çıkarma ve kişi bazlı uyum kuralları. Gıda alanına özel sohbet botu
+(sınırlı kapsamda, kaynaklı yanıtlar). Yemek fotoğrafından genel uygunluk analizi. Paketli gıda ve hazır
+yemeklerin barkod/QR kodu okutularak içerik ve besin değerlerine erişilmesi ve aile üyesi profiline göre uyum
+sonucunun gösterilmesi. Aile üyesine göre haftalık beslenme planı taslağı
+
+Yapılmayacaklar: Tıbbi tanı ya da tedavi önerisi, ilaç dozu hesaplama, reçete yerine geçme, gerçek zamanlı
+eczane entegrasyonu, akıllı tartı/cihaz entegrasyonu, ödeme sistemi, market API entegrasyonu. Her yemeğe özel
+QR üretimi (ev yemekleri için QR yoktur), üretici tarafında QR yönetimi.
+
+2. Kapsam: Aktörler
+1.​ Kullanıcı
+2.​ Sistem Yöneticisi
+3.​ OCR ve Görüntü Analiz Servisi
+4.​ Büyük Dil Modeli API’si
+
+3. Kapsam : Temel Use-Case’ler
+1.​ Profil Oluştur: Kullanıcı, yaş, boy, kilo ve VKİ bilgilerini girer.
+2.​ Aile Üyesi Ekle: Kullanıcı, isterse bir aile üyesinin profilini ekler.
+3.​ Sağlık Bilgisi Ekle: Kullanıcı, kendisi veya eklediği aile üyesi için alerji, kronik hastalık ve kullanılan
+    ilaçları kaydeder. İlgili belge varsa belge analizi yapar.
+4.​ Fiş Yükle: Kullanıcı, market fişinin fotoğrafını yükler.
+5.​ Ürün Kodunu Okut: Kullanıcı, paketli ürünün barkodunu veya QR kodunu kamerayla okutur ve içerik
+    ile besin değerlerini görür.
+6.​ Uyum Geri Bildirimi Al: Kullanıcı, her ürün için kişiye göre uygun, dikkat ya da uygun değil bilgisini
+    ve kullanım önerisini görür.
+7.​ Yemek Fotoğrafı Yükle: Kullanıcı, yemeğin fotoğrafını yükler ve genel uygunluk analizini alır.
+8.​ Gıda Sorusu Sor: Kullanıcı, sohbet botuna gıda ile ilgili soru sorar ve kaynaklı yanıt alır.
+9.​ Haftalık Beslenme Planı Oluştur: Kullanıcı, kendisi ve seçtiği aile üyeleri için haftalık plan taslağı
+    üretir.
+10.​ Gıda Veritabanını Güncelle: Sistem Yöneticisi, ürün ve uyum kurallarını ekler veya düzeltir.
+11.​ Sağlık Verisini Sil: Kullanıcı, kendisinin veya aile üyesinin sağlık verisini kalıcı olarak kaldırır
+    (KVKK kapsamında).
+
+
+
+                                                      Sayfa 2 / 3
+4. Kullanılması Düşünülen Teknolojiler ve Platform
+ •​ Programlama dili: Python (backend), TypeScript (arayüz)
+ •​ Framework: FastAPI/Django , React veya Next.js (arayüz)
+ •​ Veritabanı: PostgreSQL
+ •​ Hedef platform: Mobil
+ •​ Diğer araçlar:Tesseract veya bulut OCR servisi (fiş), bir çok-modlu dil modeli API’si (yemek fotoğrafı ve
+    sohbet), Open Food Facts verisi, JWT tabanlı kimlik doğrulama, Docker, GitHub Actions, pytest. ZXing
+    veya pyzbar (Python tarafında).
+
+5. Benzer Uygulamalar ve Projenin Farkı
+Mevcut benzer uygulamalar
+ •​ SpoonScan: Fişten ve dolap fotoğrafından tarif ve haftalık menü üretiyor, alerji filtresi var. Ama uyum
+    geri bildirimi yerine tarif odaklı, fiş üzerinden kişi bazlı sağlık uyarısı yok.
+ •​ KidMeal AI: Çocuk profillerine göre barkod ve yemek fotoğrafı analizi yapıyor. Ama genel
+    yetişkin/aile yapısı ve fiş yok, çocuk odağı var.
+ •​ FScan (Food Scanner AI): Paket içerik listesini fotoğrafla analiz ediyor, katkı maddesi ve alerjen
+    açıklıyor. Ama aile profili ve fiş analizi yok, tek ürün odaklı.
+Projemizin ayrışan yönleri
+1.​ Fiş tabanlı toplu uyum analizi: tek ürün değil, bir alışverişteki tüm ürünleri her aile üyesinin profiline göre
+    değerlendirmek.
+2.​ Sağlık bilgisinin birlikte yönetilmesi ve ürün-ilaç etkileşimi uyarılarının “eczacıya danış” yönlendirmesiyle
+    sunulması.
+3.​ Kaynak gösteren ve sınırlı kapsamlı gıda sohbet botu: yanıtlar tıbbi tavsiye vermez, belirsizlikte açıkça
+    söyler.
+4.​ Güvenlik ve KVKK odaklı tasarım: sağlık verisi özel nitelikli kişisel veri olduğundan açık rıza, veri
+    minimizasyonu ve silme hakkı.
+5.​ Paketli ürün tarama ile ev yemeği fotoğraf analizini tek sekmede birleştirme ve sonucu aile profiline göre
+    tek ekranda gösterme. Barkod okuyan uygulamalar genelde bu kişiselleştirmeyi yapmaz, fotoğraf
+    uygulamaları ise paketli ürünü ayrıca işlemez.
+
+
+
+
+                                                     Sayfa 3 / 3
+
