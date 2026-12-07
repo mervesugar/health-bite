@@ -1,0 +1,1200 @@
+                         GAZİ ÜNİVERSİTESİ
+
+
+
+
+                TEKNOLOJİ FAKÜLTESİ
+          BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ
+
+              BMT-315 YAZILIM MÜHENDİSLİĞİ
+                          2026–2027 Güz Yarıyılı
+
+
+
+
+                      FİZİBİLİTE RAPORU
+                        Proje Adı: Health Bite
+
+
+
+
+                               Grup Üyeleri
+1. Datkaiym Beishenalieva — 24181616077 — Veri ve Görüntü İşleme Geliştiricisi
+      2. Merve Şeker — 24181616027 — Uyum Motoru ve Test Sorumlusu
+          3. Elif Kınalı — 24181616038 — Arayüz Geliştiricisi, Güvenlik
+
+
+
+
+                                  Şube: Salı
+                              Tarih: 17.11.2026
+
+
+
+
+                                      1
+İÇİNDEKİLER
+
+1. Giriş: Problem, Amaç ve Kapsam..................................................................................... 3
+    1.1. Problem ve Amaç.........................................................................................................3
+    1.2. Hedef Kullanıcılar, Aktörler ve Temel İşlevler...............................................................3
+    1.3. Kapsam Dışı.................................................................................................................4
+2. Pilot Uygulama Alanı ve Operasyonel Uygunluk............................................................. 4
+    2.1. Pilot Bölge ve Katılımcılar............................................................................................ 4
+    2.2. Mevcut Durum, Erişim ve Benimsenme....................................................................... 5
+3. Teknik Uygunluk ve Üst Düzey Mimari............................................................................. 5
+    3.1. Kullanılacak Teknolojiler, Platform ve Araçlar.............................................................. 5
+    3.2. Seçim Gerekçeleri ve Alternatif Karşılaştırmaları.........................................................6
+    3.3. Üst Düzey Mimari Şeması............................................................................................6
+    3.4. Altyapı İhtiyacı..............................................................................................................7
+    3.5. Ekip Yetkinliği............................................................................................................... 8
+4. Pazar ve Sosyal Analiz....................................................................................................... 9
+    4.1. Hedef Kitle ve Pazar Büyüklüğü...................................................................................9
+    4.2. Benzer Ürünlerle Karşılaştırma.................................................................................... 9
+    4.3. Sosyal Etki................................................................................................................. 12
+5. Hukuki ve Etik Uygunluk.................................................................................................. 12
+    5.1. Kişisel Verilerin Korunması (KVKK)........................................................................... 12
+    5.2. Lisanslar ve Kullanım Koşulları.................................................................................. 13
+    5.3. Bilgi Güvenliği, İzinler ve Etik Konular........................................................................14
+6. Proje Organizasyonu ve Personel...................................................................................14
+    6.1. Üye Rolleri, Sorumlulukları ve Yetkinlikleri.................................................................14
+    6.2. İş Paketleri ve Sorumlular.......................................................................................... 15
+    6.3. Çalışma Düzeni..........................................................................................................16
+7. Zaman Planı.......................................................................................................................16
+    7.1. İş Paketleri: Süre ve Çıktılar.......................................................................................16
+    7.2. Gantt Şeması............................................................................................................. 17
+    7.3. Kilometre Taşları ve Bağımlılıklar...............................................................................18
+8. Maliyet, Finansman ve Maliyet/Fayda............................................................................. 19
+    8.1. Maliyet Kalemleri........................................................................................................19
+    8.2. Toplam Bütçe ve Zaman İçindeki Dağılımı.................................................................20
+    8.3. Finansman................................................................................................................. 21
+    8.4. Maliyet/Fayda Analizi................................................................................................. 21
+9. Risk Analizi........................................................................................................................22
+    9.1. Risklerin Belirlenmesi.................................................................................................22
+    9.2. Olasılık–Etki Değerlendirmesi ve Öncelik.................................................................. 23
+    9.3. Önleme ve Azaltma Planları.......................................................................................23
+10. Sonuç, Başarı Ölçütleri ve İzleme................................................................................. 24
+    10.1. Uygunluk Kararı....................................................................................................... 24
+    10.2. Başarı Ölçütleri ve İzleme........................................................................................ 24
+Kaynaklar...............................................................................................................................25
+
+
+
+                                                                    2
+1. Giriş: Problem, Amaç ve Kapsam
+1.1. Problem ve Amaç
+Problem: Bireyler; kişisel alerjilerini, kronik hastalıklarını ve kullandıkları ilaçları,
+sağlık raporlarında, market fişlerinde, ürün etiketlerinde ve kişisel hafızada dağınık
+halde bulunan gıda içerikleriyle eşleştirmekte zorlanmaktadır. Mevcut mobil
+uygulamalar ağırlıklı olarak kalori takibine odaklanırken; hane halkı bazında alerji,
+kronik rahatsızlık ve ilaç etkileşimi uyarıları sunan veya alışveriş fişi üzerinden toplu
+geri bildirim sağlayan çözümlerin eksikliği görülmektedir.
+
+Amaç: Kullanıcıların ve aile üyelerinin sağlık profillerini tek bir merkezde güvenli
+şekilde saklamak; alışveriş öncesinde ve markette barkod tarama, yemek
+hazırlığında fotoğraf analizi, alışveriş sonrasında ise fiş analizi ile uygun olmayan
+ürünlere yapılan harcamayı gösterip aileye uygun tarifler önererek "bu ürün bu kişi
+için uygun mu, nasıl kullanılmalı?" sorusuna anlık bir ön değerlendirme sunmaktır.
+
+
+
+1.2. Hedef Kullanıcılar, Aktörler ve Temel İşlevler
+Hedef Kullanıcılar: Kronik rahatsızlığı veya alerjisi bulunan bireyler, çocuk sahipleri,
+birden fazla aile üyesinin beslenmesini birlikte yöneten hane halkları.
+
+Aktörler:
+
+   ●​ Kullanıcı: Profil yönetimi, fiş/barkod tarama, yemek analizi ve beslenme planı
+      işlemlerini yapan ana aktördür.
+   ●​ Sistem Yöneticisi: Gıda veritabanını güncelleyen, ürün ve uyum kurallarını
+      yöneten, kullanıcıların eklediği ürünleri onaylayan yetkili.
+   ●​ OCR ve Görüntü Analiz Servisi: Market fişlerinden ürün ve fiyat bilgisi,
+      yemek fotoğraflarından içerik çıkaran harici servis.
+   ●​ Büyük Dil Modeli (LLM) API'si: Gıda sorularını yanıtlayan, uygunluk analizi
+      yapan ve tarif/plan önerisi üreten yapay zekâ servisi.
+
+
+
+Temel İşlevler (Use-Case’ler)
+
+Öneride tanımlanan 11 use-case korunmuş, fizibilite çalışmasında bunlara Bakanlık
+Duyurularını Görüntüle use-case'i eklenmiştir:
+
+   1.​ Profil Oluştur
+   2.​ Aile Üyesi Ekle
+   3.​ Sağlık Bilgisi Ekle
+   4.​ Fiş Yükle
+   5.​ Ürün Kodunu Okut
+
+
+                                             3
+   6.​ Uyum Geri Bildirimi Al
+   7.​ Yemek Fotoğrafı Yükle
+   8.​ Gıda Sorusu Sor
+   9.​ Haftalık Beslenme Planı Oluştur
+   10.​Gıda Veritabanını Güncelle
+   11.​Sağlık Verisini Sil
+   12.​Bakanlık Duyurularını Görüntüle
+
+Yeni use-case olan Bakanlık Duyurularını Görüntüle, Tarım ve Orman Bakanlığının
+gıda kamuoyu duyurularını (taklit veya tağşiş yapılan gıdalar ile sağlığı tehlikeye
+düşürecek gıdalar) [9] uygulamada ayrı bir bölümde listeler. Kullanıcı marka, ürün
+adı, duyuru tarihi, ürün grubu ve ile göre arama yapabilir; isterse yalnızca kendi
+taradığı veya fişlerinde geçen markalarla ilgili duyuruları görebilir. Duyurular uyum
+sonucunu değiştirmez; marka düzeyinde bilgilendirme olarak, kaynağı ve tarihiyle
+gösterilir. Fizibilite çalışmasında belirlenen diğer ek işlevler yeni use-case olarak
+değil, mevcut use-case'lerin kapsamında ele alınmıştır: Profil Oluştur'da kilo ve VKİ
+geçmişinin grafikle izlenmesi; Sağlık Bilgisi Ekle'de çölyak, laktoz intoleransı ve
+diyabet gibi durumlar için hazır profil şablonları; Fiş Yükle'de ürünlerin fiyatlarıyla
+birlikte çıkarılması ve uygun olmayan ürünlere yapılan harcamanın özetlenmesi; Ürün
+Kodunu Okut'ta veritabanında bulunmayan ürünün adı ve alerjen bilgisiyle eklenmesi;
+Uyum Geri Bildirimi Al'da uygun olmayan ürün için aynı kategoriden uygun alternatif
+önerisi; Haftalık Beslenme Planı Oluştur'da fişteki ürünlerle aile profillerine
+uyarlanmış tarif önerisi ve eksik malzemelerden alışveriş listesi; Gıda Veritabanını
+Güncelle'de kullanıcıların eklediği ürünlerin onaylanması ve Bakanlık duyuru
+listesinin haftalık olarak sisteme aktarılması; Sağlık Verisini Sil ile aynı ekranda KVKK
+kapsamında "Verilerimi indir" seçeneği.
+
+
+
+1.3. Kapsam Dışı
+
+   ●​ Tıbbi tanı, reçete yazma veya kesin tedavi önerisinde bulunma,
+   ●​ İlaç dozajı hesaplama,
+   ●​ Gerçek zamanlı eczane ve market API entegrasyonları; market fiyatlarının
+      karşılaştırılması (harcama özeti yalnızca kullanıcının kendi fişindeki tutarları
+      kullanır),
+   ●​ Akıllı tartı ve giyilebilir sağlık cihazı entegrasyonları (kilo bilgisi kullanıcı
+      tarafından elle girilir),
+   ●​ Ödeme sistemleri entegrasyonu,
+   ●​ Ev yemekleri için özel QR kodu üretimi ve üretici tarafında QR yönetimi.
+
+
+
+2. Pilot Uygulama Alanı ve Operasyonel Uygunluk
+2.1. Pilot Bölge ve Katılımcılar
+
+
+                                            4
+Projenin ilk pilot uygulaması, geliştirici ekibin de bulunduğu Gazi Üniversitesi
+Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü bünyesindeki öğrenci ve
+akademisyenler ile bunların aile çevrelerinden oluşan 20-30 kişilik kapalı bir kullanıcı
+grubu üzerinde gerçekleştirilecektir. Üniversite kampüsü ve yakın çevre, geri
+bildirimlerin hızlı toplanabilmesi açısından uygun bir test ortamıdır. Katılımcılar
+seçilirken alerjisi veya kronik hastalığı olan ya da ailesinde böyle biri bulunan kişilere
+öncelik verilecektir.
+
+
+
+2.2. Mevcut Durum, Erişim ve Benimsenme
+
+Mevcut Durum: Günümüzde bireyler gıda içeriklerini ve alerjenleri market raflarında
+tek tek incelemekte, şüpheli durumlarda internet aramalarına başvurmakta ya da
+doktor/eczacılara danışmaktadır. Bu yöntem zaman almakta ve market rafının
+önünde pek işe yaramamaktadır. Health Bite alışverişin öncesinde, sırasında ve
+sonrasında kullanılır. Alışveriş öncesinde, haftalık plandan üretilen alışveriş listesi ne
+alınacağını aile profillerine göre belirler. Alışveriş sırasında barkod tarama, rafta tek
+bir ürün için anında uyum sonucu verir; ürün uygun değilse aynı kategoriden uygun
+bir alternatif önerir. Alışveriş sonrasında fiş analizi, eve giren bütün ürünlerin her aile
+üyesi için uygunluğunu tek seferde belirler, uygun olmayan ürünlere yapılan
+harcamayı gösterir ve bu ürünlerle aileye uygun tarifler önerir.
+
+Erişim ve Benimsenme: Hedef kitle akıllı telefon sahibi bireylerden oluştuğu için
+sisteme mobil uygulamadan erişilir; kullanıcının kendi telefonu dışında bir cihaz
+gerekmez. Uygulamayı kullanmakta zorlanabilecek katılımcılar için arayüz sade
+tutulacak ve pilot başında kısa bir kullanım kılavuzu verilecektir. Hazır profil şablonları
+ilk kurulumda girilecek bilgiyi azaltır. Sağlık verisini paylaşmaktan çekinen
+kullanıcıların kaygısı açık rıza ekranı, "Verilerimi indir" ve "Sağlık Verisini Sil"
+işlevleriyle karşılanır.
+
+
+
+
+3. Teknik Uygunluk ve Üst Düzey Mimari
+3.1. Kullanılacak Teknolojiler, Platform ve Araçlar
+
+Programlama Dilleri: Python 3.11+ (Backend), TypeScript 5.x (Arayüz)
+
+Framework'ler: FastAPI 0.115 (Backend); React Native 0.88 (mobil uygulama);
+React 19 (yönetici paneli)
+
+Veritabanı: PostgreSQL (v16)
+
+Hedef Platform: Mobil (React Native ile Android ve iOS)
+
+Araçlar ve Kütüphaneler: Google Cloud Vision API (fiş OCR; yedek olarak
+Tesseract OCR 5.x), OpenCV 5.x / Pillow 10.x (görüntü işleme), pyzbar 0.1.9
+
+
+                                             5
+(sunucuda barkod çözme; alternatif ZXing), LLM API (gıda analizi, sohbet, tarif ve
+plan önerisi), JWT (PyJWT 2.x, kimlik doğrulama), Docker Engine ve Docker
+Compose v2, GitHub Actions (CI/CD), pytest 9.x (test otomasyonu).
+
+
+
+3.2. Seçim Gerekçeleri ve Alternatif Karşılaştırmaları
+
+Backend Dil/Çatı (Python & FastAPI vs. Node.js & Express):
+
+   ●​ Seçim: Python ve FastAPI tercih edilmiştir.
+   ●​ Gerekçe ve Alternatif: Node.js web sunucularında hızlı olsa da, Python yapay
+      zeka entegrasyonları, görüntü işleme (OpenCV) kütüphaneleri ve veri analitiği
+      için daha fazla hazır kütüphane sunmaktadır. FastAPI, otomatik API
+      dokümantasyonu (Swagger) ürettiği ve hızlı olduğu için Express'e tercih
+      edilmiştir.
+
+Veritabanı (PostgreSQL vs. MongoDB):
+
+   ●​ Seçim: PostgreSQL tercih edilmiştir.
+   ●​ Gerekçe ve Alternatif: Kullanıcı sağlık profilleri, aile ilişkileri, ilaç listeleri, gıda
+      kuralları ve fiş–ürün–fiyat kayıtları gibi veriler yüksek düzeyde ilişkisel
+      (relational) yapı gerektirir. MongoDB esnek şema sunsa da, veri bütünlüğü ve
+      karmaşık sorgular için PostgreSQL daha güvenilirdir.
+
+Arayüz Teknolojisi (React Native vs. Flutter ve mobil web):
+
+   ●​ Seçim: Mobil uygulama için React Native, yönetici paneli için React tercih
+      edilmiştir.
+   ●​ Gerekçe ve Alternatif: Ekip üyelerinin TypeScript ve web/mobil teknolojilerine
+      olan aşinalığı geliştirme sürecini hızlandıracaktır. Flutter da bir alternatif olsa
+      da JavaScript/TypeScript ekosistemi entegrasyon kolaylığı sağlamaktadır.
+      Mobil web (Next.js) de değerlendirilmiş, ancak fiş ve barkod için kamera
+      kullanımı yerel uygulamada daha sorunsuz olduğu için seçilmemiştir.
+
+
+
+3.3. Üst Düzey Mimari Şeması
+
+Sistemin ana bileşenleri, aralarındaki veri akışı ve dış sistemler Şekil 3.1'de
+gösterilmiştir. Mobil uygulama ve yönetici paneli yalnızca backend API ile HTTPS
+üzerinden haberleşir. Barkod, fiş, tarif ve yemek fotoğrafı modüllerinin ürettiği her
+sonuç kullanıcıya gösterilmeden önce uyum motorundan geçer; LLM'in önerdiği
+tarifler de bu motorda doğrulanır. Dış servislere (OCR, LLM, Open Food Facts) ad
+veya e-posta gönderilmez.
+
+
+
+
+                                               6
+                  Şekil 3.1. Health Bite üst düzey mimari şeması
+
+
+
+
+3.4. Altyapı İhtiyacı
+
+Sunucu ve Barındırma Altyapısı:
+
+   ●​ Geliştirme ve Test Aşaması: Ekip üyelerinin yerel bilgisayarlarında Docker ve
+      Docker Compose kullanılarak konteynerize edilmiş geliştirme ortamları
+      kurulacaktır.
+   ●​ Canlı / Pilot Aşaması: Projenin pilot testleri için Render üzerinde bulut
+      barındırma kullanılacaktır. Bu sunucu, FastAPI backend servisini ve
+      PostgreSQL veritabanını barındıracaktır.
+
+Geliştirme ve Test Cihazları:
+
+   ●​ Ekip üyelerinin kişisel dizüstü bilgisayarları (kod geliştirme ve veritabanı
+      yönetimi için).
+
+
+                                           7
+   ●​ Mobil arayüz testleri ve kamera/barkod okuma fonksiyonlarının doğrulanması
+      için Android ve iOS işletim sistemli kişisel akıllı telefonlar.
+
+Üçüncü Taraf Servisler ve Erişim Bilgileri:
+
+   ●​ OCR Servisi: Fişlerdeki ürün ve fiyat satırlarının okunması için Google Cloud
+      Vision API'sinin ücretsiz katmanı kullanılacak; hizmete erişilemezse sunucuda
+      Tesseract 5.x devreye alınacaktır.
+   ●​ Büyük Dil Modeli (LLM) API: Gıda sorularını yanıtlamak, yemek fotoğraflarını
+      analiz etmek ve tarif/plan önerisi üretmek amacıyla OpenAI API veya eşdeğer
+      bir çok-modlu (multimodal) LLM sağlayıcısının API anahtarı alınacaktır.
+   ●​ Open Food Facts API: Paketli ürün barkod, içerik, Nutri-Score ve kategori
+      sorgulamaları için açık kaynaklı ve ücretsiz Open Food Facts API'si
+      kullanılacaktır; uygun alternatif önerisi de bu servisin kategori bilgisine dayanır.
+      Bu servis için özel bir ücretli lisans gerekmemektedir.
+
+
+
+3.5. Ekip Yetkinliği
+Ekipte Halihazırda Bulunan Beceriler:
+
+   ●​ Yazılım Geliştirme Temelleri: Bilgisayar Mühendisliği eğitimi kapsamında
+      kazanılan Python programlama dili bilgisi, nesne yönelimli programlama ve
+      algoritma tasarımı.
+   ●​ Veritabanı Yönetimi: İlişkisel veritabanı tasarımı (ER diagram), SQL sorguları
+      ve PostgreSQL ile temel düzeyde veri tabanı yönetimi.
+   ●​ Sürüm Kontrolü: Proje kodlarının ortak havuzda yönetilmesi, kod takibi ve
+      ekip içi iş birliği için Git ve GitHub kullanımı.
+   ●​ Sistem Modelleme: Mühendislik dersleri kapsamında UML diyagramları
+      (sınıf, durum makinesi, aktivite) oluşturma becerisi.
+
+Proje Sürecinde Öğrenilmesi ve Geliştirilmesi Gerekenler:
+
+   ●​ Modern Web/Mobil Çatılar: React Native ile mobil arayüz geliştirme.
+   ●​ API Entegrasyonları ve Asenkron Mimari: FastAPI ile asenkron uç
+      noktaların (async endpoints) yazılması, OCR ve LLM API'leri ile dış servis
+      çağrılarının yönetilmesi.
+   ●​ Güvenlik ve Gizlilik Standartları: Sağlık verisi işlendiği için gereken JWT
+      tabanlı kimlik doğrulama, veri şifreleme ve KVKK (Kişisel Verilerin Korunması
+      Kanunu) uyumlu veri silme/maskeleme mekanizmalarının projeye
+      uygulanması.
+   ●​ Otomatik Test ve CI/CD: pytest ile birim testlerinin yazılması ve GitHub
+      Actions kullanılarak testlerin her PR'da otomatik çalıştırılması.
+
+
+
+
+                                            8
+4. Pazar ve Sosyal Analiz
+4.1. Hedef Kitle ve Pazar Büyüklüğü
+Hedef Kitle: Projenin ana hedef kitlesi; kronik rahatsızlığı (örn. diyabet,
+hipertansiyon, çölyak) bulunanlar, gıda alerjisi olan bireyler, çocuk sahipleri ve birden
+fazla aile üyesinin beslenmesini birlikte yöneten hane halkları ile sağlıklı beslenmeye
+önem veren bireylerdir. Harcama analizi, gıda bütçesini sağlık kısıtlarıyla birlikte
+yönetmek isteyen haneleri de hedef kitleye katar.
+Pazar Büyüklüğü ve Demografik Veriler: TÜİK İstatistiklerle Aile 2025 bültenine
+göre Türkiye'de 26.977.795 hanehalkı vardır; bunların %41,9'unda 0-17 yaşında en
+az bir çocuk bulunur, bu da yaklaşık 11,3 milyon hane eder [5]. TÜİK Türkiye Sağlık
+Araştırması 2025'e göre 15 yaş ve üzeri nüfusun %16,9'unda hipertansiyon,
+%11,9'unda diyabet vardır [6]. Türkiye'de çocuklu veya kronik hastası olan hanelerde
+gıda seçimi, aile bireylerinin farklı sağlık kısıtlamalarına göre yapılmaktadır. Health
+Bite'ın ana hedef pazarı çocuklu ve kronik hastası olan bu haneler olup; pazar
+büyüklüğünün üst sınırı olarak çocuklu 11,3 milyon hane alınmıştır.
+
+
+
+
+4.2. Benzer Ürünlerle Karşılaştırma
+Öneride anılan SpoonScan, KidMeal AI ve FScan ile Türkiye'de geliştirilen
+ÇabukBak, Tablo 4.1'de ortak ölçütlerle karşılaştırılmıştır. Bilgiler uygulamaların
+mağaza sayfalarındaki tanıtımlardan alınmıştır [10]–[13] (erişim: 17.11.2026);
+uygulamalar ayrıca denenmemiştir. Tabloda "Yok", özelliğin tanıtımda geçmediği
+anlamına gelir. Türkiye'de barkodla içerik analizi yapan uygulamalar bulunduğundan
+(ör. ÇabukBak) Health Bite'ın farkı barkod taramanın kendisinde değil; aile profili,
+kronik hastalık ve ilaç bilgisi, fiş analizi ve Bakanlık duyurularının bir arada
+sunulmasındadır.
+                       Tablo 4.1. Benzer ürünlerle karşılaştırma
+
+ Ölçüt         Health Bite          SpoonScan               KidMeal    FScan       ÇabukBak
+               (proje)                                      AI
+ Fiş Analizi   Var (Toplu           Var (fişten tarif;      Yok        Yok         Yok
+               alışveriş ürünleri   ürün için kişi bazlı
+               ve kişi bazlı        uyum sonucu yok)
+               uyum)
+ Aile / Aile   Var (Çoklu aile      Sınırlı (çocuk yaşı     Var        Yok         Yok (tek
+ Üyesi         üyesi, detaylı       ve alerji filtreleri;   (birden    (Tek        kişisel
+ Profili       sağlık profili ve    kişi bazlı profil       çok        kullanıcı   profil)
+               hazır şablonlar)     belirtilmemiş)          çocuk      odaklı)
+                                                            profili;
+                                                            yetişkin
+                                                            profili
+                                                            yok)
+
+
+
+                                             9
+Kişi Bazlı     Var (Uygun,          Yok (tarif odaklı;       Var          Yok         Sınırlı (tek
+Uyum Geri      dikkat, uygun        ürün için uyum           (Çocuk       (kişiye     kullanıcının
+Bildirimi      değil + kullanım     sonucu vermez)           profiline    özel        tercih ve
+               önerisi)                                      göre         değil;      hassasiyetl
+                                                             değerlen     genel       erine göre
+                                                             dirme)       katkı       puan)
+                                                                          maddes
+                                                                          i ve
+                                                                          alerjen
+                                                                          açıklam
+                                                                          ası)
+Barkod /       Var (Paketli gıda    Yok                      Var          Yok         Var (gıda,
+QR             ve hazır                                      (Çocuk       (içindeki   içecek ve
+Tarama         yemekler)                                     odaklı       ler         kozmetik)
+                                                             ürünler)     listesini
+                                                                          n
+                                                                          fotoğrafı
+                                                                          ndan
+                                                                          analiz)
+Yemek          Var (Genel           Sınırlı (dolap           Var          Yok         Yok
+Fotoğrafı      uygunluk analizi)    fotoğrafından            (Çocuk
+Analizi                             malzeme tanıma)          yemekler
+                                                             i analizi)
+Gıda           Var (Kaynak          Yok                      Yok          Yok         Yok
+Sohbet         gösteren, sınırlı
+Botu           kapsamlı bot)
+Haftalık       Var (Aile üyesine    Var (1-5 günlük          Sınırlı      Yok         Yok
+Plan ve        göre taslak plan;    plan ve tarif; alerji    (çocuğa
+Tarif          fişteki ürünlerle,   filtresi var, hastalık   özel
+               uyum                 ve ilaç bilgisi yok)     öğün
+               motorunda                                     fikirleri)
+               doğrulanmış
+               tarif)
+Uygun          Var (Aynı            Yok                      Yok          Yok         Yok
+Alternatif     kategoriden                                                            (ürünleri
+Önerisi        aileye uygun                                                           karşılaştır
+               ürün)                                                                  ma var)
+Alışveriş      Var (Plandaki        Var (reyona göre         Yok          Yok         Yok
+Listesi        eksik                sıralı liste)
+               malzemelerden)
+Sağlık         Var (Uygun           Yok                      Yok          Yok         Yok
+Uyumuna        olmayan
+Göre           ürünlere yapılan
+Harcama        harcama)
+Analizi
+Kronik         Var (profilde        Yok                      Yok          Yok         Yok
+Hastalık ve    hastalık ve ilaç;
+İlaç Bilgisi   ilaç-gıda uyarısı)
+
+
+
+
+                                            10
+ Bakanlık      Var (ayrı bölüm;    Yok                   Yok         Yok         Yok
+ Gıda          marka
+ Duyuruları    düzeyinde
+               bilgilendirme)
+ Platform      Mobil (Android /    Mobil (iOS)           Mobil       Mobil       Mobil
+               iOS)                                      (iOS)       (iOS)       (Android /
+                                                                                 iOS)
+ Fiyat / İş    Ücretsiz /          Abonelik (aylık       Abonelik    Ücretsiz    Belirtilmem
+ Modeli        Akademik Pilot      2,99 USD; 7 gün       (yıllık     indirme,    iş
+               Proje               deneme)               49,99       uygula
+                                                         USD; 3      ma içi
+                                                         gün         satın
+                                                         deneme)     alma
+Projenin Ayrışan Yönleri (Rekabet Avantajı):
+
+   ●​ Alışveriş Sürecinin Tamamı: Health Bite alışverişten önce liste, alışveriş
+      sırasında barkod ve uygun alternatif, alışverişten sonra harcama analizi ve
+      tarif sunar. Karşılaştırılan dört uygulamanın her biri bunların yalnızca bir
+      kısmını yapar; en yakını olan SpoonScan fişten tarif, plan ve alışveriş listesi
+      sunar, ancak barkodla ürün uyumu ve harcama analizi sunmaz [10].
+   ●​ Doğrulanmış Tarif Önerisi: SpoonScan fişten tarif üretir ve alerji filtresi
+      sunar; tanıtımında kronik hastalık veya ilaç bilgisine göre bir doğrulama
+      geçmez [10]. Health Bite'ta LLM'in önerdiği tarifler kural tabanlı uyum
+      motorunda doğrulanır ve her aile üyesine göre uyarlanır.
+   ●​ Fiş Tabanlı Toplu Uyum Analizi: Tek bir ürünü taramak yerine, market
+      fişindeki tüm alışveriş sepetini hane halkındaki her bir bireyin sağlık profiline
+      göre tek seferde değerlendirir ve uygun olmayan ürünlere yapılan harcamayı
+      raporlar. Karşılaştırılan dört uygulamanın tanıtımında sağlık uyumunu
+      harcamayla birlikte gösteren bir özellik geçmemektedir.
+   ●​ İlaç-Gıda Etkileşimi Uyarısı: Kullanılan reçeteli ilaçlar ile gıdalar arasındaki
+      etkileşimleri göz önüne alarak “eczacıya danış” yönlendirmesi sağlar.
+      Karşılaştırılan dört uygulamanın tanıtımında ilaç veya kronik hastalık bilgisi yer
+      almamaktadır [10]–[13].
+   ●​ Tek Sekmede Birleşik Deneyim: Paketli ürün tarama ile ev yemeği fotoğraf
+      analizini tek bir ekranda birleştirerek aile profiline göre sonuç sunar.
+   ●​ KVKK ve Güvenlik Odaklı Mimari: Sağlık verilerinin hassasiyeti göz önüne
+      alınarak açık rıza alınır, yalnızca gereken veri toplanır ve kullanıcı verisini
+      indirebilir veya silebilir.
+   ●​ Bakanlık Gıda Duyuruları: Tarım ve Orman Bakanlığının gıda kamuoyu
+      duyuruları [9] uygulamada ayrı bir bölümde aranabilir ve kullanıcının kendi
+      taradığı veya fişlerinde geçen markalara göre süzülebilir. Bu bölüm Türkiye'ye
+      özgü resmî veriye dayanır.
+   ●​ ÇabukBak'tan Farkı: ÇabukBak barkodla gıda ve kozmetik ürünlerine içerik
+      puanı verir ve tek kullanıcının tercihlerini (vegan, glütensiz, alerjen hassasiyeti
+      gibi) dikkate alır [13]. Health Bite kozmetik ürünleri kapsamaz; buna karşılık
+
+
+
+                                           11
+       birden çok aile üyesini, kronik hastalık ve ilaç bilgisini, market fişini ve Bakanlık
+       duyurularını kapsar.
+
+
+
+4.3. Sosyal Etki
+Zaman Tasarrufu: Bireylerin market raflarında etiket okumak, internette alerjen
+araması yapmak veya doktor/eczacılara sürekli danışmak için harcadığı zamanı
+azaltır.
+Bilinçli ve Güvenli Beslenme: Kronik hastalığı veya alerjisi olan bireylerin yanlış
+gıda tüketiminden kaynaklanan sağlık risklerini azaltır.
+Aile Bazlı Ortak Yönetim: Anne-babaların, çocukların ve evdeki diğer bireylerin
+farklı sağlık kısıtlamalarını tek uygulamadan yönetmesini sağlar.
+Maliyet ve İsrafın Önlenmesi: Harcama analizi, hane üyelerine uygun olmayan
+ürünlere giden tutarı TL olarak gösterir; alışveriş listesi ve uygun alternatif önerisi bir
+sonraki alışverişte bu harcamanın azaltılmasına yardımcı olur.
+
+
+
+
+5. Hukuki ve Etik Uygunluk
+5.1. Kişisel Verilerin Korunması (KVKK)
+
+Health Bite, 6698 sayılı Kanun kapsamında ad, e-posta, yaş, boy, kilo, VKİ, alerji,
+kronik hastalık, ilaç bilgileri, aile verileri, fiş dökümleri ve kullanım kayıtlarını işler.
+Sağlık verileri KVKK md. 6 gereği "özel nitelikli kişisel veri" statüsünde olup sıkı
+tedbirlere tabidir.
+
+   ●​ Aydınlatma ve Açık Rıza: Kayıt aşamasında md. 11 haklarını, saklama
+      sürelerini ve dış servis aktarımlarını içeren Aydınlatma Metni sunulur. Sağlık
+      verileri için genel koşullardan bağımsız açık rıza ekranı zorunludur. Aile fertleri
+      için kullanıcının rıza beyanı, 18 yaşından küçük çocuklar için veli beyanı alınır.
+   ●​ Veri Minimizasyonu ve Yurtdışı Aktarımı: Fiş görselleri OCR sonrasında
+      derhal silinir; yalnızca ürün adı, fiyat ve tarih saklanır (kart ve adres bilgisi
+      işlenmez). Yurt dışı sunuculu OCR ve LLM servislerine (KVKK md. 9)
+      kimlik/iletişim verisi gönderilmez; yalnızca içerik listeleri ve "glüten alerjisi var"
+      gibi anonim etiketler iletilir.
+   ●​ Saklama, Silme ve İndirme: Hesap açık kaldığı sürece saklanan veriler,
+      hesap kapatıldığında veya talep halinde silinir; pilot verileri çalışma bitiminden
+      sonraki 30 gün içinde silinir veya anonimleştirilir. Kullanıcı, md. 11 uyarınca
+      profil ve sağlık verilerini şifre doğrulamasıyla JSON/PDF olarak indirebilir
+      ("Verilerimi indir") veya tek tuşla kalıcı olarak silebilir ("Sağlık Verisini Sil"). Bu
+      mekanizmalar pilot öncesi R4 kontrol noktasıdır.
+
+
+                                             12
+5.2. Lisanslar ve Kullanım Koşulları
+Projede kullanılacak yazılımların tamamı açık kaynaklıdır ya da ücretsiz katmanla
+kullanılabilir. Lisanslar Tablo 5.1'de verilmiştir.
+
+
+              Tablo 5.1. Kullanılacak yazılım ve servislerin lisansları
+          Bileşen               Lisans / Koşul                Projeye etkisi
+Python                    PSF Lisansı                Serbest kullanım
+FastAPI                   MIT                        Serbest kullanım, lisans metni
+                                                     korunur
+React / React Native      MIT                        Serbest kullanım
+TypeScript                Apache 2.0                 Serbest kullanım
+PostgreSQL                PostgreSQL Lisansı         Serbest kullanım
+                          (BSD benzeri)
+Tesseract OCR             Apache 2.0                 Serbest kullanım
+OpenCV                    Apache 2.0                 Serbest kullanım
+ZXing                     Apache 2.0                 Serbest kullanım
+pyzbar (zbar)             MIT (zbar kütüphanesi      Kütüphane değiştirilmeden
+                          LGPL 2.1)                  dinamik bağlanır
+pytest, PyJWT             MIT                        Serbest kullanım
+Docker Engine             Apache 2.0                 Serbest kullanım
+Open Food Facts verisi    ODbL; görseller CC         Kaynak gösterilir; türetilen
+                          BY-SA                      veritabanı aynı lisansla
+                                                     paylaşılır
+Google Cloud Vision,      Sağlayıcı kullanım         Katman sınırları ve veri
+OpenAI API                koşulları                  politikalarına uyulur
+Render, GitHub Actions Hizmet koşulları, ücretsiz Kullanım limitleri içinde kalınır
+                       katman
+
+
+
+
+                                         13
+Open Food Facts verisinin [3] gösterildiği ekranlarda kaynak belirtilecektir.
+Kullanıcıların eklediği ürünler Open Food Facts verisiyle birleştirildiği için bu türetilmiş
+veritabanı da ODbL koşullarına tabidir. LLM ve OCR sağlayıcılarının API üzerinden
+gelen verileri model eğitiminde kullanıp kullanmadığı ve bu verileri ne kadar
+sakladığı, pilot başlamadan önce sağlayıcıların güncel koşullarından kontrol
+edilecektir. Bakanlık gıda kamuoyu duyuruları [9] kamuya açık resmî veridir;
+uygulamada kaynak bağlantısı ve duyuru tarihiyle, içeriği değiştirilmeden
+gösterilecektir. Liste siteden otomatik çekilmeyecek, yönetici tarafından haftalık
+olarak aktarılacaktır; sitenin kullanım koşulları pilot öncesinde kontrol edilecektir.
+
+
+
+5.3. Bilgi Güvenliği, İzinler ve Etik Konular
+Teknik Güvenlik: İletişim TLS (HTTPS) ile korunur. Parolalar bcrypt veya Argon2 ile
+özetlenir, yetkilendirmede kısa ömürlü JWT kullanılır. Sağlık verileri şifrelenir; sistem
+yöneticisinin bu verilere ve fiş harcamalarına erişimi engellenir. API anahtarları .env
+ve GitHub Secrets üzerinde tutulur; rate-limiting ile kötüye kullanım önlenir.
+
+Tıbbi Sınırlar ve Doğrulama: Sistem tanı koymaz, tedavi önermez. Çıktılarda "Tıbbi
+tavsiye değildir, doktorunuza veya eczacınıza danışınız" uyarısı zorunludur. Kural seti
+yalnızca resmî kaynaklara (Türk Gıda Kodeksi Alerjen Listesi ve TİTCK onaylı
+prospektüsler) dayandırılır ve çifte denetimle (R3) sürümlenir. LLM kaynaklı tarifler
+kural motorundan geçmeden sunulmaz; fotoğraf analizinin bir tahmin olduğu belirtilir.
+Kullanıcı eklediği ürünler onaylanana dek "doğrulanmamış" etiketi taşır. Gıda sohbet
+botu ise tıbbi soruları reddeder.
+
+Erişilebilirlik ve Etik İzinler: WCAG 2.1 uyarınca yüksek kontrast, metin büyütme ve
+renk körlüğü için "Uygun/Dikkat/Uygun Değil" durumlarına ikon ve metin desteği
+sağlanır. Pilot öncesi katılımcılardan Bilgilendirilmiş Onam Formu alınır; tıbbi cihaz
+yazılımı kapsamı ve etik kurul gerekliliği akademik danışman kontrolüyle netleştirilir.
+
+
+
+
+6. Proje Organizasyonu ve Personel
+6.1. Üye Rolleri, Sorumlulukları ve Yetkinlikleri
+Ekip üç kişiden oluşur ve iş bölümü dikey olarak yapılmıştır: her üye belirli modüllerin
+baştan sona geliştirilmesinden sorumludur. Roller, Bölüm 9'daki risk sorumluluklarıyla
+uyumlu olacak şekilde belirlenmiş ve Tablo 6.1'de verilmiştir.
+
+
+                Tablo 6.1. Grup üyeleri: rol, sorumluluk ve yetkinlik
+      Üye                Rol               Sorumluluklar           Role uygun yetkinlik
+
+
+                                            14
+Datkaiym          Veri ve görüntü    Fiş OCR akışı ve fiyat      Python, SQL ve
+Beishenalieva     işleme             çıkarma, harcama özeti, PostgreSQL ile
+                  geliştiricisi      barkod/QR okuma, Open veritabanı tasarımı;
+                                     Food Facts                  OpenCV ve OCR
+                                     entegrasyonu, eksik ürün kütüphaneleri proje
+                                     ekleme akışı, veritabanı sürecinde öğrenilecek
+                                     şeması ve Docker ortamı;
+                                     R1 ve R2 risklerinin takibi
+Merve Şeker       Uyum motoru,       Kimlik doğrulama ve profil Python, nesne
+                  güvenlik ve test   yönetimi (hazır şablonlar, yönelimli
+                  sorumlusu          kilo/VKİ geçmişi), uyum    programlama, UML
+                                     motoru, kural seti ve      modelleme; JWT,
+                                     uygun alternatif önerisi,  şifreleme ve pytest
+                                     KVKK akışları (açık rıza, proje sürecinde
+                                     veri indirme ve silme),    öğrenilecek
+                                     testler ve pilot
+                                     değerlendirmesi (SUS
+                                     anketi); R3 ve R4
+                                     risklerinin takibi
+Elif Kınalı       Proje              Sprint planlama ve takip,     Python, Git/GitHub ile
+                  koordinatörü ve    mobil arayüzün ortak          ekip çalışması;
+                  arayüz             iskeleti (her üye kendi       React/TypeScript ve
+                  geliştiricisi      modülünün ekranlarını         LLM API kullanımı
+                                     yazar), LLM                   proje sürecinde
+                                     entegrasyonu (yemek           geliştirilecek
+                                     fotoğrafı analizi, sohbet
+                                     botu), haftalık plan, tarif
+                                     ve alışveriş listesi
+                                     modülü, dokümantasyon
+                                     koordinasyonu; R5, R6
+                                     ve R7 risklerinin takibi
+
+
+
+6.2. İş Paketleri ve Sorumlular
+Her iş paketinin bir sorumlusu ve bir destek üyesi vardır. Sorumlu üye iş paketinin
+zamanında bitmesini takip eder, destek üye ise kod incelemesi ve test yapar. İş
+paketleri Bölüm 7.1'deki numaralandırmayı izler; sorumlular Tablo 6.2'de verilmiştir.
+
+
+                         Tablo 6.2. İş paketleri ve sorumlular
+  İP                     İş Paketi                    Sorumlu               Destek
+  İP1    Öneri, fizibilite ve gereksinim analizi   Elif              Datkaiym, Merve
+  İP2    Sistem tasarımı ve altyapı kurulumu       Datkaiym          Elif
+  İP3    Kimlik doğrulama ve profil yönetimi       Merve             Elif
+  İP4    Barkod/QR tarama ve gıda veritabanı       Datkaiym          Elif
+
+
+
+                                            15
+  İP5   Uyum motoru                                Merve              Datkaiym
+  İP6   Fiş OCR analizi ve harcama özeti           Datkaiym           Merve
+  İP7   Yemek fotoğrafı analizi ve sohbet botu Elif                   Merve
+  İP8   Haftalık beslenme planı, tarif ve          Elif               Merve
+        alışveriş listesi
+  İP9   Test, pilot uygulama ve değerlendirme Merve                   Datkaiym, Elif
+ İP10   Dokümantasyon ve raporlama                 Elif               Datkaiym, Merve
+
+Rapor ve sunum gibi dokümantasyon çıktılarında her üye kendi modülüne ait
+bölümleri yazar, Elif bölümleri birleştirip tutarlılığı kontrol eder.
+
+
+
+6.3. Çalışma Düzeni
+Ekip günlük iletişimi bir mesajlaşma grubu üzerinden yürütür. Her hafta bir durum
+toplantısı yapılır; toplantıda önceki haftanın işleri, açık sorunlar ve yüksek öncelikli
+risklerin (R1-R5) durumu gözden geçirilir. Toplantı notları ortak klasörde saklanır.
+Geliştirme iki haftalık sprintlerle yürütülür. Görevler GitHub Projects üzerindeki bir
+Kanban panosunda "Yapılacak", "Devam Ediyor", "İncelemede" ve "Tamamlandı"
+sütunlarıyla takip edilir. Her sprint başında görevler üyelere atanır, sprint sonunda
+tamamlanma oranı ölçülür (Risk R5'in kontrol noktası).
+Kaynak kod GitHub'daki ortak depoda tutulur. Ana dal (main) korumalıdır ve
+doğrudan bu dala kod gönderilemez. Her özellik ayrı bir dalda geliştirilir ve pull
+request (PR) ile ana dala alınır. Her PR, yazan kişi dışında en az bir üye tarafından
+incelenip onaylanmadan birleştirilmez. GitHub Actions her PR'da pytest testlerini
+otomatik çalıştırır ve testi geçmeyen kod birleştirilmez. Bu düzen, bir üyenin devre
+dışı kalması durumunda diğerlerinin kodu tanımasını da sağlar (Risk R6).
+
+
+
+7. Zaman Planı
+7.1. İş Paketleri: Süre ve Çıktılar
+Proje 15 haftalık dönemde 10 iş paketiyle (İP) yürütülecektir. Risk R5'te belirlenen
+sıraya uygun olarak önce profil yönetimi, barkod tarama, uyum motoru ve fiş analizi
+geliştirilecek; yemek fotoğrafı analizi, sohbet botu, haftalık plan, tarif önerisi ve
+alışveriş listesi bunlardan sonra ele alınacaktır. Fizibilite çalışmasında eklenen
+işlevler yeni iş paketi açılmadan ilgili iş paketlerinin çıktılarına eklenmiştir. İş
+paketlerinin süreleri ve çıktıları Tablo 7.1'de verilmiştir.
+
+
+                     Tablo 7.1. İş paketleri, süreleri ve çıktıları
+  İP           İş Paketi         Hafta      Süre                      Çıktı
+
+
+
+                                            16
+  İP1    Öneri, fizibilite ve             1-9    9 hafta   Proje öneri raporu, fizibilite raporu,
+         gereksinim analizi                                use-case listesi
+  İP2    Sistem tasarımı ve               4-6    3 hafta   Mimari şema, ER şeması, Docker
+         altyapı kurulumu                                  ortamı, GitHub deposu ve CI hattı
+  İP3    Kimlik doğrulama ve              6-8    3 hafta   JWT ile giriş; profil, aile üyesi ve
+         profil yönetimi                                   sağlık bilgisi ekranları; hazır profil
+                                                           şablonları; kilo/VKİ geçmişi grafiği;
+                                                           açık rıza, veri indirme ve veri silme
+                                                           akışı
+  İP4    Barkod/QR tarama ve              7-9    3 hafta   Barkod okuma, Open Food Facts
+         gıda veritabanı                                   entegrasyonu, ürün kapsam testi (R2),
+                                                           eksik ürün ekleme formu ve yönetici
+                                                           onay kuyruğu
+  İP5    Uyum motoru                      8-10   3 hafta   Sürümlü kural seti, "uygun / dikkat /
+                                                           uygun değil" sonuç ekranı, aynı
+                                                           kategoriden uygun alternatif önerisi
+  İP6    Fiş OCR analizi ve               9-11   3 hafta   OCR akışı, fiyat çıkarma ve fiş toplamı
+         harcama özeti                                     kontrolü, kullanıcı düzeltme ekranı,
+                                                           aylık harcama özeti, 50 fişlik test
+                                                           sonucu (R1)
+  İP7    Yemek fotoğrafı analizi      11-13      3 hafta   LLM entegrasyonu, fotoğraf analiz
+         ve sohbet botu                                    ekranı, kapsamı sınırlı sohbet botu
+  İP8    Haftalık beslenme planı,     12-13      2 hafta   Aile üyesine göre plan taslağı ekranı,
+         tarif ve alışveriş listesi                        fişteki ürünlerle üretilip uyum
+                                                           motorunda doğrulanan tarif önerisi,
+                                                           eksik malzemelerden alışveriş listesi
+  İP9    Test, pilot uygulama ve      11-15      5 hafta   pytest birim testleri, 20-30 kişilik pilot,
+         değerlendirme                                     SUS anketi, başarı ölçütü raporu
+ İP10 Dokümantasyon ve                    1-15   Sürekli   İsterler raporu, TEYDEB öneri
+      raporlama                                            dosyası, final raporu ve sunum
+
+
+7.2. Gantt Şeması
+İş paketlerinin haftalara dağılımı ve kilometre taşları (◆) Şekil 7.1'de gösterilmiştir.
+
+
+  İP /       1     2     3      4     5      6   7    8      9    10     11    12     13     14     15
+ Hafta
+İP1
+İP2
+İP3
+İP4
+İP5
+İP6
+İP7
+
+
+
+                                                 17
+İP8
+İP9
+İP10
+KT                         ◆                          ◆    ◆      ◆   ◆     ◆          ◆
+                         Şekil 7.1. Proje Gantt şeması
+  Koyu mavi: MVP iş paketleri · Açık mavi: ikinci öncelikli iş paketleri · Yeşil: test ve
+                            pilot · Gri: dokümantasyon
+
+
+7.3. Kilometre Taşları ve Bağımlılıklar
+
+
+                               Tablo 7.2. Kilometre taşları
+ KT                   Kilometre taşı                      Hafta         Bağlı iş paketi
+ KT1 Proje öneri raporu teslimi (13.10.2026)                  4       İP1
+ KT2 Fizibilite raporu teslimi (17.11.2026)                   9       İP1
+ KT3 İsterler raporu teslimi                              10-11       İP1, İP10
+ KT4 MVP'nin tamamlanması (profil, barkod,                  12        İP3-İP6
+     uyum motoru, fiş ve harcama özeti) ve
+     pilot başlangıcı
+ KT5 TEYDEB öneri dosyası teslimi                         13-14    İP10
+                                                       (öngörülen)
+ KT6 Pilot sonu, final raporu ve proje sunumu               15        İP9, İP10
+
+
+
+
+                                            18
+Dersin teslimleri ve projenin kilometre taşları Tablo 7.2'de verilmiştir. Geliştirme iş
+paketlerinin (İP3-İP8) başlayabilmesi için İP2'de mimarinin, veritabanı şemasının ve
+Docker ortamının hazır olması gerekir. Uyum motoru (İP5) iki iş paketine bağlıdır:
+kullanıcı ve aile üyelerinin sağlık profilleri İP3'ten, ürün içerik ve kategori bilgisi İP4'ün
+ilk sprintinde tanımlanan veri şemasından gelir, tam veri seti İP4 tamamlandıktan
+sonra entegre edilir; uygun alternatif önerisi bu kategori bilgisini kullanır. Fiş analizi,
+yemek fotoğrafı analizi ve haftalık plan (İP6, İP7, İP8) sonuçlarını uyum motoru
+üzerinden ürettiği için İP5'ten sonra tamamlanabilir. Tarif önerisi ve alışveriş listesi
+(İP8) ayrıca fişten çıkarılan ürün listesine (İP6) bağlıdır.
+Pilot (İP9) MVP tamamlandığında başlar (KT4). Pilotun iki ön koşulu daha vardır: açık
+rıza, veri indirme ve veri silme akışlarının bitmiş olması (R4) ve uyum kurallarının
+kaynak kontrolünden geçmesi (R3). İP7 ve İP8 ile uygun alternatif önerisi ikinci
+öncelikli olduğundan MVP gecikirse kapsamları daraltılabilir veya pilot sonrasına
+bırakılabilir (Risk R5).
+
+
+
+8. Maliyet, Finansman ve Maliyet/Fayda
+Bu bölümde geliştirme dönemi (1–15. hafta) ve pilot dönemi (12–15. hafta) için
+tahmini giderler verilmiştir. Nakit giderler USD ile, personel emeği ise TL ile
+gösterilmiştir. TL karşılıkları 16.11.2026 tarihli TCMB döviz satış kuruyla (1 USD =
+50,3942 TL) hesaplanmıştır.
+
+8.1. Maliyet Kalemleri
+Personel emeği nakit gider değildir. Birim ücret olarak 2026 net asgari ücretin saat
+karşılığı alınmıştır [2]. Barındırma, OCR ve LLM fiyatları ilgili sağlayıcıların resmî fiyat
+sayfalarından alınmıştır [1]; kalemler ve kaynakları Tablo 8.1'de verilmiştir.
+                                Tablo 8.1. Maliyet kalemleri
+
+ Kalem             Açıklama / miktar Birim fiyat Tutar                     Kaynak
+
+ Personel          3 üye × 150            124,78         56.151,00 TL      2026 net
+ (emek, nakit      adam-saat = 450        TL/saat                          asgari ücret
+ değil)            adam-saat                                               28.075,50 TL
+                                                                           ÷ 225 saat
+
+ Donanım           Üyelerin mevcut        –              $0                Ekip kaynağı
+                   dizüstü bilgisayar
+                   ve telefonları;
+                   satın alma yok
+
+ Yazılım ve        FastAPI, React,        Açık           $0                Lisans
+ lisans            PostgreSQL,            kaynak /                         koşulları
+                   Docker, pytest,        ücretsiz                         Bölüm 5.2'de
+                   GitHub Actions,        katman
+
+
+
+                                              19
+                    Open Food Facts
+
+ Barındırma         Web Service            $26/ay       $26               render.com/pri
+ (Render)           Starter (0,5 CPU /                                    cing
+                    512 MB, $7) +
+                    PostgreSQL 1 GB
+                    ($19), 1 ay (pilot)
+
+ OCR (Google        Geliştirme ~500 +      $1,50 /      $0                cloud.google.c
+ Cloud Vision)      pilot ~120 sayfa;      1.000                          om/vision/prici
+                    aylık ilk 1.000        birim                          ng
+                    birim ücretsiz
+
+ LLM API (gıda      Geliştirme testleri    Giriş $0,15 $5                 developers.op
+ analizi,           ~$3, pilot ~$2         / çıkış                        enai.com
+ fotoğraf,          (görüntü girişi payı   $0,60 (1M                      (GPT-4o mini
+ sohbet, tarif ve   dahil)                 token)                         fiyatı)
+ plan)
+
+ Diğer ve           Nakit giderlerin       –            $3                Hesaplama
+ yedek              yaklaşık %10'u
+
+ Toplam nakit                                           $34
+ gider
+Varsayımlar. LLM tahmini: pilotta 30 kullanıcı için tarif ve plan istekleri dahil yaklaşık
+600 istek; istek başına 1.500 giriş ve 500 çıkış token varsayılmıştır. Hesap: 0,9M ×
+$0,15 + 0,3M × $0,60 ≈ $0,32, görüntü payıyla birlikte bütçe $2. OCR: pilotta 30
+kullanıcı × ayda 4 fiş = 120 sayfa; geliştirme testleriyle toplam aylık 1.000 birimin
+altında kalır.
+
+
+8.2. Toplam Bütçe ve Zaman İçindeki Dağılımı
+Toplam nakit bütçe $34'tür. Personel emeği (56.151,00 TL) bu toplama dahil değildir.
+Bütçenin dönemlere dağılımı Tablo 8.2'de verilmiştir.
+                     Tablo 8.2. Bütçenin dönemlere dağılımı
+
+ Dönem                          Kalemler                      Tutar (USD)
+
+ Geliştirme (1–11. hafta)       LLM API testleri, OCR         $3
+                                ücretsiz katmanda
+
+ Pilot (12–15. hafta)           Barındırma $26, LLM API       $28
+                                $2
+
+ Dönem sonu yedeği              Beklenmeyen giderler          $3
+                                (yaklaşık %10)
+
+ Toplam                                                       $34
+
+
+
+
+                                               20
+8.3. Finansman
+Nakit giderler ($34) üç üyenin öz kaynağından eşit paylaşılacaktır (üye başına
+yaklaşık $11). Geliştirme döneminde yerel Docker ortamı, Google Cloud Vision'ın
+aylık 1.000 birimlik ücretsiz katmanı ve açık kaynak yazılımlar kullanılarak giderler en
+aza indirilmiştir; ücretli barındırma yalnızca pilot ayında kullanılacaktır. TÜBİTAK
+1507 KOBİ'lere yöneliktir, bu nedenle ekip doğrudan başvuramaz. TÜBİTAK 1512 ve
+benzeri öğrenci girişim destekleri güncel çağrı koşulları kontrol edilmeden uygun
+kabul edilmemektedir. Bu dönem için dış destek veya yatırımcı görüşmesi
+planlanmamaktadır.
+
+
+
+8.4. Maliyet/Fayda Analizi
+Proje bir dönem projesi olduğu için ticari gelir planlanmamaktadır. Fayda, pilot
+kullanıcıların kazandığı zamanla ölçülmüştür. Alışveriş başına 10 dakikalık tasarruf
+ekibin varsayımıdır ve pilotta ölçülecektir; ayda 4 alışveriş, Bölüm 8.1'deki fiş sayısı
+varsayımıyla aynıdır. Hesap Tablo 8.3'te verilmiştir.
+                           Tablo 8.3. Maliyet/fayda hesabı
+
+ Ölçü                          Hesap                         Sonuç
+
+ Aylık zaman tasarrufu         30 kullanıcı × 4              1.200 dk = 20 saat/ay
+                               alışveriş/ay × 10 dk
+
+ Parasal değer (aylık)         20 saat × 124,78 TL/saat      2.495,60 TL/ay
+
+ Nakit gider (tek seferlik)    Tablo 8.2 toplamı             $34
+
+ Emek dahil maliyet            450 adam-saat × 124,78        56.151,00 TL
+                               TL
+
+ Geri ödeme süresi (nakit)     $34 × 50,3942 = 1.713,40      ≈ 0,7 ay
+                               TL; 1.713,40 TL ÷
+                               2.495,60 TL/ay
+
+ Geri ödeme süresi (emek       56.151,00 TL ÷ 2.495,60       ≈ 22,5 ay
+ dahil)                        TL/ay
+
+Emek dahil senaryoda geri ödeme süresi uzundur. Bu, dönem projesinde emeğin
+nakit olmadığını gösterir. Ticari bir senaryoda abonelik gelirinin ve kullanıcı başı
+maliyetin ayrıca hesaplanması gerekir. Harcama analizi kullanıcıya ek bir parasal
+fayda sağlar; uygun olmayan ürünlere yapılan harcamanın pilot süresince nasıl
+değiştiği ölçülecek, ancak pilot verisi olmadan tutar tahmini yapılmamıştır. Zaman
+tasarrufu varsayımı pilotta kullanıcı anketiyle doğrulanacaktır (Bölüm 10.2).
+
+
+
+
+                                            21
+9. Risk Analizi
+9.1. Risklerin Belirlenmesi
+Aşağıda yedi risk, teknik, veri, hukuki, zaman, ekip ve maliyet türlerinden seçilmiştir.
+Olasılık ve etki 1–5 ölçeğindedir. Öncelik = Olasılık × Etki. Riskler Tablo 9.1'de
+verilmiştir.
+
+
+                                       Tablo 9.1. Risk değerlendirme tablosu
+
+ Risk                       Tür           Olasılık   Etki        Öncelik       Önleme / azaltma planı       Sorumlu
+
+ R1: OCR fişten             Teknik        4          4           16 (Yüksek)   Görüntü ön işleme; 50        Datkaiym
+ yanlış ürün veya                                                              fişlik Türkçe test seti;
+ fiyat okuyor                                                                  kullanıcı düzeltme
+ (buruşuk fiş, Türkçe                                                          ekranı; güven
+ ürün adları)                                                                  göstergesi; okunan
+                                                                               fiyatların fiş toplamıyla
+                                                                               karşılaştırılması ve
+                                                                               tutarsızlıkta kullanıcının
+                                                                               uyarılması; fiyatı
+                                                                               okunamayan ürünler
+                                                                               harcama özetine
+                                                                               katılmaz
+
+ R2: Açık                   Veri          4          3           12 (Yüksek)   Başta 50 ürünlük             Datkaiym
+ veritabanında                                                                 kapsam testi; eksik
+ Türkiye'deki ürünler                                                          ürünler için kullanıcı
+ eksik                                                                         ekleme formu (ürün adı
+                                                                               ve alerjen onay kutuları);
+                                                                               eklenen ürünler yönetici
+                                                                               onayına kadar
+                                                                               "doğrulanmamış"
+                                                                               etiketiyle gösterilir
+
+ R3: Yanlış ya da           Hukuki /      3          5           15 (Yüksek)   Kuralların yalnızca resmî    Merve
+ eksik uyum uyarısı         etik                                               kaynaklardan türetilmesi;
+ (sağlık riski)                                                                her kuralın ikinci bir
+                                                                               üyece kaynağıyla
+                                                                               karşılaştırılması; sınırlı
+                                                                               kural kapsamı;
+                                                                               'doktorunuza danışın'
+                                                                               metni; kurallar sürümlü;
+                                                                               LLM tariflerinin uyum
+                                                                               motorunda
+                                                                               doğrulanması
+
+ R4: KVKK                   Hukuki        3          5           15 (Yüksek)   Açık rıza ekranı; veri       Merve
+ uyumsuzluğu (özel                                                             minimizasyonu; şifreli
+ nitelikli sağlık verisi)                                                      saklama; veri indirme,
+                                                                               hesap ve veri silme
+                                                                               özelliği
+
+ R5: 15 haftada tüm         Zaman         4          4           16 (Yüksek)   MVP kapsamı sabit;           Elif
+ modüller bitmeyebilir                                                         öncelik sırası: profil,
+                                                                               barkod, uyum motoru,
+                                                                               fiş; yemek fotoğrafı,
+                                                                               sohbet, tarif, alışveriş
+                                                                               listesi, uygun alternatif
+                                                                               ve Bakanlık duyuruları
+                                                                               sonra
+
+ R6: Bir üyenin devre       Ekip          2          4           8 (Orta)      Dikey iş bölümü; her         Elif
+ dışı kalması veya iş                                                          değişiklik bir başka üye
+ yükü dengesizliği                                                             tarafından PR ile
+                                                                               incelenir; haftalık durum
+                                                                               toplantısı
+
+
+
+
+                                                            22
+ R7: LLM API fiyatı   Maliyet /   3         3           9 (Orta)      Model adı                   Elif
+ artar veya model     teknik                                          yapılandırmada tutulur;
+ kullanımdan kalkar                                                   çağrı limiti ve önbellek;
+                                                                      alternatif sağlayıcı
+
+
+
+Not. Yazılımda hedef kullanıcıya sağlık tanısı koymama ve tedavi önermeme sınırı
+ayrıca R3 ve R4 ile izlenir. Pilot katılımcısının az kalması riski, pilot planında yedek
+kullanıcı listesiyle karşılanacaktır.
+
+
+
+9.2. Olasılık–Etki Değerlendirmesi ve Öncelik
+Öncelik 12 ve üzeri ise Yüksek, 8–11 ise Orta, 7 ve altı ise Düşüktür. R1, R2, R3, R4
+ve R5 yüksek önceliklidir. Bu beş risk ilk sprintlerden itibaren haftalık olarak izlenir.
+R6 ve R7 orta önceliklidir.
+
+
+
+9.3. Önleme ve Azaltma Planları
+Yüksek öncelikli beş risk için tetikleyici koşul ve kontrol noktası aşağıda verilmiştir.
+Tetikleyici gerçekleştiğinde sorumlu üye, bir sonraki sprintte düzeltici aksiyonu
+planlar.
+                  Tablo 9.2. Risk tetikleyicileri ve kontrol noktaları
+
+ Risk                         Tetikleyici           Kontrol noktası              Sorumlu
+
+ R1 OCR doğruluğu 50 fişlik testte                  Her sprint sonu              Datkaiym
+                  doğru ürün oranı
+                  %85'in veya doğru
+                  fiyat oranı %90'ın
+                  altında
+
+ R2 Ürün kapsamı              Kapsam testinde       İlk sprint sonu              Datkaiym
+                              bulunan ürün oranı
+                              %60'ın altında
+
+ R3 Yanlış uyarı              100 ürünlük etiket    Pilot öncesi                 Merve
+                              karşılaştırmasında
+                              yanlış uyarı oranı
+                              %5'in üzerinde
+
+ R4 KVKK                      Açık rıza, veri       Pilot öncesi                 Merve
+                              indirme ve veri
+                              silme akışı
+                              tamamlanmamış
+
+ R5 Zaman                     Sprintte planlanan    Her sprint sonu              Elif
+                              işin %70'inden
+                              azının
+
+
+
+                                                   23
+                       tamamlanması
+
+
+
+
+10. Sonuç, Başarı Ölçütleri ve İzleme
+10.1. Uygunluk Kararı
+Karar: Proje teknik, operasyonel, ekonomik, hukuki ve zaman açılarından koşullu
+olarak uygundur. Koşullar aşağıda teknik, hukuki ve zaman maddelerinde
+belirtilmiştir.
+• Teknik: Koşullu uygun. Tüm bileşenler açık kaynak veya ücretsiz katmanlıdır ve ekip
+Python, SQL ve Git konusunda yeterlidir; React Native, OCR ve LLM entegrasyonu
+ise proje içinde öğrenilecektir. Eklenen işlevler mevcut bileşenleri (OCR, Open Food
+Facts, uyum motoru, LLM) yeniden kullanır, yeni bir servis gerektirmez. Koşullar:
+Türkiye ürünlerinin veri kapsamı R2 testiyle doğrulanmalı ve yeni teknolojiler İP2
+sırasında küçük denemelerle sınanmalıdır.
+• Operasyonel: Uygun. Pilot grubu (20-30 kişi) kampüs ortamında ulaşılabilir ve
+kullanıcılar kendi akıllı telefonlarını kullanır.
+• Ekonomik: Uygun. Nakit gider $34'tür ve ekip öz kaynağıyla karşılanabilir. Emek
+maliyeti nakit değildir.
+• Hukuki: Koşullu uygun. Sağlık kuralları resmî kaynak kontrolüne, KVKK aydınlatma,
+açık rıza, veri indirme ve silme akışlarına bağlıdır. Uygulamanın tıbbi cihaz sayılıp
+sayılmayacağı hukuki görüşle netleştirilmelidir.
+• Zaman: Koşullu uygun. 15 haftalık dönemde MVP kapsamı (profil, barkod, uyum
+motoru, fiş ve harcama özeti) tamamlanabilir. Yemek fotoğrafı, sohbet botu, tarif
+önerisi, alışveriş listesi, uygun alternatif önerisi ve Bakanlık duyuruları bölümü ikinci
+öncelik olarak planlanmıştır.
+
+10.2. Başarı Ölçütleri ve İzleme
+Başarı ölçütleri pilot sonunda ölçülecek ve raporlanacaktır. Ölçütler Tablo 10.1'de
+hedef değer ve ölçüm yöntemiyle verilmiştir.
+                              Tablo 10.1. Başarı ölçütleri
+
+ Ölçüt            Hedef değer       Nasıl             Sıklık           İzleyen
+                                    ölçülecek
+
+ OCR ürün         %85 ve üzeri      50 fişte doğru Her sprint          Datkaiym
+ çıkarma                            çıkarılan ürün / sonu
+ doğruluğu                          toplam ürün;
+                                    elle
+                                    karşılaştırma
+
+ Fiyat okuma      %90 ve üzeri      Aynı 50 fişlik    Her sprint       Datkaiym
+ doğruluğu                          test setinde      sonu
+                                    doğru okunan
+                                    fiyat / toplam
+                                    fiyat
+
+
+
+                                           24
+ Uyum uyarısı        Yanlış uyarı    100 ürünlük      Pilot öncesi ve   Merve
+ doğruluğu           oranı %5 veya   örnekte          sonrası
+                     altında         uygulama
+                                     sonucunun
+                                     ürün etiketi ve
+                                     kural
+                                     kaynağıyla elle
+                                     karşılaştırılma
+                                     sı (iki üye ayrı
+                                     ayrı)
+
+ Pilot kullanımı     30              Uygulama içi      Haftalık         Elif
+                     kullanıcıdan    kullanım
+                     en az 20'si     sayacı ve
+                     (%67) haftada   sunucu
+                     en az bir fiş   kayıtları
+                     veya barkod
+                     yüklüyor
+
+ Ekran               Ortalama 2      Sunucu            Haftalık         Datkaiym
+ yüklenme            saniyenin       kayıtlarındaki
+ süresi              altında         API yanıt
+                                     süresi; 4 hafta
+                                     boyunca
+
+ Kullanılabilirlik   SUS puanı 68    Pilot sonunda     Pilot sonu       Merve
+                     ve üzeri        katılımcılara
+                                     SUS anketi
+İzleme. İlerleme haftalık ekip toplantısında gözden geçirilir. Ölçüt hedefin altında
+kalırsa sorumlu üye bir sonraki sprint içinde düzeltici aksiyon planlar. Dönem ara
+raporunda ara sonuçlar, final raporunda pilot sonuçları paylaşılır.
+
+
+
+Kaynaklar
+[1] Render. Fiyatlandırma (Web Service ve PostgreSQL planları).
+https://render.com/pricing (erişim: 01.11.2026)
+[2] Resmi Gazete. Asgari Ücret Tespit Komisyonu Kararı (2025/1), 26.12.2025 tarihli
+ve 33119 sayılı Resmî Gazete; 2026 net asgari ücret 28.075,50 TL.
+https://www.resmigazete.gov.tr/eskiler/2025/12/20251226-6.pdf
+[3] Open Food Facts. Gıda ürünü veritabanı ve API. https://world.openfoodfacts.org
+(Open Database License, ODbL)
+[4] 6698 sayılı Kişisel Verilerin Korunması Kanunu ve ilgili mevzuat.
+https://www.kvkk.gov.tr
+[5] Türkiye İstatistik Kurumu (TÜİK). İstatistiklerle Aile, 2025 (haber bülteni, Mayıs
+2026). https://www.tuik.gov.tr (Bölüm 4.1'de kullanılmıştır)
+[6] Türkiye İstatistik Kurumu (TÜİK). Türkiye Sağlık Araştırması, 2025 (haber bülteni;
+Bölüm 4.1). https://www.tuik.gov.tr
+[7] Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği
+(alerjen listesi). https://www.mevzuat.gov.tr
+
+
+                                            25
+[8] Türkiye İlaç ve Tıbbi Cihaz Kurumu (TİTCK). Kısa ürün bilgisi ve kullanma
+talimatları. https://www.titck.gov.tr (Bölüm 5.3 ve 9.1'de kullanılmıştır)
+[9] T.C. Tarım ve Orman Bakanlığı. Gıda Kamuoyu Duyurusu (taklit veya tağşiş
+yapılan gıdalar ile sağlığı tehlikeye düşürecek gıdalar).
+https://guvenilirgida.tarimorman.gov.tr/gkd (erişim: 17.11.2026)
+[10] SpoonScan: AI Recipe Generator. App Store uygulama sayfası.
+https://apps.apple.com/app/id6758962506 (erişim: 17.11.2026)
+[11] KidMeal AI: Kids Nutrition Tracker. App Store uygulama sayfası.
+https://apps.apple.com/app/id6756031633 (erişim: 17.11.2026)
+[12] Food Scanner AI: Healthy FScan. App Store uygulama sayfası.
+https://apps.apple.com/app/id6756240591 (erişim: 17.11.2026)
+[13] ÇabukBak - Ürün İçerik Analizi (SinerjiSoft Bilişim A.Ş.). https://cabukbak.com ve
+Google Play uygulama sayfası,
+https://play.google.com/store/apps/details?id=com.sinerjisoft.cabukbak (erişim:
+17.11.2026)
+
+
+
+
+                                          26
+

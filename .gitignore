@@ -1,0 +1,26 @@
+# Sırlar asla git'e girmez (NFR-5.3.9)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Node (admin/mobile — ileride)
+node_modules/
+
+# Ara dosyalar
+*.log
+*.sqlite3
+.DS_Store
+Thumbs.db
