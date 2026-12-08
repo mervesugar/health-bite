@@ -11,10 +11,12 @@
  * 2. Değişken yoksa geliştirmede (Expo Go) Metro sunucusunun çalıştığı bilgisayarın adresi
  *    kullanılır: QR kodundaki "exp://<ip>:8081" → "http://<ip>:8000/api/v1". Telefonda
  *    "localhost" telefonun kendisidir; bu yüzden bilgisayara ulaşmak için bu IP gerekir.
- * 3. Hiçbiri yoksa http://localhost:8000/api/v1 (web / iOS simülatörü).
+ * 3. Web'de (sunum/demo) sayfanın açıldığı makine: http://localhost:8081 → http://localhost:8000/api/v1.
+ * 4. Hiçbiri yoksa http://localhost:8000/api/v1 (iOS simülatörü).
  *
  * CI-3.4.12: bağlantı 10 sn, OCR/LLM yanıtı 60 sn, diğer istekler 15 sn.
  */
+import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 export const API_PREFIX = '/api/v1';
@@ -68,6 +70,9 @@ export function resolveApiBaseUrl(
 }
 
 function devServerHostUri(): string | null {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.host) {
+    return window.location.host;
+  }
   return Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost ?? null;
 }
 
