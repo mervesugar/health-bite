@@ -12,7 +12,6 @@ from email.message import EmailMessage
 
 from app.core.config import get_settings
 from app.core.i18n import t
-from app.core.security_log import log_security_event
 
 logger = logging.getLogger(__name__)
 
@@ -100,8 +99,3 @@ def build_reset_url(token: str) -> str:
     settings = get_settings()
     base = settings.FRONTEND_BASE_URL.rstrip("/")
     return f"{base}/parola-sifirla?token={token}"
-
-
-def log_email_sent(to_user_id: int | None) -> None:
-    """NFR-5.3.15: e-posta olayı sağlık verisi olmadan güvenlik günlüğüne yazılır."""
-    log_security_event("PASSWORD_RESET_EMAIL_SENT", to_user_id)
