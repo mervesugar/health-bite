@@ -55,7 +55,3 @@ export function useProfiles(): ProfilesValue {
 }
 
 /** Profil görünen adı: "Fatma (Annem)" / "Zeynep (Ben)". */
-export function profileLabel(profile: Profile, selfLabel: string): string {
-  const relation = profile.is_owner ? selfLabel : profile.relation;
-  return relation ? `${profile.name} (${relation})` : profile.name;
-}

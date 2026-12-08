@@ -60,7 +60,6 @@ class Settings(BaseSettings):
     GOOGLE_VISION_API_KEY: str = ""
     GOOGLE_VISION_URL: str = "https://vision.googleapis.com/v1/images:annotate"
     VISION_TIMEOUT_SECONDS: float = 15.0
-    OCR_LOW_CONFIDENCE: float = 0.70
     # NFR-5.3.13: geçici fiş görselleri en geç 5 dk içinde silinir.
     RECEIPT_TMP_DIR: str = ""
     RECEIPT_TMP_MAX_AGE_SECONDS: int = 300

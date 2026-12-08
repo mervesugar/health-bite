@@ -195,11 +195,6 @@ def require_role(*roles: str):
     return _checker
 
 
-def password_policy_error() -> AppException:
-    """A2 akışı: parola kuralı — alan altında mesaj (FR-4.13.1, NFR-5.3.1)."""
-    return AppException(422, "PASSWORD_POLICY", "errors.password_policy", field="password")
-
-
 def normalize_email(email: str) -> str:
     """E-posta adresini küçük harfe çevirip kenar boşluklarını kırpar."""
     return email.strip().lower()

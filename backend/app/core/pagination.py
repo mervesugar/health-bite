@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from math import ceil
 from typing import Any
 
-from fastapi import Depends, Query
+from fastapi import Query
 from pydantic import BaseModel
 
 
@@ -37,8 +37,3 @@ def paginate(items: Sequence[Any], total: int, params: PageParams) -> dict[str, 
         total_pages=total_pages,
         items=list(items),
     ).model_dump()
-
-
-def page_params(params: PageParams = Depends()) -> PageParams:
-    """FastAPI bağımlılığı: `params: PageParams = Depends()` yerine kullanılabilir."""
-    return params
