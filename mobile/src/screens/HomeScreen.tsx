@@ -1,7 +1,7 @@
 // mobile/src/screens/HomeScreen.tsx — E2, UI-3.1.2, NFR-5.4.2, FR-4.4.9, UI_SPEC D1–D2
 /**
  * Ana Sayfa: selam, aile üyeleri özeti (D2), "Ürün tara" + "Fiş tara" + "Yemek fotoğrafı"
- * hızlı erişimleri ve sohbet çubuğu (UI-3.1.2: ≤2 dokunuş), son taramalar.
+ * hızlı erişimleri, son taramalar ve sağ altta yuvarlak sohbet düğmesi (UI-3.1.2: ≤2 dokunuş).
  * Zil (D1) uygulama içi son sonuçlar listesini açar; push bildirim yoktur (CI-3.4.14).
  */
 import React, { useCallback, useState } from 'react';
@@ -18,11 +18,12 @@ import { useProfiles } from '../auth/ProfilesContext';
 import { BosDurum } from '../components/BosDurum';
 import { Dugme } from '../components/Dugme';
 import { HataBandi } from '../components/HataBandi';
+import { SohbetIkonu } from '../components/Ikonlar';
 import { Ayirici, Kart } from '../components/Kart';
 import { ProfilCipi } from '../components/ProfilCipi';
 import { UrunSatiri } from '../components/UrunSatiri';
 import type { MainStackParamList, TabParamList } from '../navigation/types';
-import { colors, minTouch, radius, screenPadding, space, typography } from '../theme/tokens';
+import { colors, minTouch, screenPadding, space, typography } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 import { summarize } from '../utils/results';
 
@@ -32,6 +33,7 @@ type Props = CompositeScreenProps<
 >;
 
 const RECENT_LIMIT = 5;
+const CHAT_FAB_SIZE = 60;
 
 export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
@@ -115,16 +117,13 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
         <Dugme label={t('home.receipts')} variant="link" onPress={() => navigation.navigate('Receipts')} />
       </ScrollView>
       <Pressable
-        style={styles.chatBar}
+        style={styles.chatFab}
         onPress={() => navigation.navigate('Chat')}
         accessibilityRole="button"
         accessibilityLabel={t('home.askPlaceholder')}
+        testID="sohbet-dugmesi"
       >
-        <Text style={styles.chatIcon}>💬</Text>
-        <Text style={styles.chatPlaceholder}>{t('home.askPlaceholder')}</Text>
-        <View style={styles.send}>
-          <Text style={styles.sendIcon}>↑</Text>
-        </View>
+        <SohbetIkonu color={colors.onPrimary} size={28} />
       </Pressable>
     </SafeAreaView>
   );
@@ -147,27 +146,25 @@ const styles = StyleSheet.create({
   appName: { ...typography.section, color: colors.primary, flex: 1 },
   bell: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
   bellIcon: { fontSize: 20 },
-  content: { padding: screenPadding, gap: space.lg, paddingBottom: space.xxl },
+  content: { padding: screenPadding, gap: space.lg, paddingBottom: CHAT_FAB_SIZE + space.xxl * 2 },
   greeting: { ...typography.title, color: colors.primary },
   twoCol: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
   section: { ...typography.section, color: colors.text },
-  chatBar: {
-    flexDirection: 'row',
+  chatFab: {
+    position: 'absolute',
+    right: screenPadding,
+    bottom: screenPadding,
+    width: CHAT_FAB_SIZE,
+    height: CHAT_FAB_SIZE,
+    borderRadius: CHAT_FAB_SIZE / 2,
+    backgroundColor: colors.primary,
     alignItems: 'center',
-    margin: screenPadding,
-    marginTop: 0,
-    paddingLeft: space.lg,
-    paddingRight: space.xs,
-    minHeight: 52,
-    borderRadius: radius.chip,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: space.sm,
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
-  chatIcon: { fontSize: 18 },
-  chatPlaceholder: { flex: 1, color: colors.textMuted, fontSize: 15 },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  sendIcon: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
 });

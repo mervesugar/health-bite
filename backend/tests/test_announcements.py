@@ -118,3 +118,34 @@ def test_yeni_listede_olmayan_duyuru_gosterilmez(db_client):
     user = register(db_client, "kullanici@example.com")
     brands = [a["brand"] for a in db_client.get(API, headers=user).json()["items"]]
     assert brands == ["Yeni Marka"]
+
+
+def test_ornek_duyurular_yalnizca_hic_aktarim_yoksa_yuklenir(db_client, monkeypatch):
+    """Yerel/sunum: boş listede örnek duyurular yüklenir; yönetici listesi ezilmez;
+    üretimde hiç yüklenmez (FR-4.11.11)."""
+    from app.core.config import get_settings
+    from app.seed.demo_announcements import seed_demo_announcements
+    from tests.helpers import run_db
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    get_settings.cache_clear()
+    assert run_db(db_client, seed_demo_announcements) == 0
+    monkeypatch.setenv("ENVIRONMENT", "local")
+    get_settings.cache_clear()
+
+    added = run_db(db_client, seed_demo_announcements)
+    assert added == 8
+    user = register(db_client, "kullanici@example.com")
+    body = db_client.get(API, headers=user).json()
+    assert body["total"] == 8 and body["last_import_at"]
+    assert all("(demo)" in a["company"] for a in body["items"])
+    assert db_client.get(API, params={"q": "pul biber"}, headers=user).json()["total"] == 1
+    # İkinci çalıştırma hiçbir şey eklemez.
+    assert run_db(db_client, seed_demo_announcements) == 0
+
+    admin = make_admin(db_client, "yonetici@example.com")
+    _import(db_client, admin, [_row(1, "Gerçek Marka")])
+    after = db_client.get(API, headers=user).json()
+    assert after["total"] == 1 and after["items"][0]["brand"] == "Gerçek Marka"
+    assert run_db(db_client, seed_demo_announcements) == 0
+    get_settings.cache_clear()
