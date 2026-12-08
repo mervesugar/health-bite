@@ -207,6 +207,7 @@
     "notFoodCode": "Bu kod bir gıda ürününe ait görünmüyor.",
     "receiptHint": "Fişin tamamı kadraja girsin, düz bir zeminde ve iyi ışıkta çekin.",
     "mealHint": "Tabağı yukarıdan, tamamı görünecek şekilde çekin.",
+    "photoFailed": "Fotoğraf alınamadı. Lütfen tekrar deneyin veya galeriden seçin.",
     "readingReceipt": "Fiş okunuyor…",
     "analyzingMeal": "Yemek analiz ediliyor…",
     "permissionTitle": "Kamera izni gerekli",

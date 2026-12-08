@@ -33,6 +33,28 @@ Adresi elle vermek isterseniz (`/api/v1` yazmasanız da eklenir):
 Android emülatörde adres `http://10.0.2.2:8000` olur. Değişkeni değiştirdikten sonra `-c`
 (önbelleği temizle) ile başlatın; yoksa eski adres pakette kalabilir.
 
+## Sunum için bilgisayarda (web) çalıştırma
+
+Telefon gerekmez; uygulama tarayıcıda, ekranın ortasında telefon genişliğinde açılır.
+
+```bat
+:: 1) Backend (proje kök klasöründe)
+docker compose up -d --build
+
+:: 2) Mobil uygulamanın web sürümü (yeni bir cmd penceresinde)
+cd mobile
+npm install
+npx expo start --web -c
+```
+
+Tarayıcıda `http://localhost:8081` açılır. Uygulama `http://localhost:8000/api/v1` adresine bağlanır;
+backend bu kaynağa CORS ile izin verir (`docker-compose.yml`). Web sürümünde:
+
+- Oturum jetonları sekme kapanınca silinen `sessionStorage`'da tutulur (telefonda güvenli depo).
+- Kamera, bilgisayarın web kamerasıdır; tarayıcı ilk açılışta izin ister. Fiş/yemek için
+  "Galeriden seç" bilgisayardaki bir görsel dosyasını seçtirir.
+- "Verilerimi indir" dosyayı tarayıcının İndirilenler klasörüne kaydeder.
+
 ## Denetimler
 
 ```bash

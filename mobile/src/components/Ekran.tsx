@@ -38,5 +38,6 @@ export function Ekran({ children, header, footer, scroll = true, refreshing, onR
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  content: { paddingHorizontal: screenPadding, paddingBottom: space.xxl, gap: space.lg },
+  // Alt boşluk, alt menüdeki yuvarlak Tara düğmesinin taşan yarısının içeriği örtmemesi için.
+  content: { paddingHorizontal: screenPadding, paddingBottom: space.xxl * 2 + space.sm, gap: space.lg },
 });

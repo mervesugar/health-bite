@@ -3,10 +3,10 @@
  * Gizlilik ve veriler: rıza durumu + geri çekme, "Verilerimi indir" (JSON/PDF), "Sağlık Verisini
  * Sil" (profil seçimiyle), "Hesabımı kapat". Hepsi parola + onay penceresiyle (NFR-5.3.4).
  * İndirilen dosya cihazın geçici dizinine yazılır ve paylaşım menüsüyle açılır; sunucuda
- * saklanmaz (FR-4.9.7).
+ * saklanmaz (FR-4.9.7). Web sürümünde (sunum/demo) dosya tarayıcının indirmeleriyle kaydedilir.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -30,6 +30,16 @@ import { formatDateTime } from '../utils/format';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Privacy'>;
 type Action = 'withdraw' | 'exportJson' | 'exportPdf' | 'deleteHealth' | 'close' | null;
+
+/** Web: dosyayı geçici bir blob adresiyle indirir; adres hemen bırakılır. */
+function downloadInBrowser(content: Uint8Array | string, fileName: string, mimeType: string): void {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type: mimeType }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function PrivacyScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
@@ -65,10 +75,17 @@ export function PrivacyScreen({ navigation }: Props): React.JSX.Element {
       } else if (action === 'exportJson' || action === 'exportPdf') {
         const format = action === 'exportPdf' ? 'pdf' : 'json';
         const response = await privacyApi.exportData(password, format);
-        const file = new File(Paths.cache, `healthbite-verilerim.${format}`);
-        file.create({ overwrite: true });
-        await file.write(format === 'pdf' ? new Uint8Array(response.data as unknown as ArrayBuffer) : String(response.data));
-        await Sharing.shareAsync(file.uri, { mimeType: format === 'pdf' ? 'application/pdf' : 'application/json' });
+        const fileName = `healthbite-verilerim.${format}`;
+        const mimeType = format === 'pdf' ? 'application/pdf' : 'application/json';
+        const content = format === 'pdf' ? new Uint8Array(response.data as unknown as ArrayBuffer) : String(response.data);
+        if (Platform.OS === 'web') {
+          downloadInBrowser(content, fileName, mimeType);
+        } else {
+          const file = new File(Paths.cache, fileName);
+          file.create({ overwrite: true });
+          await file.write(content);
+          await Sharing.shareAsync(file.uri, { mimeType });
+        }
         setMessage(t('privacy.exported'));
       } else if (action === 'deleteHealth') {
         setMessage((await privacyApi.deleteHealthData(password, selected)).message);

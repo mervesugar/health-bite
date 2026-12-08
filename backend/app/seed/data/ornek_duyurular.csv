@@ -1,0 +1,9 @@
+duyuru_tarihi;firma_adi;marka;urun_adi;uygunsuzluk;uygunsuzluk_turu;parti_no;il;ilce;urun_grubu
+02.12.2026;Örnek Süt Ürünleri Ltd. (demo);Demo Süt;Beyaz Peynir 500 g;Peynirde bitkisel yağ tespit edildi;Taklit / Tağşiş;PRT-2611-04;Konya;Selçuklu;Süt ve süt ürünleri
+28.11.2026;Örnek Bal Gıda A.Ş. (demo);Demo Bal;Süzme Çiçek Balı 850 g;Ürüne glikoz şurubu katıldığı belirlendi;Taklit / Tağşiş;BL-1125;Muğla;Marmaris;Bal ve arı ürünleri
+21.11.2026;Örnek Et Entegre Ltd. (demo);Demo Et;Dana Sucuk 250 g;Üründe kanatlı eti tespit edildi;Taklit / Tağşiş;SC-4471;Kayseri;Melikgazi;Et ve et ürünleri
+14.11.2026;Örnek Baharat San. (demo);Demo Baharat;Pul Biber 200 g;İzin verilmeyen gıda boyası (Sudan IV) tespit edildi;Sağlığı tehlikeye düşürecek;PB-0937;Gaziantep;Şahinbey;Baharat
+07.11.2026;Örnek Zeytinyağı A.Ş. (demo);Demo Zeytin;Sızma Zeytinyağı 1 L;Zeytinyağına farklı bitkisel yağ karıştırıldığı belirlendi;Taklit / Tağşiş;ZY-2026-11;Aydın;Ayvalık;Yağlar
+31.10.2026;Örnek Fırın Ürünleri (demo);Demo Fırın;Glutensiz Kurabiye 150 g;Glutensiz beyanına rağmen gluten tespit edildi;Sağlığı tehlikeye düşürecek;GK-310;İstanbul;Ümraniye;Unlu mamuller
+24.10.2026;Örnek Çikolata Ltd. (demo);Demo Kakao;Fındıklı Sütlü Çikolata 80 g;Etikette beyan edilmeyen yer fıstığı tespit edildi;Sağlığı tehlikeye düşürecek;CK-8812;Bursa;Nilüfer;Şekerleme ve çikolata
+17.10.2026;Örnek Kuruyemiş (demo);Demo Kuruyemiş;Kavrulmuş Antep Fıstığı 200 g;Aflatoksin limit değerinin üzerinde;Sağlığı tehlikeye düşürecek;KF-1710;Şanlıurfa;Haliliye;Kuruyemiş

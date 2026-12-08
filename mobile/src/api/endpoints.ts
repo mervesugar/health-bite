@@ -26,7 +26,7 @@ import type {
   TokenResponse,
   WeightEntry,
 } from './types';
-import { del, get, patch, post, http } from './client';
+import { del, get, patch, post, http, upload } from './client';
 
 export const AYDINLATMA_METIN_SURUMU = 'v1.0';
 
@@ -118,10 +118,7 @@ export const compatApi = {
 // --- Fiş (FR-4.3) ---
 export const receiptsApi = {
   upload: (form: FormData) =>
-    post<ReceiptUpload>('/receipts', form, {
-      long: true,
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+    upload<ReceiptUpload>('/receipts', form),
   confirm: (id: number, lines: ReceiptLineDraft[], profileIds: number[], receiptTotal: number | null, receiptDate: string | null) =>
     post<ReceiptResult>(`/receipts/${id}/confirm`, {
       lines: lines.map((l) => ({ read_name: l.read_name, price: l.price })),
@@ -139,10 +136,7 @@ export const receiptsApi = {
 // --- Yemek fotoğrafı (FR-4.6) ---
 export const mealsApi = {
   analyze: (form: FormData) =>
-    post<MealAnalysis>('/meals/analyze', form, {
-      long: true,
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+    upload<MealAnalysis>('/meals/analyze', form),
   evaluate: (id: number, ingredients: string[], profileIds: number[]) =>
     post<EvaluateResponse>(`/meals/${id}/evaluate`, { ingredients, profile_ids: profileIds }),
 };

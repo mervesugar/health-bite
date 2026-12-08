@@ -36,6 +36,10 @@ class LLMUnavailable(Exception):
     """LLM yapılandırılmamış, zaman aşımı veya sağlayıcı hatası."""
 
 
+class LLMNotConfigured(LLMUnavailable):
+    """LLM_API_KEY tanımlı değil ya da LLM_PROVIDER=disabled; dış servise hiç istek gitmez."""
+
+
 class LLMInvalidResponse(Exception):
     """Yanıt JSON değil ya da şemaya uymuyor (SI-3.3.6)."""
 
@@ -120,7 +124,7 @@ class LLMClient:
     ) -> T:
         """Sistem + kullanıcı mesajıyla JSON yanıt ister ve şemayla doğrular."""
         if not self.configured:
-            raise LLMUnavailable("yapılandırılmamış")
+            raise LLMNotConfigured("yapılandırılmamış")
         # NFR-5.3.12: yalnızca mesaj içerikleri taranır (görüntü baytları hariç).
         assert_no_personal_data(system, user, forbidden_values=forbidden_values)
 

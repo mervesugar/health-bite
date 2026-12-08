@@ -101,6 +101,8 @@ class Settings(BaseSettings):
     ANNOUNCEMENTS_SOURCE_URL: str = (
         "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/gkd/TaklitTagsis"
     )
+    # Yerel/sunum: hiç aktarım yoksa örnek (demo) duyurular yüklenir; üretimde hiç çalışmaz.
+    SEED_DEMO_ANNOUNCEMENTS: bool = True
 
     # CORS: yalnızca yönetici paneli alan adı (Faz 8'de doldurulur).
     CORS_ALLOW_ORIGINS: list[str] = []

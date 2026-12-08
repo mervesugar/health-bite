@@ -31,7 +31,12 @@ from app.models.compat import CompatResult
 from app.models.receipt import Receipt, ReceiptLine, ReceiptStatus
 from app.models.user import Role, User
 from app.receipts import storage
-from app.receipts.ocr import VisionClient, get_vision_client, read_receipt
+from app.receipts.ocr import (
+    OcrEngineUnavailable,
+    VisionClient,
+    get_vision_client,
+    read_receipt,
+)
 from app.receipts.parser import LOW_CONFIDENCE, parse_lines
 from app.receipts.preprocess import InvalidImage, preprocess
 from app.schemas.profile import today_istanbul
@@ -85,7 +90,11 @@ async def upload_receipt(
         except InvalidImage as exc:
             raise AppException(422, "VALIDATION_ERROR", "errors.invalid_image",
                                field="image") from exc
-        ocr = await read_receipt(prepared, vision)
+        try:
+            ocr = await read_receipt(prepared, vision)
+        except OcrEngineUnavailable as exc:
+            logger.error("OCR motoru kullanılamadı: %s", exc)
+            raise AppException(503, "OCR_UNAVAILABLE", "errors.ocr_unavailable") from exc
     finally:
         # NFR-5.3.13 / BR-5.5.10: görüntü OCR biter bitmez (hata olsa da) silinir.
         storage.delete(path)

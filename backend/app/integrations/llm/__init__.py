@@ -3,6 +3,7 @@
 from app.integrations.llm.client import (
     LLMClient,
     LLMInvalidResponse,
+    LLMNotConfigured,
     LLMQuotaExceeded,
     LLMUnavailable,
     get_llm_client,
@@ -12,6 +13,7 @@ from app.integrations.llm.client import (
 __all__ = [
     "LLMClient",
     "LLMInvalidResponse",
+    "LLMNotConfigured",
     "LLMQuotaExceeded",
     "LLMUnavailable",
     "get_llm_client",
