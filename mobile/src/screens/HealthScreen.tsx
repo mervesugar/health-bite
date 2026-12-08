@@ -161,7 +161,6 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
             <View key={kind}>
               {index > 0 ? <Ayirici /> : null}
               <Pressable onPress={() => navigation.navigate('HealthEdit', { profileId: active.id })} accessibilityRole="button" style={styles.healthRow}>
-                <Text style={styles.icon}>{kind === 'ALERJI' ? '⚠️' : kind === 'ILAC' ? '💊' : '📄'}</Text>
                 <View style={styles.flex}>
                   <Text style={styles.cardTitle}>{t(`health.kinds.${kind}`)}</Text>
                   <Text style={styles.muted}>{byKind(kind)}</Text>
@@ -228,6 +227,5 @@ const styles = StyleSheet.create({
   toggleText: { color: colors.primary, fontWeight: '600' },
   toggleTextSelected: { color: colors.onPrimary },
   healthRow: { flexDirection: 'row', alignItems: 'center', padding: space.lg, gap: space.md, minHeight: minTouch + 8 },
-  icon: { fontSize: 20 },
   chevron: { fontSize: 24, color: colors.textMuted },
 });

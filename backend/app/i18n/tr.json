@@ -67,6 +67,8 @@
     "receipt_not_found": "Fiş bulunamadı.",
     "receipt_lines_required": "Onaylamak için en az bir ürün satırı olmalıdır.",
     "llm_unavailable": "Yapay zekâ servisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin; barkod ve fiş özellikleri çalışmaya devam eder.",
+    "llm_not_configured": "Yapay zekâ servisi bu sunucuda henüz etkinleştirilmedi (API anahtarı tanımlı değil). Yemek fotoğrafı tanıma, sohbet ve plan önerileri bu nedenle kullanılamıyor; barkod tarama ve fiş okuma çalışmaya devam eder.",
+    "ocr_unavailable": "Fiş okuma servisi bu sunucuda kullanılamıyor (metin tanıma motoru kurulu değil). Lütfen sunucuyu Docker ile başlatın veya yöneticinize başvurun.",
     "llm_invalid": "Yanıt doğrulanamadığı için gösterilmedi. Lütfen tekrar deneyin.",
     "llm_quota": "Bugünkü yapay zekâ kullanım sınırınıza ulaştınız. Yarın tekrar deneyebilirsiniz.",
     "chat_length": "Soru 1 ile 500 karakter arasında olmalıdır.",

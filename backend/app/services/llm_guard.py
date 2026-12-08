@@ -10,7 +10,12 @@ from typing import TypeVar
 
 from app.core.errors import AppException
 from app.integrations.anonymizer import PersonalDataLeak
-from app.integrations.llm import LLMInvalidResponse, LLMQuotaExceeded, LLMUnavailable
+from app.integrations.llm import (
+    LLMInvalidResponse,
+    LLMNotConfigured,
+    LLMQuotaExceeded,
+    LLMUnavailable,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +25,9 @@ T = TypeVar("T")
 async def guarded(call: Awaitable[T]) -> T:
     try:
         return await call
+    except LLMNotConfigured as exc:
+        # Anahtar tanımlı değil: geçici arıza değil, kurulum eksiği; kullanıcıya açıkça söylenir.
+        raise AppException(503, "LLM_NOT_CONFIGURED", "errors.llm_not_configured") from exc
     except LLMUnavailable as exc:
         logger.warning("LLM kullanılamadı: %s", exc)
         raise AppException(503, "LLM_UNAVAILABLE", "errors.llm_unavailable") from exc

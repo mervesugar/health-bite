@@ -13,6 +13,7 @@ import httpx2 as httpx
 import pytest
 from PIL import Image, ImageDraw
 
+from app.core.config import get_settings
 from app.receipts import ocr as ocr_module
 from app.receipts import storage
 from app.receipts.ocr import OcrLine, VisionClient, get_vision_client, parse_vision_response
@@ -186,6 +187,25 @@ def test_ocr_hatasinda_da_gorsel_silinir(db_client, tmp_receipts, monkeypatch):
     with pytest.raises(RuntimeError):
         db_client.post(API, headers=headers,
                        files={"image": ("fis.jpg", _receipt_image(), "image/jpeg")})
+    assert list(tmp_receipts.iterdir()) == []
+
+
+def test_ocr_motoru_yoksa_503_turkce_mesaj_ve_gorsel_silinir(db_client, tmp_receipts,
+                                                          monkeypatch):
+    """Vision anahtarı yok ve Tesseract kurulu değil: 500 yerine anlaşılır 503 döner."""
+    monkeypatch.setenv("GOOGLE_VISION_API_KEY", "")
+    get_settings.cache_clear()
+    headers = register(db_client, "kullanici@example.com")
+
+    def _missing(*_args, **_kwargs):
+        raise ocr_module.pytesseract.TesseractNotFoundError()
+
+    monkeypatch.setattr(ocr_module.pytesseract, "image_to_data", _missing)
+    resp = db_client.post(API, headers=headers,
+                          files={"image": ("fis.jpg", _receipt_image(), "image/jpeg")})
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "OCR_UNAVAILABLE"
+    assert "Fiş okuma servisi" in resp.json()["message"]
     assert list(tmp_receipts.iterdir()) == []
 
 

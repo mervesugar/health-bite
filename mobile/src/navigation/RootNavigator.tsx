@@ -59,8 +59,8 @@ function Tabs(): React.JSX.Element {
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <AltGezinme {...props} />}>
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Scan" component={ScanScreen} />
       <Tab.Screen name="Plan" component={PlanScreen} />
+      <Tab.Screen name="Scan" component={ScanScreen} />
       <Tab.Screen name="Announcements" component={AnnouncementsScreen} />
       <Tab.Screen name="Profile" component={HealthScreen} />
     </Tab.Navigator>

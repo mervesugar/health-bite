@@ -90,8 +90,9 @@ def test_llm_yapilandirilmamissa_503_ve_turkce_mesaj(db_client, monkeypatch):
     resp = db_client.post(f"{API}/analyze", headers=headers,
                           files={"image": ("y.jpg", _photo(), "image/jpeg")})
     assert resp.status_code == 503
-    assert resp.json()["code"] == "LLM_UNAVAILABLE"
-    assert "kullanılamıyor" in resp.json()["message"]
+    assert resp.json()["code"] == "LLM_NOT_CONFIGURED"
+    assert "etkinleştirilmedi" in resp.json()["message"]
+    assert "fiş okuma çalışmaya devam eder" in resp.json()["message"]
 
 
 def test_yemek_analizi_tahmin_notu_ve_onayli_liste(db_client, monkeypatch):
