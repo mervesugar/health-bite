@@ -131,7 +131,8 @@ def search_text_for(values: dict[str, object]) -> str:
 
 
 async def replace_announcements(
-    db: AsyncSession, rows: list[dict[str, object]], imported_by: int, file_name: str | None
+    db: AsyncSession, rows: list[dict[str, object]], imported_by: int | None,
+    file_name: str | None,
 ) -> AnnouncementImport:
     """FR-4.11.11: eski listeyi yenisiyle tek transaction içinde değiştirir.
 

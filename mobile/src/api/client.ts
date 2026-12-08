@@ -159,3 +159,63 @@ export async function patch<T>(url: string, body?: unknown): Promise<T> {
 export async function del<T>(url: string, body?: unknown): Promise<T> {
   return (await http.delete<T>(url, { data: body })).data;
 }
+
+/**
+ * Çok parçalı (multipart) görüntü yüklemesi — fiş OCR ve yemek fotoğrafı (FR-4.3.1, FR-4.6.1).
+ * React Native'de axios, `{ uri, name, type }` dosya nesneli FormData'yı Android'de güvenilir
+ * gönderemiyor ("Network Error"); bu yüzden yerleşik fetch kullanılır. Content-Type elle
+ * verilmez: boundary'yi platform ekler. Jeton, Idempotency-Key, 60 sn sınırı (CI-3.4.12),
+ * tek seferlik jeton yenileme (FR-4.13.2) ve {code, message, field} hata gövdesi axios
+ * istemcisiyle aynı davranır.
+ */
+export async function upload<T>(url: string, form: FormData, retried = false): Promise<T> {
+  const tokens = await loadTokens();
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Idempotency-Key': newIdempotencyKey(),
+  };
+  if (tokens) {
+    headers.Authorization = `Bearer ${tokens.accessToken}`;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_LONG_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${url}`, {
+      method: 'POST',
+      headers,
+      body: form,
+      signal: controller.signal,
+    });
+  } catch {
+    throw new NetworkError(controller.signal.aborted);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (response.status === 401 && !retried) {
+    refreshing = refreshing ?? refreshTokens().finally(() => {
+      refreshing = null;
+    });
+    if (await refreshing) {
+      return upload<T>(url, form, true);
+    }
+    await clearTokens();
+    sessionExpiredHandler?.();
+  }
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  if (!response.ok) {
+    if (body && typeof body === 'object' && 'code' in body) {
+      const retryAfterHeader = response.headers.get('retry-after');
+      throw new ApiError(response.status, body as ApiErrorBody, retryAfterHeader ? Number(retryAfterHeader) : null);
+    }
+    throw new ApiError(response.status, { code: 'HTTP_ERROR', message: '', field: null });
+  }
+  return body as T;
+}

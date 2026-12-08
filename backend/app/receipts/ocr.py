@@ -36,6 +36,10 @@ class OcrResult:
     fallback: bool = False
 
 
+class OcrEngineUnavailable(Exception):
+    """Tesseract kurulu değil ya da çalıştırılamadı (Docker dışında çalışan sunucu)."""
+
+
 class VisionUnavailable(Exception):
     """Vision zaman aşımı, ağ hatası veya geçersiz yanıt."""
 
@@ -122,10 +126,13 @@ class VisionClient:
 
 def tesseract_read(image: bytes) -> list[OcrLine]:
     """Tesseract 5 (tur) ile satır ve ortalama kelime güveni (0–1)."""
-    with Image.open(io.BytesIO(image)) as picture:
-        data = pytesseract.image_to_data(
-            picture, lang="tur", config="--psm 6", output_type=pytesseract.Output.DICT
-        )
+    try:
+        with Image.open(io.BytesIO(image)) as picture:
+            data = pytesseract.image_to_data(
+                picture, lang="tur", config="--psm 6", output_type=pytesseract.Output.DICT
+            )
+    except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError, OSError) as exc:
+        raise OcrEngineUnavailable(type(exc).__name__) from exc
     grouped: dict[tuple[int, int, int], list[tuple[str, float]]] = {}
     for i, word in enumerate(data["text"]):
         if not word or not word.strip():

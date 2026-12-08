@@ -124,14 +124,28 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
   };
 
   const takePhoto = async (): Promise<void> => {
-    const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
+    let photo: { uri: string; width: number; height: number } | undefined;
+    try {
+      photo = await camera.current?.takePictureAsync({ quality: 0.8 });
+    } catch {
+      setMessage(t('scan.photoFailed'));
+      return;
+    }
     if (photo) {
       await upload(photo.uri, photo.width, photo.height);
+    } else {
+      setMessage(t('scan.photoFailed'));
     }
   };
 
   const pickFromGallery = async (): Promise<void> => {
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    let picked: ImagePicker.ImagePickerResult;
+    try {
+      picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    } catch {
+      setMessage(t('scan.photoFailed'));
+      return;
+    }
     if (!picked.canceled && picked.assets[0]) {
       const asset = picked.assets[0];
       await upload(asset.uri, asset.width, asset.height);
