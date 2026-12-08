@@ -4,6 +4,7 @@
  * (yükleme süresi ve 10 MB sınırı — CI-3.4.5). Fiş görseli cihazda saklanmaz; yalnızca geçici
  * önbellek dosyası kullanılır.
  */
+import { Platform } from 'react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 export const MAX_EDGE_PX = 2000;
@@ -26,8 +27,14 @@ export async function prepareImage(uri: string, width: number, height: number): 
   return saved.uri;
 }
 
-export function imageForm(uri: string, field = 'image'): FormData {
+export async function imageForm(uri: string, field = 'image'): Promise<FormData> {
   const form = new FormData();
+  if (Platform.OS === 'web') {
+    // Tarayıcıda görüntü bir blob:/data: adresidir; FormData gerçek Blob ister.
+    const blob = await (await fetch(uri)).blob();
+    form.append(field, blob, 'goruntu.jpg');
+    return form;
+  }
   // React Native FormData dosya nesnesi: { uri, name, type }.
   form.append(field, { uri, name: 'goruntu.jpg', type: 'image/jpeg' } as unknown as Blob);
   return form;
