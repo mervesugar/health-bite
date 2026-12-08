@@ -108,7 +108,7 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
     setMessage(null);
     try {
       const prepared = await prepareImage(uri, width, height);
-      const form = imageForm(prepared);
+      const form = await imageForm(prepared);
       if (mode === 'receipt') {
         const uploaded = await receiptsApi.upload(form);
         navigation.navigate('ReceiptReview', { upload: uploaded });
@@ -189,7 +189,7 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
         <View style={styles.denied}>
           <Text style={styles.deniedTitle}>{t('scan.permissionTitle')}</Text>
           <Text style={styles.deniedText}>{t(`scan.permissionWhy.${mode}`)}</Text>
-          <Dugme label={t('scan.openSettings')} variant="secondary" onPress={() => void Linking.openSettings()} />
+          <Dugme label={t('scan.openSettings')} variant="secondary" onPress={() => void Linking.openSettings().catch(() => undefined)} />
           {mode === 'barcode' ? manualEntry : <Dugme label={t('scan.gallery')} onPress={() => void pickFromGallery()} />}
         </View>
       ) : (
