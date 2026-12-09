@@ -21,11 +21,3 @@ export function formatDateTime(input: string | null | undefined): string {
   const parts = Object.fromEntries(DATE_TIME.formatToParts(date).map((p) => [p.type, p.value]));
   return `${parts.day}.${parts.month}.${parts.year} ${parts.hour}:${parts.minute}`;
 }
-
-/** 734003200 → "700,0 MB" */
-export function formatMegabytes(bytes: number): string {
-  return `${(bytes / 1024 / 1024).toLocaleString('tr-TR', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })} MB`;
-}

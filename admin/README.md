@@ -21,4 +21,4 @@ npm run build                                    # dist/ (statik site)
 ```
 Backend `.env` içinde `CORS_ALLOW_ORIGINS=http://localhost:5173` olmalıdır.
 
-İlk yönetici hesabı: `docker compose exec backend python -m scripts.create_admin` (backend README).
+İlk yönetici hesabı: `docker compose exec backend python -m scripts.create_admin --email ...` ([backend README](../backend/README.md)).
