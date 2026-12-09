@@ -1,0 +1,8 @@
+# .gitattributes — satır sonları (Windows'ta çalışırken kabuk betikleri Linux konteynerinde bozulmasın)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.pdf binary
