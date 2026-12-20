@@ -5,12 +5,13 @@
  * Sınırlar istemcide de denetlenir (boy 30–250, kilo 2–300, doğum tarihi ≤ bugün); sunucu
  * hatası ilgili alanın altında gösterilir.
  */
+import { Text, themed } from '../theme/Theme';
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Profile, ProfileInput } from '../api/types';
-import { colors, minTouch, space } from '../theme/tokens';
+import { minTouch, space } from '../theme/tokens';
 import { formatDate, formatDecimal, parseDecimal, parseTurkishDate } from '../utils/format';
 import { fieldError } from '../utils/errors';
 import { Alan } from './Alan';
@@ -33,14 +34,26 @@ interface Props {
   onSubmit: (input: ProfileInput) => void;
 }
 
-export function ProfilFormu({ isOwner, initial, submitLabel, busy, serverError, onSubmit }: Props): React.JSX.Element {
+export function ProfilFormu({
+  isOwner,
+  initial,
+  submitLabel,
+  busy,
+  serverError,
+  onSubmit,
+}: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [name, setName] = useState(initial?.name ?? '');
   const [birth, setBirth] = useState(initial ? formatDate(initial.birth_date) : '');
   const [relation, setRelation] = useState(initial?.relation ?? '');
   const [height, setHeight] = useState(initial ? formatDecimal(initial.height_cm, 0) : '');
   const [weight, setWeight] = useState(initial ? formatDecimal(initial.weight_kg, 1) : '');
-  const [declaration, setDeclaration] = useState(initial?.declaration_given ?? false);
+  const [declaration, setDeclaration] = useState(
+    initial?.birth_date && ageFrom(initial.birth_date) < 18
+      ? !!initial.guardian_declaration_given
+      : !!initial?.declaration_given,
+  );
   const [touched, setTouched] = useState(false);
 
   const birthIso = parseTurkishDate(birth);
@@ -52,11 +65,18 @@ export function ProfilFormu({ isOwner, initial, submitLabel, busy, serverError, 
     const todayIso = new Date().toISOString().slice(0, 10);
     return {
       name: name.trim().length === 0 ? t('profile.errors.name') : null,
-      birth: !birthIso ? t('profile.errors.birthFormat') : birthIso > todayIso ? t('profile.errors.birthFuture') : null,
+      birth: !birthIso
+        ? t('profile.errors.birthFormat')
+        : birthIso > todayIso
+          ? t('profile.errors.birthFuture')
+          : null,
       relation: !isOwner && relation.trim().length === 0 ? t('profile.errors.relation') : null,
       height: !(heightNum >= 30 && heightNum <= 250) ? t('profile.errors.height') : null,
       weight: !(weightNum >= 2 && weightNum <= 300) ? t('profile.errors.weight') : null,
-      declaration: !isOwner && !declaration ? t(isMinor ? 'profile.errors.guardian' : 'profile.errors.declaration') : null,
+      declaration:
+        !isOwner && !declaration
+          ? t(isMinor ? 'profile.errors.guardian' : 'profile.errors.declaration')
+          : null,
     };
   }, [name, birthIso, isOwner, relation, heightNum, weightNum, declaration, isMinor, t]);
 
@@ -87,30 +107,66 @@ export function ProfilFormu({ isOwner, initial, submitLabel, busy, serverError, 
       <Alan
         label={t('profile.birthDate')}
         value={birth}
-        onChangeText={setBirth}
+        onChangeText={(value) => {
+          if (value !== birth) setDeclaration(false);
+          setBirth(value);
+        }}
         placeholder={t('profile.birthPlaceholder')}
         keyboardType="numbers-and-punctuation"
+        hint={!isOwner && isMinor ? t('profile.errors.guardian') : undefined}
         error={show('birth', 'birth_date')}
       />
       {!isOwner ? (
-        <Alan label={t('profile.relation')} value={relation} onChangeText={setRelation} placeholder={t('profile.relationPlaceholder')} error={show('relation', 'relation')} />
+        <Alan
+          label={t('profile.relation')}
+          value={relation}
+          onChangeText={setRelation}
+          placeholder={t('profile.relationPlaceholder')}
+          error={show('relation', 'relation')}
+        />
       ) : null}
-      <Alan label={t('profile.height')} value={height} onChangeText={setHeight} keyboardType="decimal-pad" error={show('height', 'height_cm')} />
-      <Alan label={t('profile.weight')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" error={show('weight', 'weight_kg')} />
+      <Alan
+        label={t('profile.height')}
+        value={height}
+        onChangeText={setHeight}
+        keyboardType="decimal-pad"
+        error={show('height', 'height_cm')}
+      />
+      <Alan
+        label={t('profile.weight')}
+        value={weight}
+        onChangeText={setWeight}
+        keyboardType="decimal-pad"
+        error={show('weight', 'weight_kg')}
+      />
       {!isOwner ? (
         <View style={styles.row}>
-          <Switch value={declaration} onValueChange={setDeclaration} accessibilityLabel={t(isMinor ? 'profile.guardianDeclaration' : 'profile.declaration')} />
-          <Text style={styles.declaration}>{t(isMinor ? 'profile.guardianDeclaration' : 'profile.declaration')}</Text>
+          <Switch
+            value={declaration}
+            onValueChange={setDeclaration}
+            accessibilityLabel={t(isMinor ? 'profile.guardianDeclaration' : 'profile.declaration')}
+          />
+          <Text style={styles.declaration}>
+            {t(isMinor ? 'profile.guardianDeclaration' : 'profile.declaration')}
+          </Text>
         </View>
       ) : null}
       {touched && errors.declaration ? <Text style={styles.error}>{errors.declaration}</Text> : null}
-      <Dugme label={submitLabel} onPress={submit} loading={busy} />
+      <Dugme style={{ marginTop: space.md }} label={submitLabel} onPress={submit} loading={busy} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouch, marginBottom: space.md },
-  declaration: { flex: 1, fontSize: 15, color: colors.text },
-  error: { color: colors.danger, fontSize: 13, marginBottom: space.md },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      minHeight: minTouch,
+      marginBottom: space.md,
+    },
+    declaration: { flex: 1, fontSize: 15, color: colors.text },
+    error: { color: colors.danger, fontSize: 13, marginBottom: space.md },
+  }),
+);

@@ -46,7 +46,17 @@ export function AnnouncementsPage() {
       }
       await imports.reload();
     } catch (err) {
-      setErrors(toFormErrors(err));
+      const issue = toFormErrors(err);
+      setErrors({
+        ...issue,
+        general:
+          issue.general ??
+          (Object.entries(issue.fields)
+            .filter(([field]) => field !== 'file')
+            .map(([, message]) => message)
+            .join(' ') ||
+            null),
+      });
     } finally {
       setBusy(false);
     }
@@ -61,10 +71,30 @@ export function AnnouncementsPage() {
       <form className="card form" onSubmit={onSubmit} noValidate>
         <ErrorBanner tone="success" message={notice} />
         <ErrorBanner message={errors.general} />
-        <Field id="file" label={t('announcements.file')} error={errors.fields.file}
-          hint={t('announcements.columns')}>
-          <input id="file" ref={fileRef} type="file" accept=".csv,text/csv"
-            aria-invalid={Boolean(errors.fields.file)} />
+        <a
+          download="health-bite.csv"
+          href={
+            'data:text/csv;charset=utf-8,' +
+            encodeURIComponent(
+              '\uFEFFduyuru_tarihi,firma_adi,marka,urun_adi,uygunsuzluk,uygunsuzluk_turu,parti_no,il,ilce,urun_grubu,kaynak_baglantisi\r\n',
+            )
+          }
+        >
+          {t('announcements.template')}
+        </a>
+        <Field
+          id="file"
+          label={t('announcements.file')}
+          error={errors.fields.file}
+          hint={t('announcements.columns')}
+        >
+          <input
+            id="file"
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv"
+            aria-invalid={Boolean(errors.fields.file)}
+          />
         </Field>
         <p className="muted small">{t('announcements.replace_note')}</p>
         <div className="form__actions">
@@ -92,13 +122,21 @@ export function AnnouncementsPage() {
             </tr>
           ))}
           {imports.data && imports.data.items.length === 0 ? (
-            <tr><td colSpan={3} className="muted">{t('common.empty')}</td></tr>
+            <tr>
+              <td colSpan={3} className="muted">
+                {t('common.empty')}
+              </td>
+            </tr>
           ) : null}
         </tbody>
       </table>
       {imports.data ? (
-        <Pagination page={imports.page} totalPages={imports.data.total_pages}
-          total={imports.data.total} onChange={imports.setPage} />
+        <Pagination
+          page={imports.page}
+          totalPages={imports.data.total_pages}
+          total={imports.data.total}
+          onChange={imports.setPage}
+        />
       ) : null}
     </section>
   );

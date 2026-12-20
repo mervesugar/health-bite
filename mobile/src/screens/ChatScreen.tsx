@@ -3,8 +3,22 @@
  * Gıda sohbeti: mesaj balonları, yanıt altında "Kaynaklar", 500 karakter sayacı (boş veya fazla
  * ise gönder pasif), üye seçici, son 20 mesaj, geçmişi sil, tıbbi uyarı.
  */
+import { ArrowUp, ArrowUpRight, Trash2, Package } from 'lucide-react-native';
+import { Mark } from '../components/Mark';
+import { LoadingRows } from '../components/LoadingRows';
+import { Text, themed, useTheme } from '../theme/Theme';
+import { ProfilePicker } from '../components/ProfilePicker';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,14 +26,13 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { chatApi } from '../api/endpoints';
 import type { ChatMessage } from '../api/types';
 import { useProfiles } from '../auth/ProfilesContext';
-import { Dugme } from '../components/Dugme';
+
 import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { OnayPenceresi } from '../components/OnayPenceresi';
-import { ProfilCipi } from '../components/ProfilCipi';
 import { TibbiUyari } from '../components/TibbiUyari';
 import type { MainStackParamList } from '../navigation/types';
-import { colors, minTouch, radius, screenPadding, space } from '../theme/tokens';
+import { minTouch, radius, screenPadding, space } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 import { formatDateTime } from '../utils/format';
 
@@ -29,21 +42,28 @@ export const MAX_CHAT_LENGTH = 500;
 const VISIBLE_MESSAGES = 20;
 
 export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const { t } = useTranslation();
-  const { profiles, selectedIds, setSelectedIds } = useProfiles();
+  const { selectedIds, profiles } = useProfiles();
   const productName = route.params?.productName;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [text, setText] = useState(productName ? t('chat.aboutProduct', { name: productName }) : '');
+  const [text, setText] = useState('');
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const input = useRef<React.ElementRef<typeof TextInput>>(null);
   const list = useRef<FlatList<ChatMessage>>(null);
 
   const load = useCallback(async () => {
     try {
+      setError(null);
       setMessages((await chatApi.history()).items.slice(-VISIBLE_MESSAGES));
     } catch (e) {
       setError(errorMessage(e));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -52,7 +72,7 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
   }, [load]);
 
   const trimmed = text.trim();
-  const canSend = trimmed.length > 0 && text.length <= MAX_CHAT_LENGTH && !busy;
+  const canSend = trimmed.length > 0 && text.length <= MAX_CHAT_LENGTH && !busy && !loading;
 
   const send = async (): Promise<void> => {
     if (!canSend) {
@@ -77,30 +97,112 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
       <EkranBasligi
         title={t('chat.title')}
         onBack={navigation.goBack}
-        right={<Dugme label={t('chat.clear')} variant="link" onPress={() => setConfirmClear(true)} />}
+        right={
+          messages.length ? (
+            <Pressable
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.clear')}
+              style={{ height: 48, width: 48, alignItems: 'center', justifyContent: 'center' }}
+              onPress={() => setConfirmClear(true)}
+            >
+              <Trash2 size={21} color={colors.textMuted} />
+            </Pressable>
+          ) : null
+        }
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips} contentContainerStyle={styles.chipsContent}>
-        {profiles.map((p) => (
-          <ProfilCipi
-            key={p.id}
-            label={p.is_owner ? t('profile.me') : p.name}
-            selected={selectedIds.length === 0 || selectedIds.includes(p.id)}
-            onPress={() => setSelectedIds(selectedIds.includes(p.id) ? selectedIds.filter((x) => x !== p.id) : [...selectedIds, p.id])}
+      <View style={{ paddingHorizontal: 20 }}>
+        {profiles?.length === 1 ? (
+          <Text>{profiles[0].name}</Text>
+        ) : (
+          <ProfilePicker
+            disabled={busy}
+            selectionLabel={profiles
+              ?.filter((p) => selectedIds.includes(p.id))
+              .map((p) => p.name)
+              .join(', ')}
           />
-        ))}
-      </ScrollView>
+        )}
+        {!!productName && (
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'center',
+              padding: 12,
+              borderRadius: 14,
+              backgroundColor: colors.hero,
+            }}
+          >
+            <Package color={colors.primary} size={20} />
+            <Text style={{ flex: 1, fontWeight: '600' }}>
+              {t('chat.aboutProduct', { name: productName })}
+            </Text>
+          </View>
+        )}
+      </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
           ref={list}
           data={messages}
           keyExtractor={(m) => String(m.id)}
           contentContainerStyle={styles.messages}
-          ListEmptyComponent={<Text style={styles.empty}>{t('chat.empty')}</Text>}
-          ListFooterComponent={<TibbiUyari />}
-          onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={
+            loading ? (
+              <LoadingRows label={t('common.loading')} />
+            ) : (
+              <View style={{ gap: 12, paddingTop: 6 }}>
+                <Mark size={46} />
+                <Text style={{ fontWeight: '700', fontSize: 25 }}>{t('chat.welcome')}</Text>
+                <Text style={{ color: colors.textMuted, lineHeight: 22 }}>{t('chat.empty')}</Text>
+                {(t('chat.topics', { returnObjects: true }) as string[])
+                  .slice(route.params?.productId ? 0 : 2)
+                  .map((q) => (
+                    <Pressable
+                      key={q}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setText(q);
+                        input.current?.focus();
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        gap: 12,
+                        alignItems: 'center',
+                        padding: 14,
+                        minHeight: 48,
+                        borderRadius: 16,
+                        backgroundColor: colors.surface,
+                      }}
+                    >
+                      <Text style={{ flex: 1, lineHeight: 21, color: colors.primary, fontWeight: '600' }}>
+                        {q}
+                      </Text>
+                      <ArrowUpRight size={19} color={colors.accent} />
+                    </Pressable>
+                  ))}
+              </View>
+            )
+          }
+          ListFooterComponent={
+            <>
+              {busy && (
+                <Text accessibilityLiveRegion="polite" style={styles.empty}>
+                  {t('chat.thinking')}
+                </Text>
+              )}
+              <TibbiUyari />
+            </>
+          }
+          onContentSizeChange={() => {
+            if (messages.length) list.current?.scrollToEnd({ animated: false });
+          }}
           renderItem={({ item }) => (
             <View style={[styles.bubble, item.role === 'KULLANICI' ? styles.mine : styles.theirs]}>
-              <Text style={item.role === 'KULLANICI' ? styles.mineText : styles.theirsText}>{item.content}</Text>
+              <Text style={item.role === 'KULLANICI' ? styles.mineText : styles.theirsText}>
+                {item.content}
+              </Text>
               {item.role === 'ASISTAN' && item.sources.length > 0 ? (
                 <View style={styles.sources}>
                   <Text style={styles.sourcesTitle}>{t('chat.sources')}</Text>
@@ -119,6 +221,8 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
         <View style={styles.inputBar}>
           <View style={styles.flex}>
             <TextInput
+              ref={input}
+              editable={!busy}
               value={text}
               onChangeText={setText}
               placeholder={t('home.askPlaceholder')}
@@ -139,7 +243,7 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
             accessibilityState={{ disabled: !canSend, busy }}
             style={[styles.send, !canSend && styles.sendDisabled]}
           >
-            <Text style={styles.sendIcon}>{busy ? '…' : '↑'}</Text>
+            <ArrowUp size={23} color={colors.onAction} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -164,38 +268,61 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1 },
-  chips: { flexGrow: 0 },
-  chipsContent: { paddingHorizontal: screenPadding, paddingBottom: space.sm },
-  messages: { padding: screenPadding, gap: space.md },
-  empty: { color: colors.textMuted, textAlign: 'center', padding: space.xl },
-  bubble: { maxWidth: '85%', borderRadius: radius.card, padding: space.md, gap: space.xs },
-  mine: { alignSelf: 'flex-end', backgroundColor: colors.primary },
-  theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  mineText: { color: colors.onPrimary, fontSize: 15 },
-  theirsText: { color: colors.text, fontSize: 15 },
-  sources: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.xs },
-  sourcesTitle: { fontSize: 13, fontWeight: '700', color: colors.textMuted },
-  source: { fontSize: 13, color: colors.textMuted },
-  time: { fontSize: 11, color: colors.textMuted, alignSelf: 'flex-end' },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', padding: screenPadding, gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  input: {
-    minHeight: minTouch,
-    maxHeight: 120,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    backgroundColor: colors.surface,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    fontSize: 15,
-    color: colors.text,
-  },
-  counter: { fontSize: 12, color: colors.textMuted, alignSelf: 'flex-end', marginTop: 2 },
-  counterOver: { color: colors.danger, fontWeight: '700' },
-  send: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  sendDisabled: { opacity: 0.4 },
-  sendIcon: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.background },
+    flex: { flex: 1 },
+    chips: { flexGrow: 0 },
+    chipsContent: { paddingHorizontal: screenPadding, paddingBottom: space.sm },
+    messages: { padding: screenPadding, gap: space.md },
+    empty: { color: colors.textMuted, textAlign: 'center', padding: space.xl },
+    bubble: { maxWidth: '85%', borderRadius: radius.card, padding: space.md, gap: space.xs },
+    mine: { alignSelf: 'flex-end', backgroundColor: colors.peach },
+    theirs: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    mineText: { color: colors.text, lineHeight: 22, fontSize: 15 },
+    theirsText: { color: colors.text, lineHeight: 22, fontSize: 15 },
+    sources: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.xs },
+    sourcesTitle: { fontSize: 13, fontWeight: '700', color: colors.textMuted },
+    source: { fontSize: 13, color: colors.textMuted },
+    time: { fontSize: 11, color: colors.textMuted, alignSelf: 'flex-end' },
+    inputBar: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      paddingHorizontal: screenPadding,
+      paddingVertical: 12,
+      gap: space.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    input: {
+      minHeight: minTouch,
+      maxHeight: 120,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.card,
+      backgroundColor: colors.surface,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      fontSize: 15,
+      color: colors.text,
+    },
+    counter: { fontSize: 12, color: colors.textMuted, alignSelf: 'flex-end', marginTop: 2 },
+    counterOver: { color: colors.danger, fontWeight: '700' },
+    send: {
+      width: minTouch,
+      height: minTouch,
+      borderRadius: minTouch / 2,
+      backgroundColor: colors.action,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 18,
+    },
+    sendDisabled: { opacity: 0.4 },
+    sendIcon: { color: colors.onAction, fontSize: 20, fontWeight: '700' },
+  }),
+);

@@ -3,6 +3,18 @@
  * Kök gezinme: oturum yoksa giriş yığını; oturum varken profil yoksa ilk profil kurulumu,
  * profil varsa 5 sekmeli ana uygulama ve üstündeki ayrıntı ekranları.
  */
+import { themed, useTheme } from '../theme/Theme';
+import { HataBandi } from '../components/HataBandi';
+import { Dugme } from '../components/Dugme';
+import { errorMessage } from '../utils/errors';
+import { usePasswordResetLink } from './passwordResetLink';
+import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
+import { SettingsScreen, ProfilesScreen, ResetScreen } from '../screens/AccountScreens';
+import { LibraryProvider } from '../components/LocalLibrary';
+import { ActivityScreen } from '../screens/ActivityScreen';
+import { LibraryScreen } from '../screens/LibraryScreen';
+import { AssistantButton } from '../components/AssistantButton';
+import { Mark } from '../components/Mark';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +50,7 @@ import { ScanHistoryScreen } from '../screens/ScanHistoryScreen';
 import { ScanScreen } from '../screens/ScanScreen';
 import { ShoppingListScreen } from '../screens/ShoppingListScreen';
 import { TemplatesScreen } from '../screens/TemplatesScreen';
-import { colors } from '../theme/tokens';
+
 import { AltGezinme } from './AltGezinme';
 import type { AuthStackParamList, MainStackParamList, TabParamList } from './types';
 
@@ -47,17 +59,29 @@ const MainStack = createNativeStackNavigator<MainStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 function Yukleniyor(): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const { t } = useTranslation();
   return (
     <View style={styles.center} accessible accessibilityLabel={t('common.loading')}>
-      <ActivityIndicator color={colors.primary} size="large" />
+      <Mark size={100} />
+      <ActivityIndicator color={colors.action} size="small" />
     </View>
   );
 }
 
 function Tabs(): React.JSX.Element {
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <AltGezinme {...props} />}>
+    <Tab.Navigator
+      screenLayout={({ children, navigation, route }) => (
+        <View style={{ flex: 1 }}>
+          {children}
+          {route.name !== 'Scan' && <AssistantButton open={() => navigation.getParent()?.navigate('Chat')} />}
+        </View>
+      )}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <AltGezinme {...props} />}
+    >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Plan" component={PlanScreen} />
       <Tab.Screen name="Scan" component={ScanScreen} />
@@ -68,11 +92,25 @@ function Tabs(): React.JSX.Element {
 }
 
 function MainNavigator(): React.JSX.Element {
-  const { profiles, loaded } = useProfiles();
+  const { palette: colors } = useTheme();
+  const { profiles, loaded, error, refresh } = useProfiles();
+  const { logout } = useAuth();
+  const { t } = useTranslation();
   if (!loaded) {
     return <Yukleniyor />;
   }
-  const stackOptions = { headerShown: false, contentStyle: { backgroundColor: colors.background } };
+  if (error && !profiles.length)
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 20 }}>
+        <HataBandi message={errorMessage(error)} onRetry={refresh} />
+        <Dugme label={t('auth.logout')} variant="link" onPress={() => void logout()} />
+      </View>
+    );
+  const stackOptions = {
+    animation: 'fade_from_bottom' as const,
+    headerShown: false,
+    contentStyle: { backgroundColor: colors.background },
+  };
   if (profiles.length === 0) {
     return (
       <MainStack.Navigator screenOptions={stackOptions}>
@@ -83,6 +121,8 @@ function MainNavigator(): React.JSX.Element {
   return (
     <MainStack.Navigator screenOptions={stackOptions}>
       <MainStack.Screen name="Tabs" component={Tabs} />
+      <MainStack.Screen name="Activity" component={ActivityScreen} />
+      <MainStack.Screen name="Library" component={LibraryScreen} />
       <MainStack.Screen name="ProductResult" component={ProductResultScreen} />
       <MainStack.Screen name="AddProduct" component={AddProductScreen} />
       <MainStack.Screen name="ScanHistory" component={ScanHistoryScreen} />
@@ -91,6 +131,10 @@ function MainNavigator(): React.JSX.Element {
       <MainStack.Screen name="EditProfile" component={EditProfileScreen} />
       <MainStack.Screen name="HealthEdit" component={HealthEditScreen} />
       <MainStack.Screen name="Templates" component={TemplatesScreen} />
+      <MainStack.Screen name="Settings" component={SettingsScreen} />
+      <MainStack.Screen name="Profiles" component={ProfilesScreen} />
+      <MainStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+      <MainStack.Screen name="Reset" component={ResetScreen} />
       <MainStack.Screen name="Privacy" component={PrivacyScreen} />
       <MainStack.Screen name="ReceiptReview" component={ReceiptReviewScreen} />
       <MainStack.Screen name="ReceiptResult" component={ReceiptResultScreen} />
@@ -106,26 +150,61 @@ function MainNavigator(): React.JSX.Element {
 }
 
 export function RootNavigator(): React.JSX.Element {
-  const { status } = useAuth();
+  const { palette: colors } = useTheme();
+  const { status, markSignedOut } = useAuth();
+  const [link, dismiss] = usePasswordResetLink();
+  const [renew, setRenew] = React.useState(false);
+  React.useEffect(() => {
+    if (link) setRenew(false);
+  }, [link]);
   if (status === 'loading') {
     return <Yukleniyor />;
   }
+  if (link && !renew)
+    return (
+      <ResetPasswordScreen
+        key={link.token}
+        token={link.token}
+        onPasswordChanged={markSignedOut}
+        onClose={dismiss}
+        onRequestReset={() => {
+          dismiss();
+          setRenew(true);
+        }}
+      />
+    );
+  if (renew)
+    return (
+      <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+        <AuthStack.Screen name="ForgotPassword">
+          {(props) => <ForgotPasswordScreen {...props} onClose={() => setRenew(false)} />}
+        </AuthStack.Screen>
+        <AuthStack.Screen name="Reset" component={ResetScreen} />
+      </AuthStack.Navigator>
+    );
   if (status === 'signedOut') {
     return (
-      <AuthStack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <AuthStack.Navigator
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+      >
         <AuthStack.Screen name="Login" component={LoginScreen} />
         <AuthStack.Screen name="Register" component={RegisterScreen} />
+        <AuthStack.Screen name="Reset" component={ResetScreen} />
         <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
       </AuthStack.Navigator>
     );
   }
   return (
     <ProfilesProvider>
-      <MainNavigator />
+      <LibraryProvider>
+        <MainNavigator />
+      </LibraryProvider>
     </ProfilesProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  }),
+);

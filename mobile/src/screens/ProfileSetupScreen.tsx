@@ -1,7 +1,8 @@
 // mobile/src/screens/ProfileSetupScreen.tsx — E1 (kayıt sonrası), FR-4.1.7–4.1.9
 /** Kayıttan sonra hesap sahibi profili oluşturma. */
+import { Text, themed } from '../theme/Theme';
 import React, { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { profilesApi } from '../api/endpoints';
@@ -12,10 +13,11 @@ import { Ekran } from '../components/Ekran';
 import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { ProfilFormu } from '../components/ProfilFormu';
-import { colors } from '../theme/tokens';
+
 import { errorMessage } from '../utils/errors';
 
 export function ProfileSetupScreen(): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { refresh } = useProfiles();
   const { logout } = useAuth();
@@ -49,4 +51,4 @@ export function ProfileSetupScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({ info: { fontSize: 15, color: colors.textMuted } });
+const useStyles = themed(colors => StyleSheet.create({ info: { fontSize: 15, color: colors.textMuted } }));

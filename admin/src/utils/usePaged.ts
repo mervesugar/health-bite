@@ -1,5 +1,5 @@
 // admin/src/utils/usePaged.ts — NFR-5.1.5 sayfalı liste yükleme kancası
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError } from '../api/client';
 import type { Page } from '../api/types';
@@ -17,7 +17,9 @@ export function usePaged<T>(path: string, query: Query) {
   const [loading, setLoading] = useState(false);
   const queryKey = JSON.stringify(query);
 
+  const version = useRef(0);
   const load = useCallback(async () => {
+    const id = ++version.current;
     setLoading(true);
     setError(null);
     try {
@@ -26,11 +28,11 @@ export function usePaged<T>(path: string, query: Query) {
         page,
         page_size: PAGE_SIZE,
       });
-      setData(result);
+      if (id === version.current) setData(result);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('errors.generic'));
+      if (id === version.current) setError(err instanceof ApiError ? err.message : t('errors.generic'));
     } finally {
-      setLoading(false);
+      if (id === version.current) setLoading(false);
     }
   }, [api, path, page, queryKey]);
 

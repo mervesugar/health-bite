@@ -4,8 +4,11 @@
  * (tarih aralığı, ürün grubu, il), eşleşen duyuru kartı, kaynak satırı ve son aktarım tarihi.
  * Duyuru kartında uyum rozeti kullanılmaz; uygunsuzluk türü ayrı etiketle gösterilir (D8).
  */
+import { SlidersHorizontal, Megaphone } from 'lucide-react-native';
+import { LoadingRows } from '../components/LoadingRows';
+import { Text, themed, useTheme } from '../theme/Theme';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -13,6 +16,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { announcementsApi, type AnnouncementQuery } from '../api/endpoints';
 import type { Announcement, AnnouncementPage } from '../api/types';
+import { DateField } from '../components/DateField';
 import { Alan } from '../components/Alan';
 import { BosDurum } from '../components/BosDurum';
 import { Dugme } from '../components/Dugme';
@@ -21,7 +25,7 @@ import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { Kart } from '../components/Kart';
 import type { MainStackParamList, TabParamList } from '../navigation/types';
-import { colors, minTouch, radius, space, typography } from '../theme/tokens';
+import { minTouch, radius, space, typography } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 import { formatDate, formatDateTime, parseTurkishDate } from '../utils/format';
 
@@ -31,6 +35,7 @@ type Props = CompositeScreenProps<
 >;
 
 function Etiket({ text }: { text: string }): React.JSX.Element {
+  const styles = useStyles();
   return (
     <View style={styles.tag}>
       <Text style={styles.tagText}>{text}</Text>
@@ -39,7 +44,10 @@ function Etiket({ text }: { text: string }): React.JSX.Element {
 }
 
 export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
+  const { palette: colors } = useTheme();
+  const request = React.useRef(0);
   const [q, setQ] = useState('');
   const [mine, setMine] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -51,7 +59,30 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   const [pageNo, setPageNo] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ı/g, 'i');
+  const cities = t('announcements.cities', { returnObjects: true }) as string[];
+  const suggestions = province.trim()
+    ? cities.filter((c) => normalize(c).startsWith(normalize(province)) && c !== province).slice(0, 4)
+    : [];
+  const filterCount = [dateFrom, dateTo, province, group].filter((v) => v.trim()).length;
+  const fromDate = parseTurkishDate(dateFrom),
+    toDate = parseTurkishDate(dateTo);
+  const badDate = Boolean(
+    (dateFrom.trim() && !fromDate) || (dateTo.trim() && !toDate) || (fromDate && toDate && fromDate > toDate),
+  );
   const load = useCallback(async () => {
+    const id = ++request.current;
+    if (badDate) {
+      setPage(null);
+      setError(null);
+      return;
+    }
     const query: AnnouncementQuery = { page: pageNo };
     if (q.trim().length >= 2) {
       query.q = q.trim();
@@ -74,15 +105,23 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
       query.province = province.trim();
     }
     try {
-      setPage(await announcementsApi.list(query));
+      const next = await announcementsApi.list(query);
+      if (id !== request.current) return;
+      setPage(next);
       setError(null);
     } catch (e) {
-      setError(errorMessage(e));
+      if (id === request.current) setError(errorMessage(e));
     }
-  }, [q, mine, dateFrom, dateTo, group, province, pageNo]);
+  }, [badDate, q, mine, dateFrom, dateTo, group, province, pageNo]);
 
   useEffect(() => {
-    void load();
+    setPage(null);
+    setError(null);
+    const timer = setTimeout(() => void load(), q || group || province || dateFrom || dateTo ? 320 : 0);
+    return () => {
+      clearTimeout(timer);
+      request.current++;
+    };
   }, [load]);
 
   const clearFilters = (): void => {
@@ -97,7 +136,11 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   const filtersActive = Boolean(q.trim() || dateFrom || dateTo || group || province);
   const matched = page?.items.filter((a) => a.matched_brand) ?? [];
   const card = (a: Announcement): React.JSX.Element => (
-    <Pressable key={a.id} onPress={() => navigation.navigate('AnnouncementDetail', { id: a.id })} accessibilityRole="button">
+    <Pressable
+      key={a.id}
+      onPress={() => navigation.navigate('AnnouncementDetail', { id: a.id })}
+      accessibilityRole="button"
+    >
       <Kart style={styles.card}>
         <Text style={styles.cardTitle}>{a.nonconformity}</Text>
         <Text style={styles.muted}>
@@ -112,14 +155,30 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   );
 
   return (
-    <Ekran header={<EkranBasligi title={t('announcements.title')} subtitle={t('announcements.subtitle')} />}>
-      <Alan label={t('announcements.search')} value={q} onChangeText={(v) => { setQ(v); setPageNo(1); }} placeholder={t('announcements.searchPlaceholder')} />
+    <Ekran
+      assistantSpace
+      header={<EkranBasligi title={t('announcements.title')} subtitle={t('announcements.subtitle')} />}
+    >
+      <Alan
+        search
+        hint={q.trim().length === 1 ? t('announcements.short') : undefined}
+        label={t('announcements.search')}
+        value={q}
+        onChangeText={(v) => {
+          setQ(v);
+          setPageNo(1);
+        }}
+        placeholder={t('announcements.searchPlaceholder')}
+      />
       <View style={styles.row}>
         <View style={styles.segment}>
           {[false, true].map((value) => (
             <Pressable
               key={String(value)}
-              onPress={() => { setMine(value); setPageNo(1); }}
+              onPress={() => {
+                setMine(value);
+                setPageNo(1);
+              }}
               accessibilityRole="tab"
               accessibilityState={{ selected: mine === value }}
               style={[styles.segmentItem, mine === value && styles.segmentSelected]}
@@ -130,42 +189,126 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
             </Pressable>
           ))}
         </View>
-        <Pressable onPress={() => setShowFilters((v) => !v)} accessibilityRole="button" accessibilityLabel={t('announcements.filters')} style={styles.filterButton}>
-          <Text style={styles.filterIcon}>⚙︎</Text>
+        <Pressable
+          onPress={() => setShowFilters((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={t('announcements.filters')}
+          accessibilityState={{ expanded: showFilters }}
+          style={[
+            styles.filterButton,
+            showFilters || dateFrom || dateTo || group || province ? { backgroundColor: colors.peach } : null,
+          ]}
+        >
+          <SlidersHorizontal size={21} color={colors.primary} />
+          {filterCount ? <Text>{filterCount}</Text> : null}
         </Pressable>
       </View>
+      {badDate && !showFilters ? (
+        <Text accessibilityRole="alert">{t('announcements.invalidRange')}</Text>
+      ) : null}
       {showFilters ? (
         <Kart style={styles.card}>
-          <Alan label={t('announcements.dateFrom')} value={dateFrom} onChangeText={setDateFrom} placeholder={t('profile.birthPlaceholder')} />
-          <Alan label={t('announcements.dateTo')} value={dateTo} onChangeText={setDateTo} placeholder={t('profile.birthPlaceholder')} />
-          <Alan label={t('announcements.productGroup')} value={group} onChangeText={setGroup} />
-          <Alan label={t('announcements.province')} value={province} onChangeText={setProvince} />
+          <DateField
+            label={t('announcements.dateFrom')}
+            value={dateFrom}
+            onChangeText={(v) => {
+              setDateFrom(v);
+              setPageNo(1);
+            }}
+          />
+          <DateField
+            label={t('announcements.dateTo')}
+            value={dateTo}
+            onChangeText={(v) => {
+              setDateTo(v);
+              setPageNo(1);
+            }}
+          />
+          {badDate ? <Text accessibilityRole="alert">{t('announcements.invalidRange')}</Text> : null}
+          <Alan
+            label={t('announcements.productGroup')}
+            value={group}
+            onChangeText={(v) => {
+              setGroup(v);
+              setPageNo(1);
+            }}
+          />
+          <Alan
+            label={t('announcements.province')}
+            value={province}
+            onChangeText={(v) => {
+              setProvince(v);
+              setPageNo(1);
+            }}
+          />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {suggestions.map((city) => (
+              <Pressable
+                key={city}
+                style={{ padding: 12, minHeight: 44 }}
+                accessibilityRole="button"
+                onPress={() => {
+                  setProvince(city);
+                  setPageNo(1);
+                }}
+              >
+                <Text>{city}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {page && !badDate ? (
+            <Text accessibilityLiveRegion="polite">
+              {t('announcements.resultCount', { count: page.total })}
+            </Text>
+          ) : null}
           <Dugme label={t('announcements.clearFilters')} variant="link" onPress={clearFilters} />
         </Kart>
       ) : null}
       {error ? <HataBandi message={error} onRetry={load} /> : null}
 
+      {!badDate && !page && !error && <LoadingRows label={t('common.loading')} />}
       {page && !page.last_import_at ? (
-        <BosDurum message={t('announcements.notLoaded')} actionLabel={t('announcements.openSource')} onAction={() => void Linking.openURL(page.source_url)} />
+        <BosDurum
+          icon={Megaphone}
+          message={t('announcements.notLoaded')}
+          actionLabel={t('announcements.openSource')}
+          onAction={() => void Linking.openURL(page.source_url)}
+        />
       ) : null}
       {page && page.last_import_at && page.items.length === 0 ? (
         mine && !filtersActive ? (
-          <BosDurum message={t('announcements.noScans')} />
+          <BosDurum
+            icon={Megaphone}
+            message={t('announcements.noScans')}
+            actionLabel={t('announcements.all')}
+            onAction={() => {
+              setMine(false);
+              setPageNo(1);
+            }}
+          />
         ) : (
-          <BosDurum message={t('announcements.noResults')} actionLabel={t('announcements.clearFilters')} onAction={clearFilters} />
+          <BosDurum
+            icon={Megaphone}
+            message={t('announcements.noResults')}
+            actionLabel={t('announcements.clearFilters')}
+            onAction={clearFilters}
+          />
         )
       ) : null}
 
       {matched.length > 0 ? (
         <Kart style={[styles.card, styles.matchCard]}>
-          <Text style={styles.matchTitle}>🧾 {t('announcements.matchedTitle')}</Text>
+          <Text style={styles.matchTitle}>{t('announcements.matchedTitle')}</Text>
           {matched.slice(0, 1).map((a) => (
             <View key={a.id} style={styles.gap}>
               <Text style={styles.cardTitle}>{a.product_name}</Text>
               <Text style={styles.body}>{t('announcements.matchedBrand', { brand: a.brand })}</Text>
               <Text style={styles.body}>{a.nonconformity}</Text>
               <Etiket text={a.nonconformity_type} />
-              <Dugme label={t('announcements.read')} onPress={() => navigation.navigate('AnnouncementDetail', { id: a.id })} />
+              <Dugme
+                label={t('announcements.read')}
+                onPress={() => navigation.navigate('AnnouncementDetail', { id: a.id })}
+              />
             </View>
           ))}
         </Kart>
@@ -176,8 +319,20 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
           <Text style={styles.section}>{t('announcements.list')}</Text>
           {page.items.map(card)}
           <View style={styles.row}>
-            <Dugme label={t('common.previous')} variant="secondary" disabled={pageNo <= 1} onPress={() => setPageNo((p) => p - 1)} style={styles.flex} />
-            <Dugme label={t('common.next')} variant="secondary" disabled={pageNo >= page.total_pages} onPress={() => setPageNo((p) => p + 1)} style={styles.flex} />
+            <Dugme
+              label={t('common.previous')}
+              variant="secondary"
+              disabled={pageNo <= 1}
+              onPress={() => setPageNo((p) => p - 1)}
+              style={styles.flex}
+            />
+            <Dugme
+              label={t('common.next')}
+              variant="secondary"
+              disabled={pageNo >= page.total_pages}
+              onPress={() => setPageNo((p) => p + 1)}
+              style={styles.flex}
+            />
           </View>
         </>
       ) : null}
@@ -187,34 +342,71 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
           <Pressable onPress={() => void Linking.openURL(page.source_url)} accessibilityRole="link">
             <Text style={styles.link}>{t('announcements.source', { source: page.source_name })}</Text>
           </Pressable>
-          {page.last_import_at ? <Text style={styles.muted}>{t('announcements.lastImport', { date: formatDateTime(page.last_import_at) })}</Text> : null}
+          {page.last_import_at ? (
+            <Text style={styles.muted}>
+              {t('announcements.lastImport', { date: formatDateTime(page.last_import_at) })}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </Ekran>
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  gap: { gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  segment: { flex: 1, flexDirection: 'row', borderRadius: radius.button, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.surface },
-  segmentItem: { flex: 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
-  segmentSelected: { backgroundColor: colors.primary },
-  segmentText: { color: colors.primary, fontWeight: '600' },
-  segmentTextSelected: { color: colors.onPrimary },
-  filterButton: { width: minTouch, height: minTouch, borderRadius: radius.button, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  filterIcon: { fontSize: 20, color: colors.primary },
-  card: { padding: space.lg, gap: space.xs },
-  matchCard: { borderColor: colors.primary, borderWidth: 2 },
-  matchTitle: { ...typography.cardTitle, color: colors.primary },
-  cardTitle: { ...typography.cardTitle, color: colors.primary },
-  body: { fontSize: 15, color: colors.text },
-  muted: { fontSize: 13, color: colors.textMuted },
-  section: { ...typography.section, color: colors.text },
-  tag: { alignSelf: 'flex-start', borderRadius: radius.chip, borderWidth: 1, borderColor: colors.textMuted, paddingHorizontal: space.sm, paddingVertical: 2 },
-  tagText: { fontSize: 12, color: colors.text, fontWeight: '600' },
-  sourceRow: { gap: space.xs, alignItems: 'center' },
-  link: { color: colors.primary, fontWeight: '600', textDecorationLine: 'underline' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    gap: { gap: space.sm },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    rowBetween: {
+      flexWrap: 'wrap',
+      gap: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    segment: {
+      flex: 1,
+      flexDirection: 'row',
+      borderRadius: radius.button,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
+      backgroundColor: colors.surface,
+    },
+    segmentItem: { flex: 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
+    segmentSelected: { backgroundColor: colors.primary },
+    segmentText: { color: colors.primary, fontWeight: '600' },
+    segmentTextSelected: { color: colors.onPrimary },
+    filterButton: {
+      width: minTouch,
+      height: minTouch,
+      borderRadius: radius.button,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+    },
+    filterIcon: { fontSize: 20, color: colors.primary },
+    card: { padding: space.lg, gap: space.xs },
+    matchCard: { borderColor: colors.border, borderLeftColor: colors.action, borderLeftWidth: 4 },
+    matchTitle: { ...typography.cardTitle, color: colors.primary },
+    cardTitle: { ...typography.cardTitle, color: colors.primary },
+    body: { fontSize: 15, color: colors.text },
+    muted: { fontSize: 13, color: colors.textMuted },
+    section: { ...typography.section, color: colors.text },
+    tag: {
+      flexShrink: 1,
+      alignSelf: 'flex-start',
+      borderRadius: radius.chip,
+      borderWidth: 1,
+      borderColor: colors.textMuted,
+      paddingHorizontal: space.sm,
+      paddingVertical: 2,
+    },
+    tagText: { fontSize: 12, color: colors.text, fontWeight: '600' },
+    sourceRow: { gap: space.xs, alignItems: 'center' },
+    link: { color: colors.accent, fontWeight: '600', textDecorationLine: 'underline' },
+  }),
+);

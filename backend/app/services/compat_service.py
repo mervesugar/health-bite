@@ -92,6 +92,7 @@ async def load_active_rules(db: AsyncSession) -> list[Rule]:
 def product_subject(product: Product) -> Subject:
     return Subject(
         ingredients_text=product.ingredients_text,
+        allergens_confirmed=product.allergens_confirmed,
         allergens=tuple(product.allergens or ()),
         traces=tuple(product.traces or ()),
         verified=product.verification_status == VerificationStatus.DOGRULANMIS,

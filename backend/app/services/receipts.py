@@ -26,7 +26,7 @@ from app.models.user import User
 from app.services.compat_service import evaluate_subject, product_subject
 from app.services.products import searchable
 
-GROUP_KEYS = ("UYGUN_DEGIL", "DIKKAT", "UYGUN", "ESLESMEDI")
+GROUP_KEYS = ("UYGUN_DEGIL", "DIKKAT", "UYGUN", "ESLESMEDI", "DEGERLENDIRILEMEDI")
 MIN_MATCH_SCORE = 0.5
 _UNIT_TOKEN = re.compile(r"^\d+([.,]\d+)?(g|gr|kg|l|lt|ml|cl|ad|adet|x)?$")
 _STOP = {"tam", "yagli", "yarim", "light", "adet", "paket", "pk", "kutu", "sise", "cam", "pet"}
@@ -179,7 +179,7 @@ async def build_result(db: AsyncSession, receipt: Receipt) -> dict[str, Any]:
         product = products.get(line.product_id) if line.product_id else None
         matched = product is not None
         profiles = _line_profiles(line.id) if matched else []
-        group = line.result if matched and line.result else "ESLESMEDI"
+        group = (line.result or "DEGERLENDIRILEMEDI") if matched else "ESLESMEDI"
         if group == "UYGUN_DEGIL":
             if line.price is not None:
                 unsuitable_spend += line.price
@@ -218,6 +218,9 @@ async def build_result(db: AsyncSession, receipt: Receipt) -> dict[str, Any]:
 
 def month_bounds(month: str) -> tuple[date, date]:
     year, mon = (int(part) for part in month.split("-"))
+    if year == 0 or (year == 9999 and mon == 12):
+        from app.core.errors import AppException
+        raise AppException(422, "VALIDATION_ERROR", "errors.required", field="month")
     start = date(year, mon, 1)
     end = date(year + (mon == 12), 1 if mon == 12 else mon + 1, 1)
     return start, end

@@ -1,7 +1,8 @@
 // mobile/src/dev/BilesenGalerisi.tsx — UI_SPEC §3 (geliştirme ekranı), UI-3.1.5
 /** Yalnızca geliştirme kipinde açılan ortak bileşen galerisi (görsel kontrol için). */
+import { Text } from '../theme/Theme';
 import React, { useState } from 'react';
-import { Text } from 'react-native';
+
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 

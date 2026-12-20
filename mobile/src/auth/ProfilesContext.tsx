@@ -1,5 +1,5 @@
 // mobile/src/auth/ProfilesContext.tsx — FR-4.1.7, FR-4.1.12, FR-4.5.1
-/** Hesaptaki profiller ve değerlendirmeye katılacak seçili üyeler (seçim yoksa hepsi). */
+/** Hesaptaki profiller ve değerlendirmeye katılacak seçili üyeler (seçim yoksa tüm profiller). */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { profilesApi } from '../api/endpoints';
@@ -20,7 +20,11 @@ export function ProfilesProvider({ children }: { children: React.ReactNode }): R
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selection, setSelectedIds] = useState<number[]>([]);
+  const selectedIds = useMemo(
+    () => (selection.length ? selection : profiles.map((p) => p.id)),
+    [selection, profiles],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -55,3 +59,7 @@ export function useProfiles(): ProfilesValue {
 }
 
 /** Profil görünen adı: "Fatma (Annem)" / "Zeynep (Ben)". */
+export function profileLabel(profile: Profile, selfLabel: string): string {
+  const relation = profile.is_owner ? selfLabel : profile.relation;
+  return relation ? `${profile.name} (${relation})` : profile.name;
+}

@@ -1,15 +1,16 @@
 {
   "expo": {
     "name": "Health Bite",
+    "scheme": "healthbite",
     "slug": "health-bite",
     "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/health-bite-universal.png",
+    "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/health-bite.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7F5F0"
+      "backgroundColor": "#FAFAF8"
     },
     "ios": {
       "supportsTablet": false,
@@ -18,10 +19,8 @@
     "android": {
       "package": "tr.healthbite.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F7F5F0",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FAFAF8",
+        "foregroundImage": "./assets/health-bite.png"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -34,7 +33,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/health-bite.png"
     },
     "plugins": [
       "expo-secure-store",

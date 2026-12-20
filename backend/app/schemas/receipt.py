@@ -10,6 +10,7 @@ MAX_LINES = 100
 class ConfirmLine(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    product_id: int | None = Field(default=None, gt=0)
     read_name: str = Field(min_length=1, max_length=200)
     # FR-4.3.4: fiyatı okunamayan satır boş fiyatla onaylanabilir.
     price: float | None = Field(default=None, ge=0, le=1_000_000)

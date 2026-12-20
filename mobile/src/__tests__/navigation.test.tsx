@@ -37,6 +37,6 @@ describe('AltGezinme', () => {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
     await fireEvent.press(screen.getByTestId('sekme-Scan'));
-    expect(navigate).toHaveBeenCalledWith('Scan', undefined);
+    expect(navigate).toHaveBeenCalledWith('Scan', { mode: 'barcode' });
   });
 });

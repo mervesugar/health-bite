@@ -1,9 +1,10 @@
 // mobile/src/components/Dugme.tsx — UI-3.1.15, UI-3.1.9
 /** Ortak düğme: en az 48 dp; birincil/ikincil/tehlike; yüklenirken pasif (çift gönderim yok). */
+import { Text, themed, useTheme } from '../theme/Theme';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, minTouch, radius, space } from '../theme/tokens';
+import { minTouch, radius, space } from '../theme/tokens';
 
 interface Props {
   label: string;
@@ -18,6 +19,8 @@ interface Props {
 }
 
 export function Dugme({ label, onPress, variant = 'primary', disabled, loading, icon, style, height, testID }: Props): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -37,7 +40,7 @@ export function Dugme({ label, onPress, variant = 'primary', disabled, loading, 
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' || variant === 'danger' ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onAction : variant === 'danger' ? colors.onPrimary : colors.primary} />
       ) : (
         <Text style={[styles.text, styles[`${variant}Text` as const]]}>
           {icon ? `${icon}  ` : ''}
@@ -48,24 +51,24 @@ export function Dugme({ label, onPress, variant = 'primary', disabled, loading, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   base: {
-    minHeight: minTouch,
+    minHeight: minTouch + 4, paddingVertical: 10,
     borderRadius: radius.button,
     paddingHorizontal: space.lg,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
   },
-  primary: { backgroundColor: colors.primary },
+  primary: { backgroundColor: colors.action },
   secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   danger: { backgroundColor: colors.danger },
   link: { backgroundColor: 'transparent', paddingHorizontal: 0, alignItems: 'flex-start' },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.8 },
-  text: { fontSize: 16, fontWeight: '600' },
-  primaryText: { color: colors.onPrimary },
+  text: { flexShrink: 1, textAlign: "center", fontSize: 16, fontWeight: '600' },
+  primaryText: { color: colors.onAction },
   secondaryText: { color: colors.primary },
   dangerText: { color: colors.onPrimary },
-  linkText: { color: colors.primary },
-});
+  linkText: { color: colors.accent },
+}));

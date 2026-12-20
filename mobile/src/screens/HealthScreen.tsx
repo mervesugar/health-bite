@@ -5,8 +5,22 @@
  * sağlık bilgileri (alerji / hastalık / ilaç) — rıza yoksa açık rıza çağrısı (FR-4.2.1),
  * hazır şablon, gizlilik ve veriler, çıkış.
  */
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Text, themed, useTheme } from '../theme/Theme';
+import {
+  Settings,
+  UsersRound,
+  ShieldCheck,
+  LayoutTemplate,
+  ChartNoAxesCombined,
+  TriangleAlert,
+  Pill,
+  ClipboardList,
+  ChevronRight,
+  Pencil,
+  Trash2,
+} from 'lucide-react-native';
+import React, { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -14,18 +28,19 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { consentApi, healthApi, profilesApi } from '../api/endpoints';
 import type { ConsentStatus, HealthRecord, WeightEntry } from '../api/types';
-import { useAuth } from '../auth/AuthContext';
+import { PhotoEditor } from '../components/LocalLibrary';
 import { useProfiles } from '../auth/ProfilesContext';
 import { Dugme } from '../components/Dugme';
 import { Ekran } from '../components/Ekran';
 import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { Ayirici, Kart } from '../components/Kart';
+import { LoadingRows } from '../components/LoadingRows';
 import { KiloGrafigi } from '../components/KiloGrafigi';
 import { OnayPenceresi } from '../components/OnayPenceresi';
 import { ProfilCipi } from '../components/ProfilCipi';
 import type { MainStackParamList, TabParamList } from '../navigation/types';
-import { colors, minTouch, space, typography } from '../theme/tokens';
+import { minTouch, space, typography } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 import { formatDateTime, formatDecimal } from '../utils/format';
 
@@ -34,35 +49,45 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<MainStackParamList>
 >;
 
-const MAX_PROFILES = 6;
-
 export function HealthScreen({ navigation }: Props): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const { profiles, refresh } = useProfiles();
   const [activeId, setActiveId] = useState<number | null>(null);
   const [consent, setConsent] = useState<ConsentStatus | null>(null);
   const [records, setRecords] = useState<HealthRecord[]>([]);
+  const [showAll, expand] = useState(false);
   const [weights, setWeights] = useState<WeightEntry[]>([]);
   const [showBmi, setShowBmi] = useState(false);
-  const [limitMessage, setLimitMessage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<WeightEntry | null>(null);
 
-  const active = profiles.find((p) => p.id === activeId) ?? profiles[0];
+  const active = profiles.find((p) => p.id === activeId) ?? profiles.find((p) => p.is_owner) ?? profiles[0];
 
+  const request = React.useRef(0);
   const load = useCallback(async () => {
+    const id = ++request.current;
+    setConsent(null);
+    setError(null);
+    setWeights([]);
+    expand(false);
+    setRecords([]);
+    setPendingDelete(null);
     if (!active) {
       return;
     }
     try {
       const [status, weightPage] = await Promise.all([consentApi.status(), profilesApi.weights(active.id)]);
+      if (id !== request.current) return;
+      const entries = status.active ? (await healthApi.list(active.id)).items : [];
+      if (id !== request.current) return;
       setConsent(status);
       setWeights(weightPage.items);
-      setRecords(status.active ? (await healthApi.list(active.id)).items : []);
+      setRecords(entries);
       setError(null);
     } catch (e) {
-      setError(errorMessage(e));
+      if (id === request.current) setError(errorMessage(e));
     }
   }, [active]);
 
@@ -71,8 +96,11 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
       void refresh();
     }, [refresh]),
   );
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     void load();
+    return () => {
+      request.current++;
+    };
   }, [load]);
 
   const byKind = (kind: HealthRecord['kind']): string => {
@@ -81,44 +109,106 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
   };
 
   const history = [
-    ...weights.map((w) => ({ at: w.recorded_at, value: showBmi ? w.bmi : w.weight_kg })),
+    ...weights
+      .slice()
+      .sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at))
+      .map((w) => ({ at: w.recorded_at, value: showBmi ? w.bmi : w.weight_kg })),
     ...(active ? [{ at: new Date().toISOString(), value: showBmi ? active.bmi : active.weight_kg }] : []),
   ];
 
   return (
-    <Ekran header={<EkranBasligi title={t('health.title')} />}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {profiles.map((p) => (
-          <ProfilCipi key={p.id} label={p.is_owner ? t('profile.me') : p.name} selected={active?.id === p.id} onPress={() => setActiveId(p.id)} />
-        ))}
-        <ProfilCipi
-          label={t('health.addMember')}
-          variant="add"
-          onPress={() => (profiles.length >= MAX_PROFILES ? setLimitMessage(true) : navigation.navigate('AddMember'))}
+    <Ekran
+      assistantSpace
+      header={
+        <EkranBasligi
+          title={t('health.title')}
+          right={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.title')}
+              style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
+              onPress={() => navigation.navigate('Settings')}
+            >
+              <Settings color={colors.text} />
+            </Pressable>
+          }
         />
-      </ScrollView>
-      {limitMessage ? <HataBandi message={t('health.profileLimit')} /> : null}
+      }
+    >
+      {profiles.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {profiles.map((p) => (
+            <ProfilCipi
+              key={p.id}
+              label={p.is_owner ? t('profile.me') : p.name}
+              selected={active?.id === p.id}
+              onPress={() => setActiveId(p.id)}
+            />
+          ))}
+        </ScrollView>
+      )}
       {error ? <HataBandi message={error} onRetry={load} /> : null}
 
       {active ? (
-        <Kart style={styles.pad}>
-          <Text style={styles.name}>{active.name}</Text>
-          <Text style={styles.muted}>{t('health.age', { age: active.age })}</Text>
-          <Text style={styles.body}>
-            {t('health.metrics', {
-              height: formatDecimal(active.height_cm, 0),
-              weight: formatDecimal(active.weight_kg, 1),
-              bmi: formatDecimal(active.bmi, 1),
-            })}
-          </Text>
-          <Dugme label={t('health.editProfile')} variant="link" onPress={() => navigation.navigate('EditProfile', { profileId: active.id })} />
+        <Kart>
+          <View style={styles.identity}>
+            <View style={styles.portrait}>
+              <PhotoEditor
+                key={active.id}
+                photoKey={'profile.' + active.id}
+                name={active.name}
+                size={84}
+                profileIcon
+              />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.name}>
+                {active.name.trim().replace(/^./u, (c) => c.toLocaleUpperCase('tr-TR'))}
+              </Text>
+              <Text style={styles.age}>{t('health.age', { age: active.age })}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('EditProfile', { profileId: active.id })}
+                style={({ pressed }) => [styles.edit, pressed && { opacity: 0.6 }]}
+              >
+                <Pencil size={16} color={colors.accent} />
+                <Text style={styles.editText}>{t('health.editProfile')}</Text>
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.metrics}>
+            {[
+              [t('health.height'), t('health.cmValue', { value: formatDecimal(active.height_cm, 0) })],
+              [t('health.weight'), t('health.kgValue', { value: formatDecimal(active.weight_kg, 1) })],
+              [t('health.bmiShort'), formatDecimal(active.bmi, 1)],
+            ].map(([label, value], i) => (
+              <View key={label} style={[styles.metric, i > 0 && styles.divide]}>
+                <Text style={styles.muted}>{label}</Text>
+                <Text style={styles.metricValue}>{value}</Text>
+              </View>
+            ))}
+          </View>
         </Kart>
       ) : null}
-
-      {active ? (
+      {active && consent && weights.length === 0 && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('EditProfile', { profileId: active.id })}
+        >
+          <Kart style={styles.healthRow}>
+            <ChartNoAxesCombined size={23} color={colors.primary} />
+            <View style={styles.flex}>
+              <Text style={styles.cardTitle}>{t('health.history')}</Text>
+              <Text style={styles.muted}>{t('health.firstMeasurement')}</Text>
+            </View>
+            <ChevronRight size={19} color={colors.textMuted} />
+          </Kart>
+        </Pressable>
+      )}
+      {active && weights.length > 0 ? (
         <Kart style={styles.pad}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.cardTitle}>{t('health.weightHistory')}</Text>
+          <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+            <Text style={[styles.cardTitle, { flexShrink: 1 }]}>{t('health.history')}</Text>
             <View style={styles.toggle}>
               {[false, true].map((bmi) => (
                 <Pressable
@@ -129,66 +219,113 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
                   style={[styles.toggleItem, showBmi === bmi && styles.toggleSelected]}
                 >
                   <Text style={[styles.toggleText, showBmi === bmi && styles.toggleTextSelected]}>
-                    {t(bmi ? 'health.bmi' : 'health.kg')}
+                    {t(bmi ? 'health.bmiShort' : 'health.weight')}
                   </Text>
                 </Pressable>
               ))}
             </View>
           </View>
-          <KiloGrafigi points={history} unit={showBmi ? t('health.bmi') : t('health.kg')} />
-          {weights.map((w) => (
-            <View key={w.id} style={styles.rowBetween}>
-              <Text style={styles.muted}>
-                {formatDateTime(w.recorded_at)} · {formatDecimal(w.weight_kg, 1)} {t('health.kg')} · {t('health.bmi')} {formatDecimal(w.bmi, 1)}
-              </Text>
-              <Dugme label={t('common.delete')} variant="link" onPress={() => setPendingDelete(w)} />
-            </View>
-          ))}
+          <KiloGrafigi points={history} unit={showBmi ? t('health.bmiShort') : t('health.kg')} />
+          {weights
+            .slice()
+            .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))
+            .slice(0, showAll ? weights.length : 2)
+            .map((w) => (
+              <View key={w.id} style={styles.rowBetween}>
+                <View style={styles.flex}>
+                  <Text style={styles.cardTitle}>
+                    {t('health.kgValue', { value: formatDecimal(w.weight_kg, 1) })} · {t('health.bmiShort')}{' '}
+                    {formatDecimal(w.bmi, 1)}
+                  </Text>
+                  <Text style={styles.muted}>{formatDateTime(w.recorded_at)}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.delete') + ' · ' + formatDateTime(w.recorded_at)}
+                  onPress={() => setPendingDelete(w)}
+                  style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Trash2 size={18} color={colors.textMuted} />
+                </Pressable>
+              </View>
+            ))}
+          {weights.length > 2 && (
+            <Dugme
+              variant="link"
+              label={showAll ? t('health.less') : t('health.more', { count: weights.length })}
+              onPress={() => expand((v) => !v)}
+            />
+          )}
         </Kart>
       ) : null}
 
       <Text style={styles.section} accessibilityRole="header">
         {t('health.healthInfo')}
       </Text>
+      {!consent && !error && <LoadingRows label={t('common.loading')} />}
       {consent && !consent.active ? (
         <Kart style={styles.pad}>
           <Text style={styles.body}>{t('health.consentCall')}</Text>
           <Dugme label={t('health.giveConsent')} onPress={() => navigation.navigate('Consent')} />
         </Kart>
-      ) : active ? (
+      ) : active && consent?.active ? (
         <Kart>
           {(['ALERJI', 'KRONIK_HASTALIK', 'ILAC'] as const).map((kind, index) => (
             <View key={kind}>
               {index > 0 ? <Ayirici /> : null}
-              <Pressable onPress={() => navigation.navigate('HealthEdit', { profileId: active.id })} accessibilityRole="button" style={styles.healthRow}>
+              <Pressable
+                onPress={() => navigation.navigate('HealthEdit', { profileId: active.id, section: kind })}
+                accessibilityRole="button"
+                style={styles.healthRow}
+              >
+                <View style={{ padding: 10, borderRadius: 13, backgroundColor: colors.iconTile }}>
+                  {React.createElement(
+                    kind === 'ALERJI' ? TriangleAlert : kind === 'ILAC' ? Pill : ClipboardList,
+                    { size: 21, color: colors.primary },
+                  )}
+                </View>
                 <View style={styles.flex}>
                   <Text style={styles.cardTitle}>{t(`health.kinds.${kind}`)}</Text>
                   <Text style={styles.muted}>{byKind(kind)}</Text>
                 </View>
-                <Text style={styles.chevron}>›</Text>
+                <ChevronRight color={colors.textMuted} size={19} />
               </Pressable>
             </View>
           ))}
         </Kart>
       ) : null}
 
-      {active && consent?.active ? (
-        <Kart>
-          <Pressable onPress={() => navigation.navigate('Templates', { profileId: active.id })} accessibilityRole="button" style={styles.healthRow}>
-            <Text style={[styles.cardTitle, styles.flex]}>{t('health.applyTemplate')}</Text>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
-        </Kart>
-      ) : null}
+      <Text style={styles.section} accessibilityRole="header">
+        {t('health.management')}
+      </Text>
       <Kart>
-        <Pressable onPress={() => navigation.navigate('Privacy')} accessibilityRole="button" style={styles.healthRow}>
-          <Text style={[styles.cardTitle, styles.flex]}>{t('health.privacy')}</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
+        {[
+          { label: t('settings.profiles'), Icon: UsersRound, open: () => navigation.navigate('Profiles') },
+          ...(active && consent?.active
+            ? [
+                {
+                  label: t('health.applyTemplate'),
+                  Icon: LayoutTemplate,
+                  open: () => navigation.navigate('Templates', { profileId: active.id }),
+                },
+              ]
+            : []),
+          { label: t('health.privacy'), Icon: ShieldCheck, open: () => navigation.navigate('Privacy') },
+        ].map(({ label, Icon, open }, index) => (
+          <React.Fragment key={label}>
+            {index > 0 && <Ayirici />}
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.healthRow, pressed && { backgroundColor: colors.iconTile }]}
+              onPress={open}
+            >
+              <Icon size={21} color={colors.primary} />
+              <Text style={[styles.cardTitle, styles.flex]}>{label}</Text>
+              <ChevronRight size={19} color={colors.textMuted} />
+            </Pressable>
+          </React.Fragment>
+        ))}
       </Kart>
-      {__DEV__ ? <Dugme label={t('dev.gallery')} variant="link" onPress={() => navigation.navigate('ComponentGallery')} /> : null}
-      <Dugme label={t('auth.logout')} variant="secondary" onPress={() => void logout()} />
-
       <OnayPenceresi
         visible={pendingDelete !== null}
         title={t('health.deleteWeightTitle')}
@@ -212,20 +349,61 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  pad: { padding: space.lg, gap: space.xs },
-  name: { fontSize: 22, fontWeight: '700', color: colors.primary },
-  muted: { fontSize: 13, color: colors.textMuted, flexShrink: 1 },
-  body: { fontSize: 15, color: colors.text },
-  cardTitle: { ...typography.cardTitle, color: colors.text },
-  section: { ...typography.section, color: colors.text },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  toggle: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: 999, overflow: 'hidden' },
-  toggleItem: { minHeight: minTouch, paddingHorizontal: space.lg, justifyContent: 'center' },
-  toggleSelected: { backgroundColor: colors.primary },
-  toggleText: { color: colors.primary, fontWeight: '600' },
-  toggleTextSelected: { color: colors.onPrimary },
-  healthRow: { flexDirection: 'row', alignItems: 'center', padding: space.lg, gap: space.md, minHeight: minTouch + 8 },
-  chevron: { fontSize: 24, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    pad: { padding: space.lg, gap: space.xs },
+    identity: {
+      backgroundColor: colors.hero,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 18,
+      paddingHorizontal: 18,
+      paddingTop: 18,
+      paddingBottom: 12,
+    },
+    portrait: { paddingBottom: 6 },
+    age: { fontSize: 15, color: colors.textMuted, marginTop: 3 },
+    edit: { minHeight: 48, alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 7 },
+    editText: { flexShrink: 1, fontSize: 15, fontWeight: '700', color: colors.accent },
+    metrics: { flexDirection: 'row', paddingVertical: 17 },
+    metric: { flex: 1, alignItems: 'center', paddingHorizontal: 3, gap: 4 },
+    divide: { borderLeftColor: colors.border, borderLeftWidth: 1 },
+    metricValue: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.primary,
+      textAlign: 'center',
+      fontVariant: ['tabular-nums'],
+    },
+    name: { fontSize: 24, fontWeight: '700', color: colors.primary },
+    muted: { fontSize: 14, lineHeight: 20, color: colors.textMuted, flexShrink: 1 },
+    body: { fontSize: 15, color: colors.text },
+    cardTitle: { ...typography.cardTitle, color: colors.text },
+    section: { ...typography.section, color: colors.text },
+    rowBetween: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: space.sm,
+    },
+    toggle: {
+      flexDirection: 'row',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 999,
+      overflow: 'hidden',
+    },
+    toggleItem: { minHeight: minTouch, paddingHorizontal: space.md, justifyContent: 'center' },
+    toggleSelected: { backgroundColor: colors.primary },
+    toggleText: { color: colors.primary, fontWeight: '600' },
+    toggleTextSelected: { color: colors.onPrimary },
+    healthRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: space.lg,
+      gap: space.md,
+      minHeight: minTouch + 8,
+    },
+  }),
+);

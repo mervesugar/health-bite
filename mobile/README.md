@@ -50,7 +50,7 @@ npx expo start --web -c
 Tarayıcıda `http://localhost:8081` açılır. Uygulama `http://localhost:8000/api/v1` adresine bağlanır;
 backend bu kaynağa CORS ile izin verir (`docker-compose.yml`). Web sürümünde:
 
-- Oturum jetonları sekme kapanınca silinen `sessionStorage`'da tutulur (telefonda güvenli depo).
+- Web sürümünde oturum bellekte tutulur. Sayfayı yenilediğinizde yeniden giriş yapmanız gerekir. Telefonda güvenli depo kullanılır.
 - Kamera, bilgisayarın web kamerasıdır; tarayıcı ilk açılışta izin ister. Fiş/yemek için
   "Galeriden seç" bilgisayardaki bir görsel dosyasını seçtirir.
 - "Verilerimi indir" dosyayı tarayıcının İndirilenler klasörüne kaydeder.

@@ -1,10 +1,11 @@
 // mobile/src/components/KiloGrafigi.tsx — FR-4.1.10, UI_SPEC E9 §4, D5
 /** Kilo/VKİ geçmişi çizgi grafiği (bağımlılıksız; noktalar ve bağlantı çizgileri View ile). */
+import { Text, themed } from '../theme/Theme';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, space } from '../theme/tokens';
+import { space } from '../theme/tokens';
 import { formatDecimal, istanbulMonthIndex } from '../utils/format';
 
 export interface Point {
@@ -16,6 +17,7 @@ const HEIGHT = 120;
 const DOT = 10;
 
 export function KiloGrafigi({ points, unit }: { points: Point[]; unit: string }): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent): void => setWidth(e.nativeEvent.layout.width);
@@ -84,7 +86,7 @@ export function KiloGrafigi({ points, unit }: { points: Point[]; unit: string })
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   chart: { height: HEIGHT, marginTop: space.md },
   line: { position: 'absolute', height: 2, backgroundColor: colors.primary },
   dot: {
@@ -101,4 +103,4 @@ const styles = StyleSheet.create({
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
   axisLabel: { fontSize: 12, color: colors.textMuted },
   empty: { fontSize: 13, color: colors.textMuted, paddingVertical: space.md },
-});
+}));

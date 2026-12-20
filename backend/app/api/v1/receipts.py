@@ -11,7 +11,7 @@ GET  /{id}, DELETE /{id}
 """
 import logging
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any
 
@@ -28,6 +28,7 @@ from app.core.rate_limit import rate_limit_ocr_llm
 from app.core.security import require_role
 from app.db.session import get_db
 from app.models.compat import CompatResult
+from app.models.product import Product
 from app.models.receipt import Receipt, ReceiptLine, ReceiptStatus
 from app.models.user import Role, User
 from app.receipts import storage
@@ -42,6 +43,7 @@ from app.receipts.preprocess import InvalidImage, preprocess
 from app.schemas.profile import today_istanbul
 from app.schemas.receipt import ConfirmRequest
 from app.services.compat_service import load_active_rules, load_profiles, require_consent
+from app.services.products import searchable
 from app.services.receipts import build_result, evaluate_lines, match_product, month_bounds
 
 logger = logging.getLogger(__name__)
@@ -150,6 +152,16 @@ async def confirm_receipt(
     await require_consent(db, current_user)
     profiles = await load_profiles(db, current_user, payload.profile_ids or None)
 
+    # FR-4.3.5: explicit selections must resolve to a visible catalog entry.
+    requested = {item.product_id for item in payload.lines if item.product_id is not None}
+    selected = {p.id: p for p in (await db.scalars(
+        select(Product).where(Product.id.in_(requested), searchable())
+    )).all()} if requested else {}
+    for index, item in enumerate(payload.lines):
+        if item.product_id is not None and item.product_id not in selected:
+            raise AppException(422, "PRODUCT_NOT_FOUND", "errors.product_not_found",
+                               field=f"lines.{index}.product_id")
+
     original = {
         (line.read_name, line.price) for line in (
             await db.execute(select(ReceiptLine).where(ReceiptLine.receipt_id == receipt.id))
@@ -174,7 +186,10 @@ async def confirm_receipt(
                                field=f"lines.{position}.read_name")
         price = (Decimal(str(item.price)).quantize(Decimal("0.01"))
                  if item.price is not None else None)
-        product = await match_product(db, name)
+        product = (selected[item.product_id] if item.product_id is not None
+                   else await match_product(db, name))
+        if item.product_id is not None:
+            name = product.name
         lines.append(ReceiptLine(
             receipt_id=receipt.id, position=position, read_name=name[:200], price=price,
             confidence=1.0, corrected=(name, price) not in original,
@@ -190,11 +205,30 @@ async def confirm_receipt(
     return jsonable_encoder(await build_result(db, receipt))
 
 
+def _month_filter(month: str):
+    # FR-4.3.9: use Istanbul calendar days when the printed date is unknown.
+    start, end = month_bounds(month)
+    offset = timedelta(hours=3)
+    lower = datetime.combine(start, datetime.min.time(), UTC) - offset
+    upper = datetime.combine(end, datetime.min.time(), UTC) - offset
+    return ((Receipt.receipt_date >= start) & (Receipt.receipt_date < end)) | (
+        Receipt.receipt_date.is_(None)
+        & (Receipt.uploaded_at >= lower)
+        & (Receipt.uploaded_at < upper)
+    )
+
+
 @router.get("")
 async def list_receipts(
-    current_user: _User, db: _Db, params: PageParams = Depends()
+    current_user: _User,
+    db: _Db,
+    params: PageParams = Depends(),
+    month: str | None = Query(default=None, pattern=r"^[1-9][0-9]{3}-(0[1-9]|1[0-2])$"),
 ) -> dict[str, Any]:
+    """FR-4.3.10: sayfalı, isteğe bağlı ay süzgeçli fiş geçmişi."""
     condition = (Receipt.user_id == current_user.id) & (Receipt.status == ReceiptStatus.ONAYLANDI)
+    if month:
+        condition &= _month_filter(month)
     total = (await db.execute(select(func.count(Receipt.id)).where(condition))).scalar_one()
     rows = (
         await db.execute(
@@ -220,7 +254,19 @@ async def list_receipts(
          "unsuitable_count": counts.get(r.id, 0), "uploaded_at": r.uploaded_at}
         for r in rows
     ]
-    return jsonable_encoder(paginate(items, total, params))
+    result = paginate(items, total, params)
+    if month and not total:
+        # Basılı tarihi bulunmayanlar için aynı İstanbul sınırını uygula.
+        latest, uploaded = (await db.execute(
+            select(func.max(Receipt.receipt_date),
+                   func.max(Receipt.uploaded_at).filter(Receipt.receipt_date.is_(None)))
+            .where(Receipt.user_id == current_user.id, Receipt.status == ReceiptStatus.ONAYLANDI)
+        )).one()
+        candidates = [latest.strftime("%Y-%m")] if latest else []
+        if uploaded:
+            candidates.append((uploaded + timedelta(hours=3)).strftime("%Y-%m"))
+        result["latest_month"] = max(candidates, default=None)
+    return jsonable_encoder(result)
 
 
 @router.get("/monthly-summary")
@@ -231,14 +277,12 @@ async def monthly_summary(
 ) -> dict[str, Any]:
     """FR-4.3.11: ay içindeki onaylı fişlerin sayısı, toplam ve uygun değil harcaması."""
     month = month or today_istanbul().strftime("%Y-%m")
-    start, end = month_bounds(month)
     receipts = (
         await db.execute(
             select(Receipt).where(
                 Receipt.user_id == current_user.id,
                 Receipt.status == ReceiptStatus.ONAYLANDI,
-                Receipt.receipt_date >= start,
-                Receipt.receipt_date < end,
+                _month_filter(month),
             )
         )
     ).scalars().all()

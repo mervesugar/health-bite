@@ -14,7 +14,7 @@ Günlük    GET /audit-logs                                          FR-4.11.12
 Sistem    GET /system/status (DB boyutu uyarısı)                    NFR-5.1.8
 """
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile
@@ -42,6 +42,7 @@ from app.schemas.admin import (
     RejectIn,
     RuleIn,
     RuleOut,
+    RulePreviewIn,
     SystemStatusOut,
 )
 from app.services import audit
@@ -86,8 +87,17 @@ def _changed_fields(before: dict[str, Any], product: Product) -> list[str]:
     return [name for name, value in before.items() if getattr(product, name) != value]
 
 
-_EDITABLE = ("barcode", "name", "brand", "ingredients_text", "allergens", "traces", "category",
-             "nutri_score")
+_EDITABLE = (
+    "allergens_confirmed",
+    "barcode",
+    "name",
+    "brand",
+    "ingredients_text",
+    "allergens",
+    "traces",
+    "category",
+    "nutri_score",
+)
 
 
 def _snapshot(product: Product) -> dict[str, Any]:
@@ -105,6 +115,8 @@ def _apply_product_fields(product: Product, data: dict[str, Any]) -> None:
     for field in ("brand", "ingredients_text", "category"):
         if field in data:
             setattr(product, field, (data[field] or "").strip() or None)
+    if "allergens_confirmed" in data or "allergens" in data or "ingredients_text" in data:
+        product.allergens_confirmed = bool(data.get("allergens_confirmed"))
     if "allergens" in data and data["allergens"] is not None:
         product.allergens = normalize_allergen_keys(data["allergens"], "allergens")
     if "traces" in data and data["traces"] is not None:
@@ -322,7 +334,33 @@ async def list_rules(
             .limit(params.page_size)
         )
     ).scalars().all()
-    return paginate([RuleOut.from_model(r, admin.id).model_dump() for r in rows], total, params)
+    pending_keys = {r.rule_key for r in rows if r.status == RuleStatus.ONAY_BEKLIYOR}
+    active = {}
+    if pending_keys:
+        current = await db.scalars(select(CompatRule).where(
+            CompatRule.rule_key.in_(pending_keys), CompatRule.active.is_(True)
+        ))
+        active = {r.rule_key: r for r in current}
+    items = []
+    for row in rows:
+        item = RuleOut.from_model(row, admin.id).model_dump()
+        if row.status == RuleStatus.ONAY_BEKLIYOR and row.rule_key in active:
+            item["current"] = RuleOut.from_model(active[row.rule_key], admin.id).model_dump()
+        items.append(item)
+    return paginate(items, total, params)
+
+
+@router.post("/rules/preview")
+async def preview_draft(payload: RulePreviewIn, admin: _Admin) -> dict[str, Any]:
+    """FR-4.11.7, FR-4.11.9: yalnızca taslak eşleşmesi, kayıt veya etkinleştirme yok."""
+    from app.compat.engine import preview_rule
+    from app.services.compat_service import rule_to_engine
+
+    _validate_rule(payload)
+    draft = CompatRule(rule_key="preview", version=1, **_rule_fields(payload))
+    match = preview_rule(rule_to_engine(draft), payload.sample)
+    return {"ingredient": match.ingredient if match else None,
+            "level": match.level.name if match else None}
 
 
 @router.post("/rules", status_code=201, response_model=RuleOut)
@@ -461,16 +499,24 @@ async def import_announcements(
 async def list_imports(admin: _Admin, db: _Db, params: PageParams = Depends()) -> dict[str, Any]:
     total = (await db.execute(select(func.count(AnnouncementImport.id)))).scalar_one()
     rows = (
-        await db.execute(
-            select(AnnouncementImport)
-            .order_by(AnnouncementImport.imported_at.desc(), AnnouncementImport.id.desc())
-            .offset((params.page - 1) * params.page_size)
-            .limit(params.page_size)
+        (
+            await db.execute(
+                select(AnnouncementImport)
+                .order_by(AnnouncementImport.imported_at.desc(), AnnouncementImport.id.desc())
+                .offset((params.page - 1) * params.page_size)
+                .limit(params.page_size)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     items = [
-        {"id": r.id, "row_count": r.row_count, "file_name": r.file_name,
-         "imported_at": r.imported_at}
+        {
+            "id": r.id,
+            "row_count": r.row_count,
+            "file_name": r.file_name,
+            "imported_at": r.imported_at,
+        }
         for r in rows
     ]
     return paginate(items, total, params)
@@ -484,11 +530,30 @@ async def list_audit_logs(
     admin: _Admin,
     db: _Db,
     params: PageParams = Depends(),
+    action: str | None = Query(default=None, pattern="^(EKLEME|DUZELTME|RET|ONAY|ICE_AKTARMA)$"),
+    date_from: date | None = None,
+    date_to: date | None = None,
     object_type: str | None = Query(default=None, pattern="^(URUN|KURAL|DUYURU_LISTESI)$"),
 ) -> dict[str, Any]:
     """FR-4.11.12: işlemler yeniden eskiye; işlemi yapan hesap ve zaman damgasıyla."""
     query = select(AuditLog, User.email).join(User, User.id == AuditLog.actor_id, isouter=True)
     count_query = select(func.count(AuditLog.id))
+    filters = []
+    if action:
+        filters.append(AuditLog.action == action)
+    if date_from and date_from != date.min:
+        filters.append(
+            AuditLog.created_at
+            >= datetime.combine(date_from, datetime.min.time(), UTC) - timedelta(hours=3)
+        )
+    if date_to and date_to != date.max:
+        filters.append(
+            AuditLog.created_at
+            < datetime.combine(date_to, datetime.min.time(), UTC) + timedelta(hours=21)
+        )
+    for condition in filters:
+        query = query.where(condition)
+        count_query = count_query.where(condition)
     if object_type:
         query = query.where(AuditLog.object_type == object_type)
         count_query = count_query.where(AuditLog.object_type == object_type)

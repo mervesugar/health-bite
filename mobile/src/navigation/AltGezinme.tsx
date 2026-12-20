@@ -2,20 +2,21 @@
 /**
  * Alt gezinme çubuğu: 5 sekme (Ana Sayfa, Planım, Tara, Duyurular, Profil).
  * "Tara" ortada, çubuktan yukarı taşan yuvarlak ana düğmedir; diğer sekmelerde etkin sekme
- * lacivert + kalın. Her sekme en az 48 dp ve erişilebilirlik etiketlidir. İkonlar emoji değil,
+ * mercan + kalın. Her sekme en az 48 dp ve erişilebilirlik etiketlidir. İkonlar emoji değil,
  * View ile çizilir (Ikonlar.tsx).
  */
+import { Text, themed, useTheme } from '../theme/Theme';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BarkodIkonu, DuyuruIkonu, EvIkonu, PlanIkonu, ProfilIkonu } from '../components/Ikonlar';
-import { colors, minTouch, space } from '../theme/tokens';
+import { minTouch, space } from '../theme/tokens';
 import type { TabParamList } from './types';
 
-type IconComponent = (props: { color: string; size?: number }) => React.JSX.Element;
+type IconComponent = typeof EvIkonu;
 
 export const TAB_ITEMS: { name: keyof TabParamList; Icon: IconComponent; labelKey: string }[] = [
   { name: 'Home', Icon: EvIkonu, labelKey: 'tabs.home' },
@@ -26,23 +27,28 @@ export const TAB_ITEMS: { name: keyof TabParamList; Icon: IconComponent; labelKe
 ];
 
 export const CENTER_TAB: keyof TabParamList = 'Scan';
-const CENTER_SIZE = 64;
+const CENTER_SIZE = 58;
 
 export function AltGezinme({ state, navigation }: BottomTabBarProps): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.xs) }]} accessibilityRole="tablist">
+    <View
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.xs) }]}
+      accessibilityRole="tablist"
+    >
       {state.routes.map((route, index) => {
         const item = TAB_ITEMS.find((tab) => tab.name === route.name);
         const focused = state.index === index;
         const label = item ? t(item.labelKey) : route.name;
-        const color = focused ? colors.primary : colors.textMuted;
+        const color = focused ? colors.accent : colors.textMuted;
         const center = route.name === CENTER_TAB;
         const onPress = (): void => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           if (!focused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
+            navigation.navigate(route.name, center ? { mode: 'barcode' } : route.params);
           }
         };
         if (center) {
@@ -57,9 +63,9 @@ export function AltGezinme({ state, navigation }: BottomTabBarProps): React.JSX.
               onPress={onPress}
             >
               <View style={styles.centerButton}>
-                {item ? <item.Icon color={colors.onPrimary} size={28} /> : null}
+                {item ? <item.Icon color={colors.onAction} size={28} /> : null}
               </View>
-              <Text numberOfLines={1} style={[styles.label, styles.centerLabel]}>
+              <Text allowFontScaling style={[styles.label, styles.centerLabel]}>
                 {label}
               </Text>
             </Pressable>
@@ -76,7 +82,7 @@ export function AltGezinme({ state, navigation }: BottomTabBarProps): React.JSX.
             onPress={onPress}
           >
             {item ? <item.Icon color={color} size={22} /> : null}
-            <Text numberOfLines={1} style={[styles.label, { color }, focused && styles.focused]}>
+            <Text allowFontScaling style={[styles.label, { color }, focused && styles.focused]}>
               {label}
             </Text>
           </Pressable>
@@ -86,33 +92,35 @@ export function AltGezinme({ state, navigation }: BottomTabBarProps): React.JSX.
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: space.xs,
-  },
-  item: { flex: 1, minHeight: minTouch + 8, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  label: { fontSize: 12 },
-  focused: { fontWeight: '700' },
-  centerButton: {
-    width: CENTER_SIZE,
-    height: CENTER_SIZE,
-    borderRadius: CENTER_SIZE / 2,
-    marginTop: -CENTER_SIZE / 2,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: colors.surface,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
-  },
-  centerLabel: { color: colors.primary, fontWeight: '700' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingTop: space.sm,
+    },
+    item: { flex: 1, minHeight: minTouch + 8, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+    label: { fontSize: 12, textAlign: 'center' },
+    focused: { fontWeight: '700' },
+    centerButton: {
+      width: CENTER_SIZE,
+      height: CENTER_SIZE,
+      borderRadius: CENTER_SIZE / 2,
+      marginTop: -18,
+      backgroundColor: colors.action,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 4,
+      borderColor: colors.surface,
+      shadowColor: '#000',
+      shadowOpacity: 0.2,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 6,
+    },
+    centerLabel: { color: colors.accent, fontWeight: '700' },
+  }),
+);

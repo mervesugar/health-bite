@@ -50,6 +50,7 @@ class Product(Base):
     brand: Mapped[str | None] = mapped_column(String(200), nullable=True)
     ingredients_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Kodeks alerjen anahtarları (örn. ["sut", "gluten_iceren_tahillar"]).
+    allergens_confirmed: Mapped[bool] = mapped_column(default=False, server_default="false")
     allergens: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)
     # "İçerebilir / eser miktarda" alerjenleri (BR-5.5.5).
     traces: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)

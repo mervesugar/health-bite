@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { profilesApi } from '../api/endpoints';
+import { purgeLibrary } from '../components/LocalLibrary';
 import { useProfiles } from '../auth/ProfilesContext';
 import { Dugme } from '../components/Dugme';
 import { Ekran } from '../components/Ekran';
@@ -70,6 +71,7 @@ export function EditProfileScreen({ navigation, route }: Props): React.JSX.Eleme
         onConfirm={async () => {
           try {
             await profilesApi.remove(profile.id);
+            await purgeLibrary(profiles.find((p) => p.is_owner)?.id, profile.id).catch(() => undefined);
             await refresh();
             setConfirmDelete(false);
             navigation.goBack();

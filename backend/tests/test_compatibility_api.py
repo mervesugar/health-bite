@@ -135,7 +135,7 @@ def test_unverified_and_missing_ingredient_products(db_client):
     r2 = db_client.post(EVAL, json={"product_id": empty, "profile_ids": [owner]},
                         headers=headers).json()["results"][0]
     assert r2["result"] == "DIKKAT"
-    assert r2["missing_info"] == ["Ürünün içerik ve alerjen bilgisi eksik."]
+    assert r2["missing_info"] == ["İçindekiler listesi eksik.", "Alerjen bilgisi doğrulanamadı."]
 
 
 def test_consent_required_and_withdrawal_stops_evaluation(db_client):
@@ -191,6 +191,7 @@ def test_alternatives_same_category_max_three(db_client):
                          category="en:biscuits")
     for i in range(4):
         insert_product(db_client, name=f"Sade Bisküvi {i}", ingredients="un, şeker",
+                       allergens_confirmed=True,
                        category="en:biscuits")
     insert_product(db_client, name="Fındıklı Bisküvi", ingredients="un, fındık",
                    category="en:biscuits")

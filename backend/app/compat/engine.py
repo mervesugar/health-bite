@@ -75,6 +75,7 @@ class Subject:
     allergens: tuple[str, ...] = ()
     traces: tuple[str, ...] = ()
     verified: bool = True
+    allergens_confirmed: bool = False
 
 
 @dataclass(frozen=True)
@@ -161,7 +162,7 @@ class _Corpus:
     traces: str
     allergens: frozenset[str]
     trace_allergens: frozenset[str]
-    has_info: bool
+    missing: tuple[str, ...]
 
 
 def _split_trace_text(text: str) -> tuple[str, str]:
@@ -194,8 +195,13 @@ def build_corpus(subject: Subject) -> _Corpus:
     trace_allergens = frozenset(subject.traces) - allergens
     contains = " | ".join(p for p in (contains_text, listed, _allergen_corpus(allergens)) if p)
     traces = " | ".join(p for p in (trace_text, _allergen_corpus(trace_allergens)) if p)
-    has_info = bool(contains_text or listed or allergens or trace_allergens or trace_text)
-    return _Corpus(contains, traces, allergens, trace_allergens, has_info)
+    # FR-4.5.3: recipes use confirmed ingredient lists, packaged foods need both fields.
+    missing = []
+    if not (contains_text or listed):
+        missing.append(MISSING_INGREDIENTS)
+    if not (listed or allergens or subject.allergens_confirmed):
+        missing.append("allergens")
+    return _Corpus(contains, traces, allergens, trace_allergens, tuple(missing))
 
 
 def _first_term(corpus: str, terms: Sequence[str]) -> str | None:
@@ -248,6 +254,11 @@ def _match_rule(rule: Rule, corpus: _Corpus) -> Reason | None:
     return None
 
 
+def preview_rule(rule: Rule, ingredients: str) -> Reason | None:
+    """Tek taslağı yalnızca örnek etiket üzerinde, profil kullanmadan sınar."""
+    return _match_rule(rule, build_corpus(Subject(ingredients_text=ingredients)))
+
+
 def evaluate(
     subject: Subject,
     health_items: Sequence[HealthItem],
@@ -280,10 +291,8 @@ def evaluate(
                 reasons.append(reason)
 
     result = worst([Level.UYGUN, *(reason.level for reason in reasons)]) or Level.UYGUN
-    missing: list[str] = []
-    if not corpus.has_info:
-        # NFR-5.2.2 / FR-4.5.3: eksik bilgiyle "uygun" verilmez.
-        missing.append(MISSING_INGREDIENTS)
+    missing = list(corpus.missing)
+    if missing:
         result = max(result, Level.DIKKAT)
     if not subject.verified:
         # BR-5.5.9: doğrulanmamış üründe "uygun" verilmez.

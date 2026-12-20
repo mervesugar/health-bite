@@ -22,6 +22,9 @@ export function summarize(items: { profile_name: string; result: ResultLevel | n
     return t('results.noResult');
   }
   const label = t(`result.${worst}`).toLocaleLowerCase('tr-TR');
+  if (rated.length === 1 || rated.length < items.length) {
+    return t('results.forNames', { names: rated.filter(i=>i.result===worst).map(i=>i.profile_name).join(', '), result: label });
+  }
   if (rated.every((i) => i.result === worst)) {
     return t('results.everyone', { result: label });
   }

@@ -1,6 +1,8 @@
 {
   "_dosya": "admin/src/i18n/tr.json — LOC-6.3.2: paneldeki tüm Türkçe metinler",
-  "app": { "title": "Health Bite Yönetim" },
+  "app": {
+    "title": "Health Bite Yönetim"
+  },
   "menu": {
     "label": "Ana menü",
     "approval": "Onay Kuyruğu",
@@ -36,7 +38,8 @@
     "prev": "Önceki",
     "next": "Sonraki",
     "page_of": "Sayfa {{page}} / {{total}}",
-    "total": "Toplam {{count}} kayıt"
+    "total": "Toplam {{count}} kayıt",
+    "reset": "Filtreleri temizle"
   },
   "errors": {
     "generic": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
@@ -80,6 +83,7 @@
     "empty": "Onay bekleyen ürün yok."
   },
   "products": {
+    "confirmEmpty": "Etiketi kontrol ettim, alerjen beyanı yok. Bilgi eksikse boş bırakın.",
     "new": "Yeni ürün",
     "new_title": "Yeni ürün",
     "edit_title": "Ürünü düzelt",
@@ -137,7 +141,13 @@
     "approve": "Onayla",
     "self_approval": "Kendi eklediğiniz kuralı onaylayamazsınız; başka bir yönetici onaylamalı.",
     "approved": "{{key}} sürüm {{version}} onaylandı ve etkinleştirildi.",
-    "saved": "{{key}} sürüm {{version}} kaydedildi; onay bekliyor."
+    "saved": "{{key}} sürüm {{version}} kaydedildi; onay bekliyor.",
+    "changes": "Etkin sürüme ({{version}}) göre değişiklikler",
+    "sample": "Örnek ürün içeriği",
+    "sampleHint": "Sadece bu taslak denenir. Örnek kaydedilmez ve kural etkinleştirilmez.",
+    "check": "Eşleşmeyi dene",
+    "match": "{{term}} ile eşleşti · {{level}}",
+    "noMatch": "Bu taslak örnek içerikle eşleşmedi."
   },
   "announcements": {
     "subtitle": "T.C. Tarım ve Orman Bakanlığı \"Taklit veya Tağşiş Yapılan Gıdalar\" listesi.",
@@ -149,7 +159,8 @@
     "history": "Aktarım geçmişi",
     "imported_at": "Aktarım zamanı",
     "file_name": "Dosya",
-    "row_count": "Satır"
+    "row_count": "Satır",
+    "template": "CSV şablonunu indir"
   },
   "audit": {
     "object_filter": "Nesne türü",
@@ -170,6 +181,9 @@
       "URUN": "Ürün",
       "KURAL": "Kural",
       "DUYURU_LISTESI": "Duyuru listesi"
-    }
+    },
+    "allActions": "Tüm işlemler",
+    "from": "Başlangıç",
+    "to": "Bitiş"
   }
 }

@@ -32,6 +32,7 @@ class ProductOut(BaseModel):
     name: str
     brand: str | None
     ingredients_text: str | None
+    allergens_confirmed: bool = False
     allergens: list[AllergenOut]
     traces: list[AllergenOut]
     category: str | None
@@ -52,6 +53,7 @@ class ProductOut(BaseModel):
             name=product.name,
             brand=product.brand,
             ingredients_text=product.ingredients_text,
+            allergens_confirmed=bool(product.allergens_confirmed),
             allergens=allergen_out(product.allergens),
             traces=allergen_out(product.traces),
             category=product.category,

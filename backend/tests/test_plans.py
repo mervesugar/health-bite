@@ -154,6 +154,11 @@ def test_saglik_bilgisi_olmayan_uye_onayi(db_client, monkeypatch):
                         json={"profile_ids": [owner], "confirm_without_health": True})
     assert ok.status_code == 201
     assert ok.json()["no_receipt_data"] is True
+    # Genel plan onayı, sağlık verisi için açık rıza yerine geçmez.
+    meals = [meal for day in ok.json()["days"] for meal in day["meals"]]
+    assert len(meals) == 21
+    assert all(meal["result"] is None for meal in meals)
+    assert all(p["result"] is None for meal in meals for p in meal["profiles"])
     assert db_client.get(f"{API}/latest", headers=headers).json()["id"] == ok.json()["id"]
 
 

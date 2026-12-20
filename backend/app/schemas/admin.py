@@ -37,6 +37,7 @@ class AdminProductIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     brand: str | None = Field(default=None, max_length=200)
     ingredients_text: str | None = Field(default=None, max_length=5000)
+    allergens_confirmed: bool = False
     allergens: list[str] = Field(default_factory=list, max_length=14)
     traces: list[str] = Field(default_factory=list, max_length=14)
     category: str | None = Field(default=None, max_length=200)
@@ -50,6 +51,7 @@ class AdminProductPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     brand: str | None = Field(default=None, max_length=200)
     ingredients_text: str | None = Field(default=None, max_length=5000)
+    allergens_confirmed: bool = False
     allergens: list[str] | None = Field(default=None, max_length=14)
     traces: list[str] | None = Field(default=None, max_length=14)
     category: str | None = Field(default=None, max_length=200)
@@ -77,6 +79,10 @@ class RuleIn(BaseModel):
     description: str = Field(min_length=1, max_length=2000)
     # FR-4.11.8: boş kaynak servis katmanında alan adıyla reddedilir.
     source: str = Field(default="", max_length=500)
+
+
+class RulePreviewIn(RuleIn):
+    sample: str = Field(min_length=1, max_length=4000)
 
 
 class RuleOut(BaseModel):

@@ -39,21 +39,31 @@ export const authApi = {
       aydinlatma_onay: true,
       aydinlatma_metin_surumu: AYDINLATMA_METIN_SURUMU,
     }),
-  login: (email: string, password: string) =>
-    post<TokenResponse>('/auth/login', { email, password }),
-  logout: (refreshToken: string) => post<{ message: string }>('/auth/logout', { refresh_token: refreshToken }),
-  requestReset: (email: string) =>
-    post<{ message: string }>('/auth/password-reset/request', { email }),
+  login: (email: string, password: string) => post<TokenResponse>('/auth/login', { email, password }),
+  logout: (refreshToken: string) =>
+    post<{ message: string }>('/auth/logout', { refresh_token: refreshToken }),
+  confirmReset: (token: string, new_password: string) =>
+    post<{ message: string }>('/auth/password-reset/confirm', { token, new_password }),
+  requestReset: (email: string) => post<{ message: string }>('/auth/password-reset/request', { email }),
 };
 
 // --- Profiller (FR-4.1.7–4.1.15) ---
+async function allPages<T>(fetchPage: (page: number) => Promise<Page<T>>): Promise<Page<T>> {
+  const first = await fetchPage(1);
+  const items = [...first.items];
+  for (let page = 2; page <= first.total_pages; page++) items.push(...(await fetchPage(page)).items);
+  return { ...first, items };
+}
+
 export const profilesApi = {
   list: () => get<Page<Profile>>('/profiles', { params: { page_size: 50 } }),
   create: (input: ProfileInput) => post<Profile>('/profiles', input),
   update: (id: number, input: Partial<ProfileInput>) => patch<Profile>(`/profiles/${id}`, input),
   remove: (id: number) => del<{ message: string }>(`/profiles/${id}`),
   weights: (id: number) =>
-    get<Page<WeightEntry>>(`/profiles/${id}/weights`, { params: { page_size: 50 } }),
+    allPages((page) =>
+      get<Page<WeightEntry>>(`/profiles/${id}/weights`, { params: { page_size: 50, page } }),
+    ),
   removeWeight: (id: number, weightId: number) =>
     del<{ message: string }>(`/profiles/${id}/weights/${weightId}`),
 };
@@ -63,15 +73,16 @@ export const consentApi = {
   status: () => get<ConsentStatus>('/consents/health'),
   grant: (textVersion: string) =>
     post<ConsentStatus>('/consents/health', { approved: true, text_version: textVersion }),
-  withdraw: (password: string) =>
-    del<{ message: string }>('/consents/health', { password, confirmed: true }),
+  withdraw: (password: string) => del<{ message: string }>('/consents/health', { password, confirmed: true }),
 };
 
 export const healthApi = {
   options: () => get<HealthOptions>('/health-info/options'),
   templates: () => get<HealthTemplate[]>('/health-info/templates'),
   list: (profileId: number) =>
-    get<Page<HealthRecord>>('/health-info', { params: { profile_id: profileId, page_size: 50 } }),
+    allPages((page) =>
+      get<Page<HealthRecord>>('/health-info', { params: { profile_id: profileId, page_size: 50, page } }),
+    ),
   add: (profileId: number, records: { kind: HealthKind; value: string; source?: 'SABLON' | 'ELLE' }[]) =>
     post<{ profile_id: number; items: HealthRecord[] }>('/health-info', {
       profile_id: profileId,
@@ -83,7 +94,11 @@ export const healthApi = {
 // --- Gizlilik (FR-4.9.1–4.9.8) ---
 export const privacyApi = {
   exportData: (password: string, format: 'json' | 'pdf') =>
-    http.post<string>('/privacy/export', { password, format }, { responseType: format === 'pdf' ? 'arraybuffer' : 'text' }),
+    http.post<string>(
+      '/privacy/export',
+      { password, format },
+      { responseType: format === 'pdf' ? 'arraybuffer' : 'text' },
+    ),
   deleteHealthData: (password: string, profileIds: number[]) =>
     post<{ message: string }>('/privacy/delete-health-data', {
       password,
@@ -119,15 +134,28 @@ export const compatApi = {
 export const receiptsApi = {
   upload: (form: FormData) =>
     upload<ReceiptUpload>('/receipts', form),
-  confirm: (id: number, lines: ReceiptLineDraft[], profileIds: number[], receiptTotal: number | null, receiptDate: string | null) =>
-    post<ReceiptResult>(`/receipts/${id}/confirm`, {
-      lines: lines.map((l) => ({ read_name: l.read_name, price: l.price })),
-      profile_ids: profileIds,
-      receipt_total: receiptTotal,
-      receipt_date: receiptDate,
-    }, { long: true }),
+  confirm: (
+    id: number,
+    lines: ReceiptLineDraft[],
+    profileIds: number[],
+    receiptTotal: number | null,
+    receiptDate: string | null,
+  ) =>
+    post<ReceiptResult>(
+      `/receipts/${id}/confirm`,
+      {
+        lines: lines.map((l) => ({ read_name: l.read_name, price: l.price, product_id: l.product_id })),
+        profile_ids: profileIds,
+        receipt_total: receiptTotal,
+        receipt_date: receiptDate,
+      },
+      { long: true },
+    ),
   get: (id: number) => get<ReceiptResult>(`/receipts/${id}`),
-  list: () => get<Page<ReceiptListItem>>('/receipts', { params: { page_size: 50 } }),
+  list: (page = 1, month?: string) =>
+    get<Page<ReceiptListItem> & { latest_month?: string | null }>('/receipts', {
+      params: { page_size: 50, page, month },
+    }),
   remove: (id: number) => del<{ message: string }>(`/receipts/${id}`),
   monthly: (month?: string) =>
     get<MonthlySummary>('/receipts/monthly-summary', { params: month ? { month } : {} }),
@@ -157,7 +185,11 @@ export const chatApi = {
 export const plansApi = {
   latest: () => get<Plan | null>('/plans/latest'),
   create: (profileIds: number[], confirmWithoutHealth: boolean) =>
-    post<Plan>('/plans', { profile_ids: profileIds, confirm_without_health: confirmWithoutHealth }, { long: true }),
+    post<Plan>(
+      '/plans',
+      { profile_ids: profileIds, confirm_without_health: confirmWithoutHealth },
+      { long: true },
+    ),
   regenerate: (mealId: number) => post<Plan>(`/plans/meals/${mealId}/regenerate`, {}, { long: true }),
   shoppingList: () => get<{ items: ShoppingItem[] }>('/plans/shopping-list'),
   addItem: (name: string) => post<ShoppingItem>('/plans/shopping-list', { name }),

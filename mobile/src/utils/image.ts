@@ -4,6 +4,8 @@
  * (yükleme süresi ve 10 MB sınırı — CI-3.4.5). Fiş görseli cihazda saklanmaz; yalnızca geçici
  * önbellek dosyası kullanılır.
  */
+import { photoHint, type PhotoKind } from './scanHint';
+import { receiptAngle } from './receiptAngle';
 import { Platform } from 'react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
@@ -16,9 +18,54 @@ export function targetSize(width: number, height: number): { width?: number; hei
   return width >= height ? { width: MAX_EDGE_PX } : { height: MAX_EDGE_PX };
 }
 
-export async function prepareImage(uri: string, width: number, height: number): Promise<string> {
+export async function discardTemp(uri: string) {
+  if (Platform.OS === 'web') {
+    if (uri.startsWith('blob:')) URL.revokeObjectURL(uri);
+    return;
+  }
+  try {
+    const { File, Paths } = await import('expo-file-system');
+    if (uri.startsWith(Paths.cache.uri.replace(/\/$/, '') + '/')) new File(uri).delete();
+  } catch {
+    /* Cache may already have been cleared. */
+  }
+}
+async function inspectThumbnail<T>(
+  uri: string,
+  width: number,
+  height: number,
+  inspect: (pixels: { data: Uint8Array; width: number; height: number }) => T,
+): Promise<T> {
+  const preview = ImageManipulator.manipulate(uri);
+  preview.resize(width > height ? { width: 256 } : { height: 256 });
+  const small = await preview.renderAsync();
+  const file = await small.saveAsync({ format: SaveFormat.JPEG, base64: true, compress: 0.85 });
+  try {
+    if (!file.base64) throw new Error();
+    const decode = require('jpeg-js/lib/decoder');
+    const bytes = Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0));
+    return inspect(decode(bytes, { useTArray: true, maxResolutionInMP: 1, maxMemoryUsageInMB: 12 }));
+  } finally {
+    await discardTemp(file.uri);
+  }
+}
+export function suggestPhoto(uri: string, width: number, height: number): Promise<PhotoKind | null> {
+  return inspectThumbnail(uri, width, height, photoHint).catch(() => null);
+}
+export async function prepareImage(
+  uri: string,
+  width: number,
+  height: number,
+  receipt = false,
+): Promise<string> {
   const context = ImageManipulator.manipulate(uri);
-  const size = targetSize(width, height);
+  const angle = receipt ? await inspectThumbnail(uri, width, height, receiptAngle).catch(() => 0) : 0;
+  if (angle) context.rotate(-angle);
+  const radians = (Math.abs(angle) * Math.PI) / 180;
+  const size = targetSize(
+    width * Math.cos(radians) + height * Math.sin(radians),
+    height * Math.cos(radians) + width * Math.sin(radians),
+  );
   if (size.width || size.height) {
     context.resize(size);
   }
@@ -30,9 +77,8 @@ export async function prepareImage(uri: string, width: number, height: number): 
 export async function imageForm(uri: string, field = 'image'): Promise<FormData> {
   const form = new FormData();
   if (Platform.OS === 'web') {
-    // Tarayıcıda görüntü bir blob:/data: adresidir; FormData gerçek Blob ister.
-    const blob = await (await fetch(uri)).blob();
-    form.append(field, blob, 'goruntu.jpg');
+    const file = await (await fetch(uri)).blob();
+    form.append(field, file, 'goruntu.jpg');
     return form;
   }
   // React Native FormData dosya nesnesi: { uri, name, type }.

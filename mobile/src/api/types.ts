@@ -102,6 +102,7 @@ export interface Product {
   name: string;
   brand: string | null;
   ingredients_text: string | null;
+  allergens_confirmed?: boolean;
   allergens: Allergen[];
   traces: Allergen[];
   category: string | null;
@@ -164,6 +165,7 @@ export interface ScanItem {
 }
 
 export interface ReceiptLineDraft {
+  product_id?: number;
   id?: number;
   read_name: string;
   price: number | null;
@@ -199,8 +201,11 @@ export interface ReceiptResult {
   line_total: number;
   total_difference: number | null;
   unsuitable_spend: number;
-  counts: Record<'UYGUN' | 'DIKKAT' | 'UYGUN_DEGIL' | 'ESLESMEDI', number>;
-  groups: Record<'UYGUN' | 'DIKKAT' | 'UYGUN_DEGIL' | 'ESLESMEDI', ReceiptResultLine[]>;
+  counts: Record<'UYGUN' | 'DIKKAT' | 'UYGUN_DEGIL' | 'ESLESMEDI' | 'DEGERLENDIRILEMEDI', number>;
+  groups: Record<
+    'UYGUN' | 'DIKKAT' | 'UYGUN_DEGIL' | 'ESLESMEDI' | 'DEGERLENDIRILEMEDI',
+    ReceiptResultLine[]
+  >;
   worst_profile_names: string[];
   medical_disclaimer: string;
 }

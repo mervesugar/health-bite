@@ -1,7 +1,8 @@
 // mobile/src/screens/ConsentScreen.tsx — FR-4.2.1–4.2.2, LR-6.2.1, LR-6.2.3, BR-5.5.2
 /** Sağlık verisi açık rızası: metin özeti + sürüm; onay olmadan sağlık bilgisi alınmaz. */
+import { Text, themed } from '../theme/Theme';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -14,12 +15,13 @@ import { HataBandi } from '../components/HataBandi';
 import { IlerlemeGostergesi } from '../components/IlerlemeGostergesi';
 import { Kart } from '../components/Kart';
 import type { MainStackParamList } from '../navigation/types';
-import { colors, minTouch, space } from '../theme/tokens';
+import { minTouch, space } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Consent'>;
 
 export function ConsentScreen({ navigation }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [status, setStatus] = useState<ConsentStatus | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -27,18 +29,28 @@ export function ConsentScreen({ navigation }: Props): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    consentApi.status().then(setStatus).catch((e) => setError(errorMessage(e)));
+    consentApi
+      .status()
+      .then(setStatus)
+      .catch((e) => setError(errorMessage(e)));
   }, []);
 
   const header = <EkranBasligi title={t('consent.title')} onBack={navigation.goBack} />;
   if (!status) {
-    return <Ekran header={header}>{error ? <HataBandi message={error} /> : <IlerlemeGostergesi label={t('common.loading')} />}</Ekran>;
+    return (
+      <Ekran header={header}>
+        {error ? <HataBandi message={error} /> : <IlerlemeGostergesi label={t('common.loading')} />}
+      </Ekran>
+    );
   }
   return (
     <Ekran header={header}>
       <Kart style={styles.pad}>
+        <Text style={[styles.body, { fontWeight: '700' }]}>{t('consent.purpose')}</Text>
         <Text style={styles.body}>{t('consent.intro')}</Text>
         <Text style={styles.body}>{status.consent_text_summary}</Text>
+        <Text style={[styles.body, { fontWeight: '700' }]}>{t('consent.control')}</Text>
+        <Text style={styles.body}>{t('consent.controlHint')}</Text>
         <Text style={styles.muted}>{t('consent.version', { version: status.current_version })}</Text>
       </Kart>
       <View style={styles.row}>
@@ -62,14 +74,17 @@ export function ConsentScreen({ navigation }: Props): React.JSX.Element {
           }
         }}
       />
+      <Dugme variant="link" label={t('consent.later')} disabled={busy} onPress={navigation.goBack} />
     </Ekran>
   );
 }
 
-const styles = StyleSheet.create({
-  pad: { padding: space.lg, gap: space.md },
-  body: { fontSize: 15, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: 13, color: colors.textMuted },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouch },
-  label: { flex: 1, fontSize: 15, color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    pad: { padding: space.lg, gap: space.md },
+    body: { fontSize: 15, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: 13, color: colors.textMuted },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouch },
+    label: { flex: 1, fontSize: 15, color: colors.text },
+  }),
+);

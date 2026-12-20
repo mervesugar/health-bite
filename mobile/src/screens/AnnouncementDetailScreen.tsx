@@ -1,8 +1,9 @@
 // mobile/src/screens/AnnouncementDetailScreen.tsx — FR-4.10.1, FR-4.10.6, LR-6.2.8
 /** Duyuru ayrıntısı: tarih, firma, marka, ürün, uygunsuzluk, parti/seri no, il, ilçe, ürün grubu;
  * FR-4.10.6: kaynak bağlantısı ve son aktarım tarihi. */
+import { Text, themed } from '../theme/Theme';
 import React, { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -15,20 +16,35 @@ import { HataBandi } from '../components/HataBandi';
 import { IlerlemeGostergesi } from '../components/IlerlemeGostergesi';
 import { Kart } from '../components/Kart';
 import type { MainStackParamList } from '../navigation/types';
-import { colors, space } from '../theme/tokens';
+import { space } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 import { formatDate, formatDateTime } from '../utils/format';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'AnnouncementDetail'>;
 
 export function AnnouncementDetailScreen({ navigation, route }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
+  const [attempt, retry] = React.useReducer((n) => n + 1, 0);
   const [item, setItem] = useState<Announcement | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    announcementsApi.get(route.params.id).then(setItem).catch((e) => setError(errorMessage(e)));
-  }, [route.params.id]);
+    let active = true;
+    setError(null);
+    setItem(null);
+    announcementsApi
+      .get(route.params.id)
+      .then((value) => {
+        if (active) setItem(value);
+      })
+      .catch((e) => {
+        if (active) setError(errorMessage(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [route.params.id, attempt]);
 
   const rows: [string, string | null | undefined][] = item
     ? [
@@ -47,22 +63,45 @@ export function AnnouncementDetailScreen({ navigation, route }: Props): React.JS
 
   return (
     <Ekran header={<EkranBasligi title={t('announcements.detailTitle')} onBack={navigation.goBack} />}>
-      {error ? <HataBandi message={error} /> : null}
+      {error ? <HataBandi message={error} onRetry={retry} /> : null}
       {!item && !error ? <IlerlemeGostergesi label={t('common.loading')} /> : null}
       {item ? (
-        <Kart style={styles.card}>
-          {rows.map(([key, value]) => (
-            <View key={key} style={styles.row}>
-              <Text style={styles.label}>{t(key)}</Text>
-              <Text style={styles.value}>{value || '-'}</Text>
-            </View>
-          ))}
-        </Kart>
+        <>
+          <View style={styles.intro}>
+            <Text style={styles.date}>{formatDate(item.announced_at)}</Text>
+            <Text style={styles.subject}>{item.product_name}</Text>
+            <Text style={styles.reason}>{item.nonconformity}</Text>
+          </View>
+          <Kart style={styles.card}>
+            {rows
+              .filter(
+                ([key]) =>
+                  ![
+                    'announcements.fields.date',
+                    'announcements.fields.product',
+                    'announcements.fields.nonconformity',
+                  ].includes(key),
+              )
+              .filter(([, value]) => !!value)
+              .map(([key, value]) => (
+                <View key={key} style={styles.row}>
+                  <Text style={styles.label}>{t(key)}</Text>
+                  <Text style={styles.value}>{value || '-'}</Text>
+                </View>
+              ))}
+          </Kart>
+        </>
       ) : null}
       {item ? (
         <>
-          <Text style={styles.note}>{t('announcements.lastImport', { date: formatDateTime(item.imported_at) })}</Text>
-          <Dugme label={t('announcements.openSource')} variant="secondary" onPress={() => void Linking.openURL(item.source_url)} />
+          <Text style={styles.note}>
+            {t('announcements.lastImport', { date: formatDateTime(item.imported_at) })}
+          </Text>
+          <Dugme
+            label={t('announcements.openSource')}
+            variant="secondary"
+            onPress={() => void Linking.openURL(item.source_url)}
+          />
         </>
       ) : null}
       <Text style={styles.note}>{t('announcements.unchangedNote')}</Text>
@@ -70,10 +109,16 @@ export function AnnouncementDetailScreen({ navigation, route }: Props): React.JS
   );
 }
 
-const styles = StyleSheet.create({
-  card: { padding: space.lg, gap: space.md },
-  row: { gap: 2 },
-  label: { fontSize: 13, color: colors.textMuted },
-  value: { fontSize: 15, color: colors.text },
-  note: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    intro: { backgroundColor: colors.primary, borderRadius: 18, padding: 20, gap: 9 },
+    date: { color: colors.onPrimary, fontSize: 13 },
+    subject: { fontSize: 22, fontWeight: '700', color: colors.onPrimary },
+    reason: { fontSize: 15, lineHeight: 22, color: colors.onPrimary },
+    card: { padding: space.lg, gap: space.md },
+    row: { gap: 2 },
+    label: { fontSize: 13, color: colors.textMuted },
+    value: { fontSize: 15, color: colors.text },
+    note: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
+  }),
+);

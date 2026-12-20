@@ -36,6 +36,7 @@ export interface AdminProduct {
   name: string;
   brand: string | null;
   ingredients_text: string | null;
+  allergens_confirmed?: boolean;
   allergens: Allergen[];
   traces: Allergen[];
   category: string | null;
@@ -54,6 +55,7 @@ export interface ProductInput {
   name: string;
   brand: string | null;
   ingredients_text: string | null;
+  allergens_confirmed?: boolean;
   allergens: string[];
   traces: string[];
   category: string | null;
@@ -65,6 +67,7 @@ export type ResultLevel = 'UYGUN' | 'DIKKAT' | 'UYGUN_DEGIL';
 export type RuleStatus = 'ONAY_BEKLIYOR' | 'AKTIF' | 'PASIF';
 
 export interface Rule {
+  current?: Rule;
   id: number;
   rule_key: string;
   kind: RuleKind;

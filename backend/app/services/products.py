@@ -54,6 +54,7 @@ def _apply_off(product: Product, off: OffProduct) -> None:
     product.name_normalized = normalize_tr(off.name)[:200]
     product.brand = off.brand
     product.ingredients_text = off.ingredients_text
+    product.allergens_confirmed = False
     product.allergens = map_off_allergens(off.allergen_tags)
     product.traces = map_off_allergens(off.trace_tags)
     product.category = off.category

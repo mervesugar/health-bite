@@ -1,10 +1,12 @@
 // mobile/src/components/EkranBasligi.tsx — UI-3.1.3
 /** Alt ekranlarda sol üstte geri düğmesi + başlık; sekme kökünde büyük başlık + alt başlık. */
+import { Text, themed, useTheme } from '../theme/Theme';
+import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, minTouch, screenPadding, space, typography } from '../theme/tokens';
+import { minTouch, screenPadding, space, typography } from '../theme/tokens';
 
 interface Props {
   title: string;
@@ -14,6 +16,8 @@ interface Props {
 }
 
 export function EkranBasligi({ title, subtitle, onBack, right }: Props): React.JSX.Element {
+  const styles = useStyles();
+  const { palette: colors } = useTheme();
   const { t } = useTranslation();
   if (!onBack) {
     return (
@@ -37,9 +41,9 @@ export function EkranBasligi({ title, subtitle, onBack, right }: Props): React.J
         style={styles.back}
         hitSlop={8}
       >
-        <Text style={styles.backIcon}>←</Text>
+        <ArrowLeft color={colors.primary} />
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>
+      <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
       <View style={styles.rightSlot}>{right}</View>
@@ -47,26 +51,32 @@ export function EkranBasligi({ title, subtitle, onBack, right }: Props): React.J
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  rootHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingHorizontal: screenPadding,
-    paddingTop: space.lg,
-    paddingBottom: space.sm,
-  },
-  bigTitle: { ...typography.title, color: colors.primary },
-  subtitle: { ...typography.body, color: colors.textMuted, marginTop: space.xs },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: space.sm,
-    minHeight: 56,
-    backgroundColor: colors.background,
-  },
-  back: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
-  backIcon: { fontSize: 24, color: colors.primary },
-  title: { ...typography.section, color: colors.primary, flex: 1 },
-  rightSlot: { minWidth: minTouch, alignItems: 'flex-end' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    rootHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: screenPadding,
+      paddingTop: space.lg,
+      paddingBottom: space.md,
+    },
+    bigTitle: { ...typography.title, letterSpacing: -0.75, color: colors.primary },
+    subtitle: { ...typography.body, color: colors.textMuted, marginTop: space.xs },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: space.sm,
+      minHeight: 60,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      marginBottom: 6,
+      backgroundColor: colors.surface,
+    },
+    back: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
+    backIcon: { fontSize: 24, color: colors.primary },
+    title: { ...typography.section, letterSpacing: -0.45, color: colors.primary, flex: 1 },
+    rightSlot: { minWidth: minTouch, alignItems: 'flex-end' },
+  }),
+);

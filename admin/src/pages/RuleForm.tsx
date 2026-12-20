@@ -56,6 +56,40 @@ export function RuleForm({ rule, onSaved, onCancel }: Props) {
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [busy, setBusy] = useState(false);
 
+  const [sample, setSample] = useState('');
+  const [preview, setPreview] = useState('');
+  const [snapshot, setSnapshot] = useState('');
+  const fingerprint = JSON.stringify([form, sample]);
+  async function check() {
+    const fields = validateRule(form);
+    if (Object.keys(fields).length) {
+      setErrors({
+        fields: Object.fromEntries(Object.entries(fields).map(([key, val]) => [key, t(val)])),
+        general: null,
+      });
+      return;
+    }
+    setBusy(true);
+    setPreview('');
+    setErrors(NO_ERRORS);
+    try {
+      const response = await api.post<{ ingredient: string | null; level: ResultLevel | null }>(
+        '/admin/rules/preview',
+        { ...form, sample },
+      );
+      setSnapshot(fingerprint);
+      setPreview(
+        response.level
+          ? t('rules.match', { term: response.ingredient, level: t(`status.${response.level}`) })
+          : t('rules.noMatch'),
+      );
+    } catch (e) {
+      setErrors(toFormErrors(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const set = <K extends keyof RuleInput>(key: K, value: RuleInput[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -85,48 +119,109 @@ export function RuleForm({ rule, onSaved, onCancel }: Props) {
 
   return (
     <form className="card form" onSubmit={onSubmit} noValidate>
-      <h2>{rule ? t('rules.new_version_title', { key: rule.rule_key, version: rule.version + 1 })
-        : t('rules.new_title')}</h2>
+      <h2>
+        {rule
+          ? t('rules.new_version_title', { key: rule.rule_key, version: rule.version + 1 })
+          : t('rules.new_title')}
+      </h2>
       <p className="muted">{t('rules.pending_note')}</p>
       <ErrorBanner message={errors.general} />
       <div className="form__grid">
         <Field id="kind" label={t('rules.kind')} error={errors.fields.kind}>
-          <select id="kind" value={form.kind} disabled={Boolean(rule)}
-            onChange={(e) => set('kind', e.target.value as RuleKind)}>
-            {KINDS.map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}
+          <select
+            id="kind"
+            value={form.kind}
+            disabled={Boolean(rule)}
+            onChange={(e) => set('kind', e.target.value as RuleKind)}
+          >
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`kind.${k}`)}
+              </option>
+            ))}
           </select>
         </Field>
-        <Field id="result_level" label={t('rules.result_level')} error={errors.fields.result_level}
-          hint={form.kind === 'ILAC' ? t('rules.drug_hint') : undefined}>
-          <select id="result_level" value={form.result_level}
+        <Field
+          id="result_level"
+          label={t('rules.result_level')}
+          error={errors.fields.result_level}
+          hint={form.kind === 'ILAC' ? t('rules.drug_hint') : undefined}
+        >
+          <select
+            id="result_level"
+            value={form.result_level}
             aria-invalid={Boolean(errors.fields.result_level)}
-            onChange={(e) => set('result_level', e.target.value as ResultLevel)}>
-            {LEVELS.map((l) => <option key={l} value={l}>{t(`status.${l}`)}</option>)}
+            onChange={(e) => set('result_level', e.target.value as ResultLevel)}
+          >
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {t(`status.${l}`)}
+              </option>
+            ))}
           </select>
         </Field>
         <Field id="condition" label={t('rules.condition')} error={errors.fields.condition}>
-          <input id="condition" value={form.condition} aria-invalid={Boolean(errors.fields.condition)}
-            onChange={(e) => set('condition', e.target.value)} />
+          <input
+            id="condition"
+            value={form.condition}
+            aria-invalid={Boolean(errors.fields.condition)}
+            onChange={(e) => set('condition', e.target.value)}
+          />
         </Field>
       </div>
-      <Field id="matched_ingredient" label={t('rules.matched_ingredient')}
-        error={errors.fields.matched_ingredient} hint={t('rules.matched_hint')}>
-        <textarea id="matched_ingredient" rows={2} value={form.matched_ingredient}
+      <Field
+        id="matched_ingredient"
+        label={t('rules.matched_ingredient')}
+        error={errors.fields.matched_ingredient}
+        hint={t('rules.matched_hint')}
+      >
+        <textarea
+          id="matched_ingredient"
+          rows={2}
+          value={form.matched_ingredient}
           aria-invalid={Boolean(errors.fields.matched_ingredient)}
-          onChange={(e) => set('matched_ingredient', e.target.value)} />
+          onChange={(e) => set('matched_ingredient', e.target.value)}
+        />
       </Field>
       <Field id="description" label={t('rules.description')} error={errors.fields.description}>
-        <textarea id="description" rows={2} value={form.description}
+        <textarea
+          id="description"
+          rows={2}
+          value={form.description}
           aria-invalid={Boolean(errors.fields.description)}
-          onChange={(e) => set('description', e.target.value)} />
+          onChange={(e) => set('description', e.target.value)}
+        />
       </Field>
-      <Field id="source" label={t('rules.source')} error={errors.fields.source}
-        hint={t('rules.source_hint')}>
-        <input id="source" value={form.source} aria-invalid={Boolean(errors.fields.source)}
-          onChange={(e) => set('source', e.target.value)} />
+      <Field id="source" label={t('rules.source')} error={errors.fields.source} hint={t('rules.source_hint')}>
+        <input
+          id="source"
+          value={form.source}
+          aria-invalid={Boolean(errors.fields.source)}
+          onChange={(e) => set('source', e.target.value)}
+        />
       </Field>
+      <Field id="sample" label={t('rules.sample')} hint={t('rules.sampleHint')}>
+        <textarea
+          id="sample"
+          rows={2}
+          value={sample}
+          maxLength={4000}
+          onChange={(e) => setSample(e.target.value)}
+        />
+      </Field>
+      <button
+        type="button"
+        className="btn btn--ghost"
+        disabled={busy || !sample.trim()}
+        onClick={() => void check()}
+      >
+        {t('rules.check')}
+      </button>
+      {preview && snapshot === fingerprint ? <p role="status">{preview}</p> : null}
       <div className="form__actions">
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('common.cancel')}</button>
+        <button type="button" className="btn btn--ghost" onClick={onCancel}>
+          {t('common.cancel')}
+        </button>
         <button type="submit" className="btn btn--primary" disabled={busy}>
           {busy ? t('common.saving') : t('common.save')}
         </button>

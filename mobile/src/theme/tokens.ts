@@ -1,28 +1,57 @@
 // mobile/src/theme/tokens.ts — UI_SPEC §1, UI-3.1.12, UI-3.1.15
 /**
- * Tasarım belirteçleri (docs/UI_SPEC.md bölüm 1 ile birebir).
+ * Tasarım belirteçleri.
  * UI-3.1.12: tüm metin/zemin çiftleri WCAG AA ≥ 4,5:1 (tokens.test.ts doğrular).
  * UI-3.1.15: dokunma hedefi en az 48 dp.
  */
 export const colors = {
-  primary: '#1F3A5F',
+  primary: '#142239',
+  action: '#C44225',
+  onAction: '#FFFFFF',
+  accent: '#B7381D',
+  scrim: '#142239',
+  hero: '#EEF2E7',
+  coral: '#E85D3A',
+  peach: '#FFE9E0',
   onPrimary: '#FFFFFF',
-  background: '#F7F5F0',
+  background: '#F8F9F7',
   surface: '#FFFFFF',
-  border: '#E6E2DB',
+  border: '#E5E7EB',
   iconTile: '#F2EFE9',
-  text: '#1E212D',
-  textMuted: '#5C5A62',
-  danger: '#B83227',
-  warning: '#8A5D0C',
-  success: '#2E7D4F',
+  text: '#142239',
+  textMuted: '#526176',
+  danger: '#C53030',
+  warning: '#935700',
+  success: '#18794E',
 } as const;
 
-export const radius = { card: 12, button: 10, chip: 999 } as const;
+export type Palette = Record<keyof typeof colors, string>;
+export const night: Palette = {
+  primary: '#F8FAFC',
+  onPrimary: '#142239',
+  action: '#FF9377',
+  onAction: '#28120E',
+  accent: '#FFA58F',
+  hero: '#20332F',
+  coral: '#FF9377',
+  peach: '#40251F',
+  scrim: '#142239',
+  background: '#0F172A',
+  surface: '#1E293B',
+  border: '#394860',
+  iconTile: '#29374D',
+  text: '#F8FAFC',
+  textMuted: '#C1CDDF',
+  danger: '#FFA7A7',
+  warning: '#FFD17A',
+  success: '#70E1B0',
+};
+
+export const radius = { card: 18, button: 14, chip: 999 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 
-export const screenPadding = 16;
+export const screenPadding = 20;
 
 export const minTouch = 48;
 

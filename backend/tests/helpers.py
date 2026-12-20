@@ -100,6 +100,7 @@ def seed_rules(client) -> int:
 
 
 def insert_product(client, *, name: str, barcode: str | None = None,
+                   allergens_confirmed: bool = False,
                    ingredients: str | None = None, allergens: list[str] | None = None,
                    traces: list[str] | None = None, category: str | None = None,
                    status: str = VerificationStatus.DOGRULANMIS,
@@ -111,6 +112,7 @@ def insert_product(client, *, name: str, barcode: str | None = None,
             name_normalized=normalize_tr(name),
             brand=brand,
             ingredients_text=ingredients,
+            allergens_confirmed=allergens_confirmed,
             allergens=allergens or [],
             traces=traces or [],
             category=category,

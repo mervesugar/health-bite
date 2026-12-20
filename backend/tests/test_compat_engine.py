@@ -68,49 +68,118 @@ WARFARIN = HealthItem("ILAC", "varfarin")
     ("case", "subject", "items", "expected"),
     [
         # BR-5.5.5: alerjen içerikte → UYGUN_DEGIL
-        ("br555-icerik", Subject(ingredients_text="Su, süt tozu, kakao"), [MILK],
-         Level.UYGUN_DEGIL),
-        ("br555-alerjen-listesi", Subject(ingredients_text="kakao", allergens=("sut",)), [MILK],
-         Level.UYGUN_DEGIL),
-        ("br555-ek-almis", Subject(ingredients_text="Buğdayı öğütülmüş"), [GLUTEN],
-         Level.UYGUN_DEGIL),
-        ("br555-buyuk-harf", Subject(ingredients_text="BUĞDAY UNU, TUZ"), [GLUTEN],
-         Level.UYGUN_DEGIL),
+        (
+            "br555-icerik",
+            Subject(ingredients_text="Su, süt tozu, kakao"),
+            [MILK],
+            Level.UYGUN_DEGIL,
+        ),
+        (
+            "br555-alerjen-listesi",
+            Subject(ingredients_text="kakao", allergens=("sut",)),
+            [MILK],
+            Level.UYGUN_DEGIL,
+        ),
+        (
+            "br555-ek-almis",
+            Subject(ingredients_text="Buğdayı öğütülmüş"),
+            [GLUTEN],
+            Level.UYGUN_DEGIL,
+        ),
+        (
+            "br555-buyuk-harf",
+            Subject(ingredients_text="BUĞDAY UNU, TUZ"),
+            [GLUTEN],
+            Level.UYGUN_DEGIL,
+        ),
         # BR-5.5.5: yalnızca "içerebilir" → DIKKAT
-        ("br555-icerebilir", Subject(ingredients_text="Kakao, şeker. Fındık içerebilir."),
-         [NUTS], Level.DIKKAT),
-        ("br555-iz-listesi", Subject(ingredients_text="kakao", traces=("sert_kabuklu_meyveler",)),
-         [NUTS], Level.DIKKAT),
-        ("br555-hem-icerik-hem-iz",
-         Subject(ingredients_text="fındık, kakao", traces=("sert_kabuklu_meyveler",)), [NUTS],
-         Level.UYGUN_DEGIL),
+        (
+            "br555-icerebilir",
+            Subject(ingredients_text="Kakao, şeker. Fındık içerebilir."),
+            [NUTS],
+            Level.DIKKAT,
+        ),
+        (
+            "br555-iz-listesi",
+            Subject(ingredients_text="kakao", traces=("sert_kabuklu_meyveler",)),
+            [NUTS],
+            Level.DIKKAT,
+        ),
+        (
+            "br555-hem-icerik-hem-iz",
+            Subject(ingredients_text="fındık, kakao", traces=("sert_kabuklu_meyveler",)),
+            [NUTS],
+            Level.UYGUN_DEGIL,
+        ),
         # Yanlış uyarı önleme (NFR-5.2.3): "glutensiz", "yer fıstığı"
-        ("glutensiz", Subject(ingredients_text="Glutensiz mısır unu, şeker"), [GLUTEN],
-         Level.UYGUN),
-        ("yerfistigi-kuruyemis-degil", Subject(ingredients_text="yer fıstığı ezmesi"), [NUTS],
-         Level.UYGUN),
-        ("arpacik", Subject(ingredients_text="arpacık soğan, sirke"), [GLUTEN], Level.UYGUN),
+        (
+            "glutensiz",
+            Subject(ingredients_text="Glutensiz mısır unu, şeker", allergens_confirmed=True),
+            [GLUTEN],
+            Level.UYGUN,
+        ),
+        (
+            "yerfistigi-kuruyemis-degil",
+            Subject(ingredients_text="yer fıstığı ezmesi", allergens_confirmed=True),
+            [NUTS],
+            Level.UYGUN,
+        ),
+        (
+            "arpacik",
+            Subject(ingredients_text="arpacık soğan, sirke", allergens_confirmed=True),
+            [GLUTEN],
+            Level.UYGUN,
+        ),
         # BR-5.5.6: kronik hastalık kural düzeyi
-        ("br556-diyabet", Subject(ingredients_text="Glikoz şurubu, kakao"), [DIABETES],
-         Level.DIKKAT),
-        ("br556-colyak", Subject(ingredients_text="Arpa maltı ekstraktı"), [CELIAC],
-         Level.UYGUN_DEGIL),
-        ("br556-colyak-alerjen-anahtari", Subject(allergens=("gluten_iceren_tahillar",)),
-         [CELIAC], Level.UYGUN_DEGIL),
+        (
+            "br556-diyabet",
+            Subject(ingredients_text="Glikoz şurubu, kakao"),
+            [DIABETES],
+            Level.DIKKAT,
+        ),
+        (
+            "br556-colyak",
+            Subject(ingredients_text="Arpa maltı ekstraktı"),
+            [CELIAC],
+            Level.UYGUN_DEGIL,
+        ),
+        (
+            "br556-colyak-alerjen-anahtari",
+            Subject(allergens=("gluten_iceren_tahillar",)),
+            [CELIAC],
+            Level.UYGUN_DEGIL,
+        ),
         # BR-5.5.6: ilaç–gıda → her zaman DIKKAT
         ("br556-ilac", Subject(ingredients_text="Ispanak, peynir"), [WARFARIN], Level.DIKKAT),
         # BR-5.5.4 / FR-4.5.7: en ağır sonuç
-        ("br554-en-agir", Subject(ingredients_text="Süt, şeker"), [DIABETES, MILK],
-         Level.UYGUN_DEGIL),
+        (
+            "br554-en-agir",
+            Subject(ingredients_text="Süt, şeker"),
+            [DIABETES, MILK],
+            Level.UYGUN_DEGIL,
+        ),
         # NFR-5.2.2: içerik eksik → en iyi ihtimalle DIKKAT
         ("nfr522-eksik", Subject(), [MILK], Level.DIKKAT),
         # BR-5.5.9: doğrulanmamış → en iyi ihtimalle DIKKAT
-        ("br559-dogrulanmamis", Subject(ingredients_text="su", verified=False), [MILK],
-         Level.DIKKAT),
-        ("br559-dogrulanmamis-alerjen", Subject(ingredients_text="süt", verified=False), [MILK],
-         Level.UYGUN_DEGIL),
+        (
+            "br559-dogrulanmamis",
+            Subject(ingredients_text="su", verified=False),
+            [MILK],
+            Level.DIKKAT,
+        ),
+        (
+            "br559-dogrulanmamis-alerjen",
+            Subject(ingredients_text="süt", verified=False),
+            [MILK],
+            Level.UYGUN_DEGIL,
+        ),
         # Uygun
-        ("uygun", Subject(ingredients_text="Su, mineraller"), [MILK, DIABETES], Level.UYGUN),
+        (
+            "uygun",
+            Subject(ingredients_text="Su, mineraller", allergens_confirmed=True),
+            [MILK, DIABETES],
+            Level.UYGUN,
+        ),
         # Serbest içerik listesi (yemek/tarif)
         ("liste", Subject(ingredients=("domates", "beyaz peynir")), [MILK], Level.UYGUN_DEGIL),
     ],
@@ -127,12 +196,16 @@ def test_no_health_info_produces_no_result():
 
 
 def test_reasons_list_all_matches_sorted_by_severity_with_versions():
-    result = evaluate(Subject(ingredients_text="Süt, şeker, ıspanak"),
-                      [DIABETES, MILK, WARFARIN], RULES)
+    result = evaluate(
+        Subject(ingredients_text="Süt, şeker, ıspanak"), [DIABETES, MILK, WARFARIN], RULES
+    )
     assert result.result == Level.UYGUN_DEGIL
     assert [r.rule_key for r in result.reasons][0] == "alerji-sut"
-    assert {r.rule_key for r in result.reasons} == {"alerji-sut", "hastalik-diyabet",
-                                                     "ilac-varfarin"}
+    assert {r.rule_key for r in result.reasons} == {
+        "alerji-sut",
+        "hastalik-diyabet",
+        "ilac-varfarin",
+    }
     assert result.rule_versions == {"alerji-sut": 3, "hastalik-diyabet": 2, "ilac-varfarin": 1}
     drug = next(r for r in result.reasons if r.rule_kind == "ILAC")
     assert drug.pharmacist is True and drug.level == Level.DIKKAT
@@ -141,18 +214,37 @@ def test_reasons_list_all_matches_sorted_by_severity_with_versions():
 
 def test_missing_info_and_notes():
     missing = evaluate(Subject(), [MILK], RULES)
-    assert missing.missing_info == [MISSING_INGREDIENTS]
+    assert missing.missing_info == [MISSING_INGREDIENTS, "allergens"]
     unverified = evaluate(Subject(ingredients_text="su", verified=False), [MILK], RULES)
     assert NOTE_UNVERIFIED in unverified.notes
-    no_rule = evaluate(Subject(ingredients_text="su"), [HealthItem("ILAC", "Bilinmeyen")], RULES)
+    no_rule = evaluate(
+        Subject(ingredients_text="su", allergens_confirmed=True),
+        [HealthItem("ILAC", "Bilinmeyen")],
+        RULES,
+    )
     assert NOTE_NO_RULE in no_rule.notes and no_rule.result == Level.UYGUN
+
+
+def test_partial_label_is_not_safe():
+    for subject, field in [
+        (Subject(allergens=("gluten_iceren_tahillar",)), "ingredients"),
+        (Subject(ingredients_text="Pirinç"), "allergens"),
+    ]:
+        result = evaluate(subject, [MILK], RULES)
+        assert result.result == Level.DIKKAT
+        assert field in result.missing_info
+    assert evaluate(Subject(allergens=("sut",)), [MILK], RULES).result == Level.UYGUN_DEGIL
+    assert evaluate(Subject(ingredients=("pirinç",)), [MILK], RULES).result == Level.UYGUN
 
 
 def test_worst_and_multi_profile():
     assert worst([Level.UYGUN, None, Level.DIKKAT]) == Level.DIKKAT
     assert worst([None, None]) is None
-    results = evaluate_profiles(Subject(ingredients_text="süt"), {1: [MILK], 2: [DIABETES],
-                                                                  3: []}, RULES)
+    results = evaluate_profiles(
+        Subject(ingredients_text="süt", allergens=("sut",)),
+        {1: [MILK], 2: [DIABETES], 3: []},
+        RULES,
+    )
     assert results[1].result == Level.UYGUN_DEGIL
     assert results[2].result == Level.UYGUN
     assert results[3].result is None

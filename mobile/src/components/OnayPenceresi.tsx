@@ -1,10 +1,11 @@
 // mobile/src/components/OnayPenceresi.tsx — UI-3.1.8, NFR-5.3.4
 /** Geri alınamaz işlemler için onay penceresi; istenirse parola alanı içerir. */
+import { Text, themed } from '../theme/Theme';
 import React, { useState } from 'react';
-import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, radius, space } from '../theme/tokens';
+import { radius, space } from '../theme/tokens';
 import { Dugme } from './Dugme';
 
 interface Props {
@@ -32,6 +33,7 @@ export function OnayPenceresi({
   onConfirm,
   onCancel,
 }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const disabled = busy || (requirePassword && password.length === 0);
@@ -72,7 +74,7 @@ export function OnayPenceresi({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: space.xl },
   dialog: { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.xl, gap: space.md },
   title: { fontSize: 20, fontWeight: '700', color: colors.text },
@@ -89,4 +91,4 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13 },
   actions: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
-});
+}));

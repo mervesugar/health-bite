@@ -328,3 +328,44 @@ def test_veri_aktarimi_fisleri_icerir_ve_riza_geri_cekilince_sonuc_silinir(db_cl
     after = db_client.get(f"{API}/{upload['id']}", headers=headers).json()
     assert after["counts"]["UYGUN_DEGIL"] == 0
     assert after["line_total"] == 24.9
+
+def test_confirm_preserves_explicit_catalog_choice(db_client, tmp_receipts):
+    headers, _, child = _family(db_client)
+    insert_product(db_client, name="Bisküvi", brand="A", ingredients="un")
+    target = insert_product(db_client, name="Bisküvi", brand="B", ingredients="inek sütü")
+    upload = _upload(db_client, headers, ["BISKUVI *10,00", "TOPLAM *10,00"])
+    url = f"{API}/{upload['id']}/confirm"
+    line = {"read_name": "Bisküvi", "price": 10, "product_id": 999999}
+    payload = {"lines": [line], "profile_ids": [child]}
+    assert db_client.post(url, headers=headers, json=payload).status_code == 422
+    line["product_id"] = target
+    result = db_client.post(url, headers=headers, json=payload)
+    assert result.status_code == 200, result.text
+    assert result.json()["groups"]["UYGUN_DEGIL"][0]["product_id"] == target
+
+
+def test_undated_receipt_uses_istanbul_month(db_client, tmp_receipts):
+    from datetime import UTC, datetime
+
+    from app.models.receipt import Receipt
+    from tests.helpers import run_db
+
+    headers, _, _ = _family(db_client)
+    upload = _upload(db_client, headers, ["SUT *10,00", "TOPLAM *10,00"])
+    response = db_client.post(f"{API}/{upload['id']}/confirm", headers=headers,
+                              json={"lines": [{"read_name": "SUT", "price": 10}]})
+    assert response.status_code == 200
+
+    async def at_boundary(session):
+        row = await session.get(Receipt, upload["id"])
+        row.receipt_date = None
+        row.uploaded_at = datetime(2026, 12, 31, 21, 0, tzinfo=UTC)
+        await session.commit()
+
+    run_db(db_client, at_boundary)
+    for month, expected in [("2026-12", 0), ("2027-01", 1)]:
+        for suffix, key in [("", "total"), ("/monthly-summary", "receipt_count")]:
+            result = db_client.get(API + suffix, params={"month": month}, headers=headers)
+            assert result.json()[key] == expected
+            if not suffix and not expected:
+                assert result.json()["latest_month"] == "2027-01"

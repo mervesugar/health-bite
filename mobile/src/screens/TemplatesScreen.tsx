@@ -1,7 +1,8 @@
 // mobile/src/screens/TemplatesScreen.tsx — FR-4.2.8
 /** Hazır şablonlar (çölyak, laktoz intoleransı, diyabet): yalnızca öneri; kullanıcı onaylarsa kaydedilir. */
+import { Text, themed } from '../theme/Theme';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -13,26 +14,32 @@ import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { Kart } from '../components/Kart';
 import type { MainStackParamList } from '../navigation/types';
-import { colors, space, typography } from '../theme/tokens';
+import { space, typography } from '../theme/tokens';
 import { errorMessage } from '../utils/errors';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Templates'>;
 
 export function TemplatesScreen({ navigation, route }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
-  const [templates, setTemplates] = useState<HealthTemplate[]>([]);
+  const [templates, setTemplates] = useState<HealthTemplate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
-    healthApi.templates().then(setTemplates).catch((e) => setError(errorMessage(e)));
+    healthApi
+      .templates()
+      .then(setTemplates)
+      .catch((e) => setError(errorMessage(e)));
   }, []);
 
   return (
     <Ekran header={<EkranBasligi title={t('templates.title')} onBack={navigation.goBack} />}>
       <Text style={styles.muted}>{t('templates.info')}</Text>
       {error ? <HataBandi message={error} /> : null}
-      {templates.map((tpl) => (
+      {!error && !templates && <Text style={styles.body}>{t('common.loading')}</Text>}
+      {templates?.length === 0 && <Text style={styles.body}>{t('templates.empty')}</Text>}
+      {templates?.map((tpl) => (
         <Kart key={tpl.key} style={styles.pad}>
           <Text style={styles.title}>{tpl.name}</Text>
           <Text style={styles.body}>{tpl.description}</Text>
@@ -59,9 +66,11 @@ export function TemplatesScreen({ navigation, route }: Props): React.JSX.Element
   );
 }
 
-const styles = StyleSheet.create({
-  pad: { padding: space.lg, gap: space.sm },
-  title: { ...typography.cardTitle, color: colors.primary },
-  body: { fontSize: 15, color: colors.text },
-  muted: { fontSize: 13, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    pad: { padding: space.lg, gap: space.sm },
+    title: { ...typography.cardTitle, color: colors.primary },
+    body: { fontSize: 15, color: colors.text },
+    muted: { fontSize: 13, color: colors.textMuted },
+  }),
+);

@@ -1,7 +1,8 @@
 // mobile/src/screens/AddProductScreen.tsx — FR-4.4.6–4.4.7, BR-5.5.9, 4.4.2 A3
 /** Ürün ekleme formu: ad, marka ve Türk Gıda Kodeksi alerjen onay kutuları → doğrulanmamış. */
+import { Text, themed } from '../theme/Theme';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -13,18 +14,30 @@ import { EkranBasligi } from '../components/EkranBasligi';
 import { HataBandi } from '../components/HataBandi';
 import { Kart } from '../components/Kart';
 import type { MainStackParamList } from '../navigation/types';
-import { colors, minTouch, space } from '../theme/tokens';
+import { minTouch, space } from '../theme/tokens';
 import { errorMessage, fieldError } from '../utils/errors';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'AddProduct'>;
 
 export const CODEX_ALLERGEN_KEYS = [
-  'gluten_iceren_tahillar', 'kabuklular', 'yumurta', 'balik', 'yerfistigi', 'soya', 'sut',
-  'sert_kabuklu_meyveler', 'kereviz', 'hardal', 'susam', 'kukurt_dioksit_sulfit', 'aci_bakla',
+  'gluten_iceren_tahillar',
+  'kabuklular',
+  'yumurta',
+  'balik',
+  'yerfistigi',
+  'soya',
+  'sut',
+  'sert_kabuklu_meyveler',
+  'kereviz',
+  'hardal',
+  'susam',
+  'kukurt_dioksit_sulfit',
+  'aci_bakla',
   'yumusakcalar',
 ] as const;
 
 export function AddProductScreen({ navigation, route }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
@@ -59,14 +72,34 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
   return (
     <Ekran header={<EkranBasligi title={t('addProduct.title')} onBack={navigation.goBack} />}>
       <Text style={styles.info}>{t('addProduct.info')}</Text>
-      <Alan label={t('addProduct.name')} value={name} onChangeText={setName} error={fieldError(error, 'name')} />
+      <Alan
+        label={t('addProduct.name')}
+        value={name}
+        onChangeText={setName}
+        error={fieldError(error, 'name')}
+      />
       <Alan label={t('addProduct.brand')} value={brand} onChangeText={setBrand} />
-      <Alan label={t('addProduct.barcode')} value={barcode} onChangeText={setBarcode} keyboardType="number-pad" error={fieldError(error, 'barcode')} />
-      <Text style={styles.section}>{t('addProduct.allergens')}</Text>
+      <Alan
+        label={t('addProduct.barcode')}
+        value={barcode}
+        onChangeText={setBarcode}
+        keyboardType="number-pad"
+        error={fieldError(error, 'barcode')}
+      />
+      <Text style={styles.section}>
+        {t('addProduct.allergens')} · {allergens.length}
+      </Text>
+      {allergens.length ? (
+        <Text style={styles.label}>{allergens.map((k) => t(`allergens.${k}`)).join(' · ')}</Text>
+      ) : null}
       <Kart style={styles.list}>
         {CODEX_ALLERGEN_KEYS.map((key) => (
           <View key={key} style={styles.row}>
-            <Switch value={allergens.includes(key)} onValueChange={() => toggle(key)} accessibilityLabel={t(`allergens.${key}`)} />
+            <Switch
+              value={allergens.includes(key)}
+              onValueChange={() => toggle(key)}
+              accessibilityLabel={t(`allergens.${key}`)}
+            />
             <Text style={styles.label}>{t(`allergens.${key}`)}</Text>
           </View>
         ))}
@@ -77,10 +110,12 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
   );
 }
 
-const styles = StyleSheet.create({
-  info: { fontSize: 15, color: colors.textMuted },
-  section: { fontSize: 17, fontWeight: '600', color: colors.text },
-  list: { padding: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouch },
-  label: { flex: 1, fontSize: 15, color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    info: { fontSize: 15, color: colors.textMuted },
+    section: { fontSize: 17, fontWeight: '600', color: colors.text },
+    list: { padding: space.md },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouch },
+    label: { flex: 1, fontSize: 15, color: colors.text },
+  }),
+);

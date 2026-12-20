@@ -74,12 +74,23 @@ export function ApprovalQueuePage() {
         <form className="card form" onSubmit={reject} noValidate>
           <h2>{t('approval.reject_title', { name: rejecting.name })}</h2>
           <Field id="reason" label={t('approval.reason')} error={errors.fields.reason}>
-            <textarea id="reason" rows={3} value={reason} aria-invalid={Boolean(errors.fields.reason)}
-              onChange={(e) => setReason(e.target.value)} />
+            <textarea
+              id="reason"
+              rows={3}
+              value={reason}
+              aria-invalid={Boolean(errors.fields.reason)}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </Field>
           <div className="form__actions">
-            <button type="button" className="btn btn--ghost"
-              onClick={() => { setRejecting(null); setErrors(NO_ERRORS); }}>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                setRejecting(null);
+                setErrors(NO_ERRORS);
+              }}
+            >
               {t('common.cancel')}
             </button>
             <button type="submit" className="btn btn--danger" disabled={busyId !== null}>
@@ -107,28 +118,56 @@ export function ApprovalQueuePage() {
               <td>{p.name}</td>
               <td>{p.brand}</td>
               <td>{p.barcode}</td>
-              <td className="cell--wrap">{p.ingredients_text}</td>
+              <td className="cell--wrap">
+                {(p.ingredients_text?.length ?? 0) > 110 ? (
+                  <details>
+                    <summary>{p.ingredients_text?.slice(0, 85)}…</summary>
+                    {p.ingredients_text}
+                  </details>
+                ) : (
+                  p.ingredients_text
+                )}
+              </td>
               <td>{p.allergens.map((a) => a.name).join(', ')}</td>
               <td className="cell--actions">
-                <button type="button" className="btn btn--primary" disabled={busyId === p.id}
-                  onClick={() => void approve(p)}>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={busyId === p.id}
+                  onClick={() => void approve(p)}
+                >
                   {t('approval.approve')}
                 </button>
-                <button type="button" className="btn btn--ghost"
-                  onClick={() => { setRejecting(p); setReason(''); setErrors(NO_ERRORS); }}>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => {
+                    setRejecting(p);
+                    setReason('');
+                    setErrors(NO_ERRORS);
+                  }}
+                >
                   {t('approval.reject')}
                 </button>
               </td>
             </tr>
           ))}
           {list.data && list.data.items.length === 0 ? (
-            <tr><td colSpan={7} className="muted">{t('approval.empty')}</td></tr>
+            <tr>
+              <td colSpan={7} className="muted">
+                {t('approval.empty')}
+              </td>
+            </tr>
           ) : null}
         </tbody>
       </table>
       {list.data ? (
-        <Pagination page={list.page} totalPages={list.data.total_pages} total={list.data.total}
-          onChange={list.setPage} />
+        <Pagination
+          page={list.page}
+          totalPages={list.data.total_pages}
+          total={list.data.total}
+          onChange={list.setPage}
+        />
       ) : null}
     </section>
   );

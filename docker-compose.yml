@@ -38,8 +38,8 @@ services:
       DATABASE_MIGRATION_URL: postgresql+psycopg2://healthbite_migrator:${MIGRATOR_PASSWORD:-migrator_pass}@db:5432/healthbite
       HEALTH_DATA_KEY: ${HEALTH_DATA_KEY:-}
       RECEIPT_TMP_DIR: /tmp/healthbite-receipts
-      # 5173: yönetici paneli; 8081: mobil uygulamanın web sürümü (sunum/demo, `npx expo start --web`).
-      CORS_ALLOW_ORIGINS: '["http://localhost:5173","http://localhost:8081"]'
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:8081}
+      CORS_ALLOW_ORIGINS: '["http://localhost:5173","http://localhost:8081","http://127.0.0.1:8081"]'
     ports:
       - "8000:8000"
 

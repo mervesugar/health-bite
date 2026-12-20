@@ -1,9 +1,10 @@
 // mobile/src/components/ProfilCipi.tsx — UI_SPEC §2, FR-4.5.1
 /** Yuvarlak profil çipi; seçili: primary zemin + beyaz metin; "+ Ekle" kesik kenarlık. */
+import { Text, themed } from '../theme/Theme';
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { colors, minTouch, radius, space } from '../theme/tokens';
+import { minTouch, radius, space } from '../theme/tokens';
 
 interface Props {
   label: string;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function ProfilCipi({ label, selected = false, variant = 'profile', onPress }: Props): React.JSX.Element {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -26,7 +28,7 @@ export function ProfilCipi({ label, selected = false, variant = 'profile', onPre
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   chip: {
     minHeight: minTouch,
     paddingHorizontal: space.lg,
@@ -42,4 +44,4 @@ const styles = StyleSheet.create({
   add: { borderStyle: 'dashed', borderColor: colors.primary },
   text: { fontSize: 15, color: colors.primary, fontWeight: '600' },
   selectedText: { color: colors.onPrimary },
-});
+}));

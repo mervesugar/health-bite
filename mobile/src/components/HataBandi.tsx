@@ -1,10 +1,11 @@
 // mobile/src/components/HataBandi.tsx — UI-3.1.11, FR-4.13.5
 /** Ekran altında hata bandı ve "Yeniden dene" düğmesi. */
+import { Text, themed } from '../theme/Theme';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, minTouch, radius, space } from '../theme/tokens';
+import { minTouch, radius, space } from '../theme/tokens';
 
 interface Props {
   message: string;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function HataBandi({ message, onRetry }: Props): React.JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.band} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -25,7 +27,7 @@ export function HataBandi({ message, onRetry }: Props): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   band: {
     backgroundColor: colors.surface,
     borderColor: colors.danger,
@@ -45,4 +47,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   buttonText: { color: colors.onPrimary, fontWeight: '600' },
-});
+}));

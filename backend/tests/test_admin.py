@@ -170,6 +170,9 @@ def test_kural_dort_goz_onayi_ve_surumleme(db_client):
     v2 = edited.json()
     assert v2["version"] == 2
     assert v2["rule_key"] == rule["rule_key"]
+    pending = db_client.get(API + "/rules", params={"status": "ONAY_BEKLIYOR"},
+                            headers=first_admin).json()["items"]
+    assert next(row for row in pending if row["id"] == v2["id"])["current"]["id"] == rule["id"]
     # Onaya kadar eski sürüm etkin kalır.
     rules = db_client.get(API + "/rules", params={"q": "fenil"}, headers=first_admin).json()
     by_version = {r["version"]: r for r in rules["items"]}
@@ -247,6 +250,14 @@ def test_islem_gunlugu_her_islemi_kaydeder(db_client):
     approve = next(i for i in logs["items"] if i["action"] == "ONAY")
     assert approve["actor_email"] == "yonetici2@example.com"
     assert approve["created_at"]
+    filtered = db_client.get(API + "/audit-logs", headers=admin, params={
+        "action": "ONAY", "date_from": "2000-01-01", "date_to": "2099-12-31"
+    }).json()
+    assert filtered["total"] == len(filtered["items"]) == 1
+    assert filtered["items"][0] == approve
+    assert db_client.get(API + "/audit-logs", headers=admin, params={
+        "date_to": "2000-01-01"
+    }).json()["total"] == 0
 
 
 def test_sistem_durumu_sqlite_de_boyut_bilinmez(db_client):
@@ -318,3 +329,19 @@ def test_yonetici_modulu_saglik_ve_fis_modellerini_icermez():
     source = Path("app/api/v1/admin.py").read_text(encoding="utf-8")
     for module in ("health_record", "consent", "profile", "receipt", "plan", "chat", "meal"):
         assert f"app.models.{module} " not in source and f"app.models.{module}\n" not in source
+
+
+def test_rule_preview_is_admin_only_and_does_not_activate(db_client):
+    admin = make_admin(db_client, "preview@example.com")
+    url = API + "/rules/preview"
+    data = {**RULE, "sample": "Su, aspartam"}
+    assert db_client.post(url, json=data, headers=admin).json() == {
+        "ingredient": "aspartam",
+        "level": "UYGUN_DEGIL",
+    }
+    assert db_client.post(url, json={**data, "sample": "su"}, headers=admin).json()["level"] is None
+    assert db_client.get(API + "/rules", headers=admin).json()["total"] == 0
+    assert (
+        db_client.post(url, json=data, headers=register(db_client, "plain@example.com")).status_code
+        == 403
+    )

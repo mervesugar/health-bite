@@ -1,149 +1,123 @@
+<!-- README.md -->
+<p align="center">
+  <img src="mobile/assets/health-bite-universal.png" width="96" alt="Health Bite" />
+</p>
+
 # Health Bite
 
-Health Bite, aldığınız gıdaların sizin ve ailenizin alerji, kronik hastalık ve ilaç bilgilerine
-uygun olup olmadığını gösteren bir mobil uygulamadır. Barkod, market fişi veya yemek fotoğrafı
-okutulur; kural tabanlı **Uyum Motoru** her aile üyesi için **Uygun**, **Dikkat** ya da
-**Uygun Değil** sonucunu gerekçesiyle verir.
+**Bir ürünün içeriğini kendi beslenme profilinizle karşılaştırın.** Health Bite barkod, alışveriş fişi ve yemek fotoğrafı üzerinden içerikleri incelemenizi sağlar. Uyarılar, eşleşen içerik ve kural gerekçesiyle birlikte gösterilir.
 
-> **Tıbbi tavsiye değildir; doktorunuza veya eczacınıza danışınız.** Sistem tanı koymaz,
-> tedavi önermez ve ilaç dozu hesaplamaz.
+[Kurulum](#kurulum) · [Servisler](#servisler) · [Testler](#testler) · [Kullanım kılavuzu](docs/kullanim-kilavuzu.md)
 
-## Özellikler
+## Kullanım
 
-- **Ürün tarama:** barkod ile ürün bulma (yerel veritabanı, sonra Open Food Facts), uygun
-  olmayan ürün için alternatif önerisi.
-- **Fiş tarama:** fiş fotoğrafından OCR ile ürün listesi ve aylık harcama özeti. Fiş görseli
-  OCR'dan hemen sonra silinir.
-- **Yemek fotoğrafı, sohbet asistanı ve haftalık plan:** yapay zekâ çıktısı kullanıcıya
-  gösterilmeden önce Uyum Motoru'ndan geçer.
-- **Aile profilleri:** 18 yaş altı üyeler için veli beyanı zorunludur.
-- **KVKK:** sağlık verisi açık rıza olmadan kaydedilmez, veritabanında AES-256-GCM ile alan
-  düzeyinde şifrelenir; kullanıcı verisini indirebilir ve silebilir.
-- **Yönetici paneli:** ürün onay kuyruğu, uyum kuralları, duyuru içe aktarma, işlem günlüğü.
-  Yönetici sağlık verisine ve fiş harcamalarına erişemez.
+| İşlem | Uygulamada ne olur? |
+| --- | --- |
+| Ürün tara | Barkodu okutun veya numarayı yazın. Ürün bilgilerini, uyarıları ve alternatifleri inceleyin. |
+| Fişi değerlendir | Okunan satırları ve fiyatları düzeltin. Ürünleri katalogla eşleştirin, aylık harcamaları takip edin. |
+| Yemeği incele | Fotoğraftan tahmin edilen malzemeleri kontrol edin ve eksikleri ekleyin. |
+| Haftayı planla | Seçili profil ve alışveriş geçmişine göre önerilen tarifleri inceleyin. Eksik malzemeleri alışveriş listesine taşıyın. |
+| Duyuruları takip et | İçe aktarılan gıda duyurularını tarih, il ve ürün grubuyla filtreleyin. Alışverişlerinizle eşleşen markaları görün. |
 
-## Teknoloji yığını
+Kendi profilinizle başlayın. Aynı hesapta en fazla altı profil kullanabilirsiniz. Birden fazla profil varsa ilk değerlendirmeye tümü katılır. Tek kişi için ana sayfada ilgili profil simgesine dokunun.
 
-| Bileşen | Teknoloji |
-|---|---|
-| Backend | Python 3.11+, FastAPI, SQLAlchemy 2 (async) + Alembic, PostgreSQL 16, PyJWT, Argon2 |
-| Mobil | React Native (Expo) + TypeScript 5, web sürümü react-native-web ile |
-| Yönetici paneli | React 19 + TypeScript 5 + Vite |
-| Altyapı | Docker, Docker Compose v2, GitHub Actions (CI), Render (pilot dağıtımı) |
+### Sonuçları yorumlama
 
-Arayüz metinleri ve hata mesajları Türkçedir ve dil dosyalarından okunur
-(`backend/app/i18n/tr.json`, `mobile/src/i18n/tr.json`, `admin/src/i18n/tr.json`). Zaman
-damgaları veritabanında UTC tutulur, istemcide Europe/Istanbul saatiyle gösterilir.
+Kural motoru profil başına en ağır eşleşmeyi gösterir. Öncelik sırası **Uygun değil → Dikkat → Uygun** şeklindedir. Ürünün içerik veya alerjen bilgisi eksikse olumlu sonuç verilmez. Fişte katalogla eşleşmeyen ve profil bilgisi yetersiz olduğu için değerlendirilemeyen ürünler ayrı gösterilir.
 
-## Depo yapısı
+> Fotoğraftaki malzemeler tahminidir. Görünmeyen alerjenler bulunabilir. Ürün etiketini kontrol edin. Tıbbi tavsiye değildir, doktorunuza veya eczacınıza danışınız.
 
-```
-backend/          FastAPI API, Uyum Motoru, Alembic migration'ları, testler, işletim betikleri
-mobile/           React Native (Expo) mobil uygulaması
-admin/            React yönetici paneli
-docs/             SPEC, UI_SPEC, yol haritası, kılavuzlar, pilot formları, raporlar
-docker-compose.yml  PostgreSQL + backend
-render.yaml       Render pilot dağıtımı (Blueprint)
+## Mimari
+
+| Bileşen | Teknoloji | Sorumluluk |
+| --- | --- | --- |
+| [Mobil uygulama](mobile/README.md) | React Native, Expo SDK 58, TypeScript | Android, iOS ve tarayıcı önizlemesi |
+| [API](backend/README.md) | FastAPI, SQLAlchemy, Alembic | Kimlik, uyum kuralları, OCR ve dış servisler |
+| [Veritabanı](docker-compose.yml) | PostgreSQL 16 | Kalıcı veriler, ayrı uygulama ve migrasyon rolleri |
+| [Yönetici paneli](admin/README.md) | React, Vite, TypeScript | Ürün doğrulama, kural sürümleri, CSV aktarımı ve işlem günlüğü |
+
+## Kurulum
+
+Yerel geliştirme için Docker Compose v2.24 veya üzeri, Node.js 22.22.2+ (22.x) ve npm kullanın. Aşağıdaki komutları depo kökünden başlatın.
+
+### 1. Ortam dosyasını hazırlayın
+
+```sh
+git clone https://github.com/mervesugar/health-bite.git
+cd health-bite
+cp .env.example .env
 ```
 
-Ayrıntılar için her klasörün kendi README dosyasına bakın:
-[backend](backend/README.md) · [mobile](mobile/README.md) · [admin](admin/README.md).
+PowerShell kullanıyorsanız son komut yerine `Copy-Item .env.example .env` çalıştırabilirsiniz. Mevcut bir kurulumun `.env` dosyasını koruyun.
 
-## Hızlı başlangıç
+Yeni bir kurulumda aşağıdaki komutu **iki kez** çalıştırın. İlk çıktıyı `SECRET_KEY`, ikinci çıktıyı `HEALTH_DATA_KEY` olarak `.env` dosyasına yazın.
 
-Gerekenler: Docker Desktop (Compose v2), Node.js 22 ve npm.
-
-### 1. Ortam dosyası
-
-```bash
-cp .env.example .env          # Windows cmd: copy .env.example .env
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ```
 
-`.env` içinde en az şu iki değeri doldurun:
+İlk başlatmadan önce `POSTGRES_PASSWORD`, `MIGRATOR_PASSWORD` ve `APP_PASSWORD` örneklerini farklı, URL uyumlu parolalarla değiştirin. Sağlık verisi anahtarını yedekleyin. Mevcut veritabanında anahtarı doğrudan değiştirmek eski kayıtları okunamaz hâle getirir.
 
-```bash
-# Sağlık verisi şifreleme anahtarı (base64, 32 bayt). Kaybolursa şifreli veri okunamaz.
-python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"   # → HEALTH_DATA_KEY
-# JWT imzalama anahtarı (en az 32 karakter)
-python -c "import secrets;print(secrets.token_urlsafe(48))"                     # → SECRET_KEY
-```
+### 2. API ve veritabanını başlatın
 
-`LLM_API_KEY` ve `GOOGLE_VISION_API_KEY` boş bırakılabilir: yemek analizi, sohbet ve plan
-"şu an kullanılamıyor" yanıtı verir, fiş OCR'ı Tesseract'a düşer; diğer her şey çalışır.
-
-### 2. Backend
-
-```bash
+```sh
 docker compose up -d --build
+docker compose ps
+docker compose logs -f backend
 ```
 
-Migration'lar ve başlangıç verileri konteyner açılırken kendiliğinden çalışır.
+Başlangıçta migrasyonlar uygulanır ve temel kurallar yüklenir. [Sağlık kontrolünde](http://localhost:8000/api/v1/health) `status` alanının `ok` olduğunu doğrulayın. Uçları [Swagger UI](http://localhost:8000/docs) üzerinden inceleyebilirsiniz.
 
-- API: http://localhost:8000/api/v1
-- Swagger arayüzü: http://localhost:8000/docs
-- Sağlık denetimi: http://localhost:8000/api/v1/health
+### 3. Mobil uygulamayı açın
 
-İlk yönetici hesabı:
-
-```bash
-docker compose exec backend python -m scripts.create_admin --email yonetici@ornek.com
-```
-
-### 3. Mobil uygulama
-
-```bash
+```sh
 cd mobile
-npm install
-npx expo start -c             # telefonda Expo Go ile QR kodunu okutun
-npx expo start --web -c       # ya da telefonsuz: http://localhost:8081
-```
-
-Telefon ve bilgisayar aynı ağda olmalıdır; API adresi Metro'nun IP'sinden kendiliğinden bulunur.
-Ayrıntılar: [mobile/README.md](mobile/README.md).
-
-### 4. Yönetici paneli
-
-```bash
-cd admin
-cp .env.example .env          # Windows cmd: copy .env.example .env  (VITE_API_URL=http://localhost:8000)
 npm ci
-npm run dev                   # http://localhost:5173
+npm run web
 ```
 
-Panel API adresini `VITE_API_URL` değişkeninden okur. Ayrıntılar: [admin/README.md](admin/README.md).
+[Web önizlemesinde](http://localhost:8081) bir hesap oluşturun. Örnek bir profil ve beslenme kısıtlamasıyla başlayın. Gerçek cihazda `npm start` kullanın. Gerekirse `EXPO_PUBLIC_API_URL` değişkenini bilgisayarınızın telefondan erişilebilen API adresine ayarlayın. Bu değişkene gizli anahtar koymayın.
+
+### 4. Yönetici panelini açın
+
+Ayrı bir terminalde, depo kökünden çalıştırın. Örnek adresi kendi yönetici adresinizle değiştirin.
+
+```sh
+docker compose exec backend python -m scripts.create_admin --email admin@example.com
+cd admin
+npm ci
+npm run dev
+```
+
+[Panelde](http://localhost:5173) kuralları örnek içerikle sınayabilirsiniz. Bir kuralın etkinleşmesi için farklı bir yönetici hesabının onayı gerekir.
+
+## Servisler
+
+| Ayar | Davranış |
+| --- | --- |
+| `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Sohbet, fotoğraftan malzeme tahmini ve plan üretimi için kullanılır. Anahtar eksikse bu özellikler kullanılamaz. |
+| `GOOGLE_VISION_API_KEY` | Anahtar olmadan fiş okuma için Docker imajındaki Türkçe Tesseract kullanılır. |
+| `SMTP_HOST` ve `SMTP_*` | Parola sıfırlama iletilerini gönderir. Yerel geliştirmede SMTP tanımlanmadığında konsol çıktısı kullanılır. |
+| `SEED_DEMO_ANNOUNCEMENTS` | Yerel geliştirmede örnek duyuruları kontrol eder. Gerçek listeyi panelden içe aktarın. |
+
+Tam ayar listesi [ortam şablonunda](.env.example) bulunur. Sağlık bilgilerinin kaydı ve uyum değerlendirmesi açık rıza gerektirir. Sağlık alanları AES-256-GCM ile şifrelenir. Yerel geliştirme ayarlarını üretime taşımadan önce [dağıtım kılavuzunu](docs/dagitim.md) inceleyin.
 
 ## Testler
 
-| Bileşen | Komut |
-|---|---|
-| Backend | `cd backend && pip install -r requirements.txt -r requirements-dev.txt && ruff check . && pytest -q` |
-| Mobil | `cd mobile && npm ci && npm run typecheck && npm test` |
-| Yönetici | `cd admin && npm ci && npm run typecheck && npm test` |
+Her satırı depo kökünden ayrı çalıştırın. İstemciler için önce ilgili klasörde `npm ci` çalıştırılmış olmalıdır.
 
-Backend testleri PostgreSQL gerektirmez (SQLite bellek içi veritabanı kullanılır), ancak barkod
-testleri için sistemde `libzbar0` kurulu olmalıdır. Uyum Motoru kapsamı en az %80 olmalıdır:
-`pytest tests/test_compat_engine.py --cov=app/compat --cov-fail-under=80`.
+```sh
+docker compose run --rm --no-deps backend sh -c "pip install -r requirements-dev.txt && ruff check . && python -m pytest -q"
+npm --prefix mobile run typecheck
+npm --prefix mobile test -- --ci --runInBand
+npm --prefix admin test
+npm --prefix admin run build
+```
 
-Her pull request'te GitHub Actions üç bileşenin denetimlerini çalıştırır
-(`.github/workflows/ci.yml`).
+Otomatik kontroller [GitHub Actions](.github/workflows/ci.yml) içinde tanımlıdır. Kamera, gerçek fişler, e-posta teslimi ve canlı model yanıtları ayrıca cihaz ve servis testi gerektirir.
 
-## Belgeler
+## Kılavuzlar
 
-| Belge | İçerik |
-|---|---|
-| [docs/SPEC.md](docs/SPEC.md) | Modül ve ister eşlemesi, veri modeli, API, Uyum Motoru sözleşmesi, verilmiş kararlar |
-| [docs/UI_SPEC.md](docs/UI_SPEC.md) | Tasarım belirteçleri, ortak bileşenler, ekran tarifleri |
-| [docs/YOL_HARITASI.md](docs/YOL_HARITASI.md) | 16 fazlık geliştirme planı ve kabul ölçütleri |
-| [docs/dagitim.md](docs/dagitim.md) | Render dağıtımı, yedekleme, yük testi, OCR ölçümü, pilot sonu |
-| [docs/kullanim-kilavuzu.md](docs/kullanim-kilavuzu.md) | Son kullanıcı hızlı başlangıç kılavuzu |
-| [docs/yonetici-kilavuzu.md](docs/yonetici-kilavuzu.md) | Yönetici paneli kılavuzu |
-| [docs/pilot/](docs/pilot/) | Onam formu, test senaryoları, gözlem formu, SUS anketi |
-| [docs/raporlar/](docs/raporlar/) | Proje öneri, fizibilite ve isterler raporları (PDF) |
-
-## Güvenlik ve gizlilik
-
-- Sırlar (`.env`, API anahtarları) depoya girmez; yalnızca `.env.example` paylaşılır.
-- Google Cloud Vision, LLM sağlayıcısı ve Open Food Facts'e kullanıcı adı, e-posta veya kimlik
-  bilgisi gönderilmez; yalnızca ürün listesi ve anonim etiketler iletilir.
-- Uygulama veritabanına yalnızca DML yetkili rolle bağlanır; şema değişiklikleri ayrı bir
-  migration rolüyle yapılır.
+- [Mobil uygulama kullanımı](docs/kullanim-kilavuzu.md)
+- [Yönetici işlemleri](docs/yonetici-kilavuzu.md)
+- [Kurulum ve dağıtım](docs/dagitim.md)

@@ -27,3 +27,34 @@ Thumbs.db
 
 # TypeScript artımlı derleme durumu
 *.tsbuildinfo
+
+# Yerel raporlar ve proje başvuru belgeleri
+/docs/raporlar/
+/docs/TEYDEB*
+/reports/
+*_[Rr]aporu.*
+*_[Rr]apor.*
+*.pdf
+*.pdf.pdf
+*.docx
+*.pptx
+
+# Yerel önizleme, geçici dosyalar ve dışa aktarımlar
+/output/
+/tmp/
+/web-build/
+/preview-secrets.ps1
+/preview.compose.yml
+/preview.nginx.conf
+/BASLA.md
+/Baslat.cmd
+/Durdur.cmd
+/Ornek-fis.png
+/scripts/render_teydeb_draft_pdf.py
+*.patch
+*.dump
+*.bak
+*.pem
+*.key
+.hypothesis/
+coverage/

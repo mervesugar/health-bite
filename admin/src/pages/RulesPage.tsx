@@ -42,12 +42,15 @@ export function RulesPage() {
   if (editing) {
     return (
       <section>
-        <RuleForm rule={editing.rule} onCancel={() => setEditing(null)}
+        <RuleForm
+          rule={editing.rule}
+          onCancel={() => setEditing(null)}
           onSaved={(rule) => {
             setEditing(null);
             setNotice(t('rules.saved', { key: rule.rule_key, version: rule.version }));
             void list.reload();
-          }} />
+          }}
+        />
       </section>
     );
   }
@@ -63,16 +66,24 @@ export function RulesPage() {
       <ErrorBanner tone="success" message={notice} />
       <ErrorBanner message={error ?? list.error} />
       <div className="toolbar">
-        <select aria-label={t('rules.status_filter')} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          aria-label={t('rules.status_filter')}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="">{t('common.all')}</option>
           {['ONAY_BEKLIYOR', 'AKTIF', 'PASIF'].map((s) => (
-            <option key={s} value={s}>{t(`status.${s}`)}</option>
+            <option key={s} value={s}>
+              {t(`status.${s}`)}
+            </option>
           ))}
         </select>
         <select aria-label={t('rules.kind_filter')} value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">{t('common.all')}</option>
           {['ALERJI', 'KRONIK_HASTALIK', 'ILAC'].map((k) => (
-            <option key={k} value={k}>{t(`kind.${k}`)}</option>
+            <option key={k} value={k}>
+              {t(`kind.${k}`)}
+            </option>
           ))}
         </select>
       </div>
@@ -96,21 +107,71 @@ export function RulesPage() {
               <td>{r.rule_key}</td>
               <td>{r.version}</td>
               <td>{t(`kind.${r.kind}`)}</td>
-              <td>{r.condition}</td>
-              <td><StatusBadge value={r.result_level} /></td>
-              <td><StatusBadge value={r.status} /></td>
+              <td className="cell--wrap">
+                {r.condition}
+                {r.status === 'ONAY_BEKLIYOR' && (
+                  <div>
+                    {r.current && <strong>{t('rules.changes', { version: r.current.version })}</strong>}
+                    {(
+                      [
+                        'kind',
+                        'condition',
+                        'matched_ingredient',
+                        'result_level',
+                        'description',
+                        'source',
+                      ] as const
+                    )
+                      .filter((key) => r.current?.[key] !== r[key])
+                      .map((key) => {
+                        const display = (v: Rule) =>
+                          key === 'kind' ? (
+                            t(`kind.${v.kind}`)
+                          ) : key === 'result_level' ? (
+                            <StatusBadge value={v.result_level} />
+                          ) : (
+                            v[key]
+                          );
+                        return (
+                          <p key={key}>
+                            <b>{t(`rules.${key}`)}</b>
+                            <br />
+                            {r.current && (
+                              <>
+                                <del>{display(r.current)}</del> →{' '}
+                              </>
+                            )}
+                            {display(r)}
+                          </p>
+                        );
+                      })}
+                  </div>
+                )}
+              </td>
+              <td>
+                <StatusBadge value={r.result_level} />
+              </td>
+              <td>
+                <StatusBadge value={r.status} />
+              </td>
               <td className="cell--wrap">{r.source}</td>
               <td>{formatDateTime(r.created_at)}</td>
               <td className="cell--actions">
                 {r.status === 'ONAY_BEKLIYOR' ? (
                   <>
-                    <button type="button" className="btn btn--primary" disabled={r.created_by_me}
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      disabled={r.created_by_me}
                       aria-describedby={r.created_by_me ? `self-${r.id}` : undefined}
-                      onClick={() => void approve(r)}>
+                      onClick={() => void approve(r)}
+                    >
                       {t('rules.approve')}
                     </button>
                     {r.created_by_me ? (
-                      <span id={`self-${r.id}`} className="muted small">{t('rules.self_approval')}</span>
+                      <span id={`self-${r.id}`} className="muted small">
+                        {t('rules.self_approval')}
+                      </span>
                     ) : null}
                   </>
                 ) : null}
@@ -123,13 +184,21 @@ export function RulesPage() {
             </tr>
           ))}
           {list.data && list.data.items.length === 0 ? (
-            <tr><td colSpan={9} className="muted">{t('common.empty')}</td></tr>
+            <tr>
+              <td colSpan={9} className="muted">
+                {t('common.empty')}
+              </td>
+            </tr>
           ) : null}
         </tbody>
       </table>
       {list.data ? (
-        <Pagination page={list.page} totalPages={list.data.total_pages} total={list.data.total}
-          onChange={list.setPage} />
+        <Pagination
+          page={list.page}
+          totalPages={list.data.total_pages}
+          total={list.data.total}
+          onChange={list.setPage}
+        />
       ) : null}
     </section>
   );

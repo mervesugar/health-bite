@@ -48,17 +48,47 @@ export function ProductsPage() {
         </button>
       </header>
       <ErrorBanner tone="success" message={notice} />
-      <form className="toolbar" onSubmit={(e) => { e.preventDefault(); setSearch(q); }}>
-        <input aria-label={t('products.search')} placeholder={t('products.search')} value={q}
-          onChange={(e) => setQ(e.target.value)} />
-        <select aria-label={t('products.status_filter')} value={status}
-          onChange={(e) => setStatus(e.target.value)}>
+      <form
+        className="toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(q);
+        }}
+      >
+        <input
+          aria-label={t('products.search')}
+          placeholder={t('products.search')}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <select
+          aria-label={t('products.status_filter')}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="">{t('common.all')}</option>
           {['DOGRULANMAMIS', 'DOGRULANMIS', 'REDDEDILMIS'].map((s) => (
-            <option key={s} value={s}>{t(`status.${s}`)}</option>
+            <option key={s} value={s}>
+              {t(`status.${s}`)}
+            </option>
           ))}
         </select>
-        <button type="submit" className="btn btn--ghost">{t('common.search')}</button>
+        <button type="submit" className="btn btn--ghost">
+          {t('common.search')}
+        </button>
+        {(q || status || search) && (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              setStatus('');
+              setSearch('');
+              setQ('');
+            }}
+          >
+            {t('common.reset')}
+          </button>
+        )}
       </form>
       <ErrorBanner message={list.error} onRetry={() => void list.reload()} />
       <table className="table">
@@ -80,7 +110,9 @@ export function ProductsPage() {
               <td>{p.brand}</td>
               <td>{p.barcode}</td>
               <td>{t(`source.${p.source}`)}</td>
-              <td><StatusBadge value={p.verification_status} /></td>
+              <td>
+                <StatusBadge value={p.verification_status} />
+              </td>
               <td>{formatDateTime(p.updated_at)}</td>
               <td>
                 <button type="button" className="btn btn--ghost" onClick={() => setEditing({ product: p })}>
@@ -90,13 +122,21 @@ export function ProductsPage() {
             </tr>
           ))}
           {list.data && list.data.items.length === 0 ? (
-            <tr><td colSpan={7} className="muted">{t('common.empty')}</td></tr>
+            <tr>
+              <td colSpan={7} className="muted">
+                {t('common.empty')}
+              </td>
+            </tr>
           ) : null}
         </tbody>
       </table>
       {list.data ? (
-        <Pagination page={list.page} totalPages={list.data.total_pages} total={list.data.total}
-          onChange={list.setPage} />
+        <Pagination
+          page={list.page}
+          totalPages={list.data.total_pages}
+          total={list.data.total}
+          onChange={list.setPage}
+        />
       ) : null}
     </section>
   );

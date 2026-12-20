@@ -90,6 +90,7 @@ def test_benim_alisverislerim_ve_marka_eslesmesi_uyumu_degistirmez(db_client):
     grant_consent(db_client, user)
     add_health(db_client, user, profile_id, ("ALERJI", "sut"))
     product_id = insert_product(db_client, name="Süzme Çiçek Balı", brand="DAG BALI",
+                                allergens_confirmed=True,
                                 ingredients="çiçek balı")
     evaluation = db_client.post("/api/v1/compatibility/evaluate",
                                 json={"product_id": product_id}, headers=user).json()
