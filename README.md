@@ -97,10 +97,28 @@ npm run dev
 | --- | --- |
 | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Sohbet, fotoğraftan malzeme tahmini ve plan üretimi için kullanılır. Anahtar eksikse bu özellikler kullanılamaz. |
 | `GOOGLE_VISION_API_KEY` | Anahtar olmadan fiş okuma için Docker imajındaki Türkçe Tesseract kullanılır. |
-| `SMTP_HOST` ve `SMTP_*` | Parola sıfırlama iletilerini gönderir. Yerel geliştirmede SMTP tanımlanmadığında konsol çıktısı kullanılır. |
+| `SMTP_HOST` ve `SMTP_*` | Parola sıfırlama iletilerini gönderir. STARTTLS ve geçerli bir sertifika gerekir. SMTP sunucusu tanımlanmadığında veya TLS kapatıldığında sıfırlama isteği HTTP 503 döndürür. |
 | `SEED_DEMO_ANNOUNCEMENTS` | Yerel geliştirmede örnek duyuruları kontrol eder. Gerçek listeyi panelden içe aktarın. |
 
 Tam ayar listesi [ortam şablonunda](.env.example) bulunur. Sağlık bilgilerinin kaydı ve uyum değerlendirmesi açık rıza gerektirir. Sağlık alanları AES-256-GCM ile şifrelenir. Yerel geliştirme ayarlarını üretime taşımadan önce [dağıtım kılavuzunu](docs/dagitim.md) inceleyin.
+
+## Ücretsiz sunum ortamı
+
+Render panelinde Blueprint yolunu **`render.sunum.yaml`** olarak seçin. Varsayılan
+`render.yaml` ücretli pilot kaynakları içerir. Onaydan önce web servisi ve PostgreSQL
+için Free seçildiğini, ödeme yöntemi bulunmadığını ve toplam tutarın sıfır olduğunu
+kontrol edin. Sunuma özel yeni bir `HEALTH_DATA_KEY` üretin. Yalnızca kurgu hesaplar
+ve örnek veriler kullanın. Sunumdan sonra kaynakları kaldırın.
+
+Tek bağlantı üzerinden web uygulaması ve API açılır. Yönetici paneli dahil değildir.
+Sunumdan önce sayfayı açıp `/api/v1/health` yanıtını kontrol edin. [Render Free
+sınırları](https://render.com/docs/free) kapsamında web servisi 15 dakika boşta
+kalınca uyur ve veritabanı oluşturulduktan 30 gün sonra sona erer.
+
+`PRESENTATION_MODE=true` ile sohbet etiket rehberi ve ürün uyum motorunu kullanır.
+Plan adayları 21 hazır tariften seçilir. Yemek malzemelerini elle girin. Fişler
+Tesseract ile okunur. Yeni barkod sorguları için Open Food Facts bağlantısı gerekir.
+Bu modda ücretli model, Vision ve e-posta gönderimi devre dışıdır.
 
 ## Testler
 

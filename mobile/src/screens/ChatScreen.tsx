@@ -155,7 +155,7 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
               <View style={{ gap: 12, paddingTop: 6 }}>
                 <Mark size={46} />
                 <Text style={{ fontWeight: '700', fontSize: 25 }}>{t('chat.welcome')}</Text>
-                <Text style={{ color: colors.textMuted, lineHeight: 22 }}>{t('chat.empty')}</Text>
+                <Text style={{ color: colors.textMuted, lineHeight: 22 }}>{t(process.env.EXPO_PUBLIC_PRESENTATION === 'true' ? 'chat.demo' : 'chat.empty')}</Text>
                 {(t('chat.topics', { returnObjects: true }) as string[])
                   .slice(route.params?.productId ? 0 : 2)
                   .map((q) => (

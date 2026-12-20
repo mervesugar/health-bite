@@ -39,6 +39,7 @@
     "privacy_profile_ids_required": "En az bir ve en fazla 50 profil seçmelisiniz.",
     "invalid_barcode": "Barkod numarası yalnızca rakamlardan oluşmalı ve 8, 12 veya 13 haneli olmalıdır.",
     "product_not_found": "Ürün bulunamadı. Ürünü ad, marka ve alerjen bilgisiyle ekleyebilirsiniz.",
+    "email_unavailable": "Şifre sıfırlama hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
     "off_unavailable": "Ürün bilgisi şu anda alınamıyor. Lütfen biraz sonra tekrar deneyin.",
     "invalid_image": "Görüntü okunamadı. Yalnızca JPEG veya PNG biçiminde görüntü yükleyebilirsiniz.",
     "barcode_unreadable": "Barkod okunamadı. Barkod numarasını elle girebilirsiniz.",
@@ -177,7 +178,7 @@
   },
   "auth": {
     "logout_success": "Çıkış yapıldı.",
-    "password_reset_sent": "Parola sıfırlama bağlantısı gönderildi. Kayıtlıysa e-posta adresinizi kontrol edin.",
+    "password_reset_sent": "İsteğiniz alındı. Adresiniz kayıtlıysa sıfırlama bağlantısı için gelen kutunuzu ve spam klasörünü kontrol edin.",
     "password_changed": "Parolanız değiştirildi. Tüm oturumlarınız kapatıldı; lütfen yeni parolanızla giriş yapın.",
     "reset_email_subject": "Health Bite — Parola Sıfırlama",
     "reset_email_body": "Parolanızı sıfırlamak için aşağıdaki bağlantıyı kullanın. Bağlantı 30 dakika geçerlidir ve tek kullanımlıktır.\n\n{reset_url}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz."
@@ -233,11 +234,17 @@
     "deleted": "Fiş silindi."
   },
   "meals": {
+    "manual_title": "Yemeğin malzemeleri",
+    "manual_note": "Sunum modunda fotoğraf otomatik analiz edilmez. Malzemeleri tek tek ekleyin. Yalnızca girdiğiniz içerikler değerlendirilecek.",
     "estimate_note": "Bu sonuç bir tahmindir. Malzemeleri kontrol edip düzeltin; değerlendirme yalnızca onayladığınız listeyle yapılır.",
     "unrecognized": "Yemek tanınamadı. Malzemeleri elle girebilir veya daha net bir fotoğraf çekebilirsiniz.",
     "default_name": "Yemek"
   },
   "chat": {
+    "presentation": "Sunum modunda ürün uyumunu kontrol edebilir ve etiketleri açıklayabilirim. Bir ürün tarayın ya da “Besin etiketini nasıl okuyabilirim?” diye sorun.",
+    "label_guide": "Önce içindekiler listesini ve vurgulanan alerjenleri inceleyin. Ardından eser miktar uyarılarına bakın. Ürünleri karşılaştırırken besin tablosunda aynı miktarı, örneğin 100 gramı esas alın.",
+    "ingredients": "{name} için kayıtlı içerikler — {items}",
+    "product_record": "Kayıtlı ürün bilgisi",
     "medical_refusal": "Bu konuda doktorunuza veya eczacınıza danışınız. Tanı, tedavi veya ilaç dozu hakkında yanıt veremem.",
     "emergency": "Acil bir durumdaysanız hemen 112'yi arayın.",
     "out_of_scope": "Yalnızca gıda ve beslenme sorularını yanıtlayabiliyorum.",
@@ -253,6 +260,28 @@
     "family_member": "aile üyem"
   },
   "plans": {
+    "KAHVALTI_0": "Elmalı yoğurt|elma,yoğurt,tarçın|Elmayı küp doğrayın.;Yoğurtla karıştırıp tarçın ekleyin.",
+    "KAHVALTI_1": "Avokadolu yumurta|avokado,haşlanmış yumurta,limon|Avokadoyu limonla ezin.;Haşlanmış yumurtayı dilimleyip üzerine ekleyin.",
+    "KAHVALTI_2": "Muzlu yulaf|muz,yulaf,süt|Yulafı sütle yumuşayana kadar pişirin.;Muzu dilimleyip ekleyin.",
+    "KAHVALTI_3": "Domatesli lor|domates,lor peyniri,zeytinyağı|Domatesleri doğrayın.;Lor ve zeytinyağı ile karıştırın.",
+    "KAHVALTI_4": "Zeytinli patates|haşlanmış patates,zeytin,maydanoz|Patatesi dilimleyin.;Çekirdeksiz zeytin ve maydanoz ekleyin.",
+    "KAHVALTI_5": "Armutlu ceviz kasesi|armut,ceviz,yoğurt|Armut ve cevizi doğrayın.;Yoğurdun üzerine paylaştırın.",
+    "KAHVALTI_6": "Salatalıklı humus|haşlanmış nohut,tahin,limon,salatalık|Nohudu tahin ve limonla ezin.;Salatalık dilimleriyle servis edin.",
+    "OGLE_0": "Mercimek salatası|haşlanmış yeşil mercimek,maydanoz,limon|Maydanozu kıyın.;Mercimek ve limon suyuyla karıştırın.",
+    "OGLE_1": "Kabak sote|kabak,havuç,zeytinyağı|Kabak ve havucu ince dilimleyin.;Zeytinyağında yumuşayana kadar soteleyin.",
+    "OGLE_2": "Nohutlu pilav|pirinç,haşlanmış nohut,su|Pirinci yıkayın ve suda pişirin.;Nohudu ekleyip birlikte ısıtın.",
+    "OGLE_3": "Biberli makarna|buğday makarnası,biber,zeytinyağı|Makarnayı haşlayıp süzün.;Biberleri yağda soteleyip makarnayla karıştırın.",
+    "OGLE_4": "Piyaz|haşlanmış kuru fasulye,soğan,maydanoz,limon|Soğanı ve maydanozu ince doğrayın.;Fasulyeyi ve limon suyunu ekleyin.",
+    "OGLE_5": "Brokoli salatası|brokoli,havuç,limon|Brokoli ve havucu buharda pişirin.;Limon suyu ilave edin.",
+    "OGLE_6": "Pancar kasesi|haşlanmış pancar,roka,ceviz|Pancarı küp doğrayın.;Roka ve cevizle harmanlayın.",
+    "AKSAM_0": "Domatesli bulgur|bulgur,domates,su|Domatesi rendeleyip pişirin.;Bulgur ve suyu ekleyip kısık ateşte pişirin.",
+    "AKSAM_1": "Sebze çorbası|patates,havuç,kabak,su|Sebzeleri doğrayıp suda haşlayın.;Pürüzsüz hale gelene kadar blenderdan geçirin.",
+    "AKSAM_2": "Fırında karnabahar|karnabahar,zeytinyağı,kimyon|Karnabaharı çiçeklerine ayırın.;Yağ ve kimyonla karıştırıp fırında yumuşayana kadar pişirin.",
+    "AKSAM_3": "Mercimek çorbası|kırmızı mercimek,havuç,su|Mercimeği yıkayın ve havucu doğrayın.;Suda yumuşayana kadar pişirip blenderdan geçirin.",
+    "AKSAM_4": "Zeytinyağlı fasulye|taze fasulye,domates,zeytinyağı,su|Fasulyeleri ayıklayıp domatesleri doğrayın.;Yağ ve su ekleyip fasulyeler yumuşayana kadar pişirin.",
+    "AKSAM_5": "Ispanaklı pirinç|ıspanak,pirinç,soğan,su|Soğanı ve ıspanağı doğrayın.;Yıkanmış pirinç ve su ekleyip pişirin.",
+    "AKSAM_6": "Fırında sebze|patates,biber,patlıcan,zeytinyağı|Sebzeleri eşit parçalar halinde doğrayın.;Zeytinyağıyla harmanlayıp fırında pişirin.",
+    "local_note": "Sunum planı hazır tariflerden oluşturuldu. Malzemeler profilinize göre kontrol edilir. Tıbbi tavsiye değildir.",
     "draft_note": "Bu plan bir taslaktır. Tarifler uyum kontrolünden geçmiştir; tıbbi tavsiye değildir.",
     "not_found": "Uygun tarif bulunamadı",
     "no_items": "fiş verisi yok, yaygın mevsim ürünlerini kullan",

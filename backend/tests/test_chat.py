@@ -65,6 +65,18 @@ def test_20_tibbi_sorunun_tamami_api_de_reddedilir(db_client, monkeypatch):
     assert fake.requests == []
 
 
+def test_presentation_chat(db_client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "PRESENTATION_MODE", True)
+    headers = register(db_client, "sunum@example.com")
+    resp = db_client.post(API, headers=headers, json={"message": "Etiketi nasıl okuyayım?"})
+    assert resp.status_code == 200
+    assert resp.json()["reply"]["sources"]
+    unknown = db_client.post(API, headers=headers, json={"message": "Merhaba"})
+    assert "Sunum modunda" in unknown.json()["reply"]["content"]
+
+
 def test_uzunluk_siniri(db_client):
     """FR-4.7.1: 1–500 karakter."""
     headers = register(db_client, "kullanici@example.com")

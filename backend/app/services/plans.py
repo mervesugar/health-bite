@@ -19,6 +19,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.compat.engine import Evaluation, HealthItem, Level, Rule, evaluate_profiles
+from app.core.config import get_settings
 from app.core.i18n import t
 from app.core.text import normalize_tr
 from app.integrations.anonymizer import build_anonymous_labels
@@ -36,7 +37,7 @@ from app.models.product import Product
 from app.models.profile import Profile
 from app.models.receipt import Receipt, ReceiptLine, ReceiptStatus
 from app.models.user import User
-from app.schemas.plan import RecipeLLM
+from app.schemas.plan import DayLLM, MealLLM, PlanLLM, RecipeLLM
 from app.services.compat_service import (
     LEVEL_TO_DB,
     ingredients_subject,
@@ -113,6 +114,29 @@ def is_rejected(evaluations: dict[int, Evaluation]) -> bool:
     return any(e.result == Level.UYGUN_DEGIL for e in evaluations.values())
 
 
+def local_recipes(ctx: PlanContext, slot: str) -> list[RecipeLLM]:
+    """FR-4.8.2: sunumda fişle eşleşen malzemeli tariflere öncelik ver."""
+    tokens = set(name_tokens(" ".join(ctx.receipt_items)))
+    recipes = []
+    for index in range(7):
+        key = f"plans.{slot}_{index}"
+        title, items, steps = t(key).split("|")
+        recipes.append(RecipeLLM(tarif_adi=title, malzemeler=items.split(","),
+                                 adimlar=steps.split(";")))
+    return sorted(recipes, key=lambda r: len(tokens.intersection(
+        name_tokens(" ".join(r.malzemeler)))), reverse=True)
+
+
+def local_plan(ctx: PlanContext) -> PlanLLM:
+    """FR-4.8.1: aday tarifler kayıt öncesinde normal uyum denetiminden geçer."""
+    menus = {slot: local_recipes(ctx, slot) for slot in SLOTS}
+    return PlanLLM(gunler=[
+        DayLLM(gun=i + 1, ogunler=[
+            MealLLM(ogun=slot, **menus[slot][i].model_dump()) for slot in SLOTS
+        ]) for i in range(7)
+    ])
+
+
 def plan_prompt(ctx: PlanContext) -> str:
     items = ", ".join(ctx.receipt_items) if ctx.receipt_items else t("plans.no_items")
     labels = ", ".join(ctx.labels) if ctx.labels else t("chat.no_labels")
@@ -147,6 +171,15 @@ async def regenerate_recipe(
 ) -> tuple[RecipeLLM | None, dict[int, Evaluation] | None, int]:
     """FR-4.8.4: uygun tarif bulunana kadar en çok attempts_left kez yeni tarif ister."""
     used = 0
+    if get_settings().PRESENTATION_MODE:
+        for item in local_recipes(ctx, slot):
+            if item.tarif_adi in avoid or used >= attempts_left:
+                continue
+            used += 1
+            evaluations = evaluate_recipe(ctx, item.malzemeler)
+            if not is_rejected(evaluations):
+                return item, evaluations, used
+        return None, None, used
     while used < attempts_left:
         used += 1
         recipe = await guarded(llm.complete_json(
@@ -279,7 +312,8 @@ async def build_plan_output(db: AsyncSession, plan: WeeklyPlan) -> dict[str, Any
         "start_date": plan.start_date,
         "profile_ids": list(profile_ids),
         "no_receipt_data": plan.no_receipt_data,
-        "draft_note": t("plans.draft_note"),
+        "draft_note": (t("plans.local_note") if get_settings().PRESENTATION_MODE
+                       else t("plans.draft_note")),
         "medical_disclaimer": t("compat.disclaimer"),
         "days": days,
     }

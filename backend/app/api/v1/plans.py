@@ -15,6 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import AppException
 from app.core.i18n import t
 from app.core.rate_limit import rate_limit_ocr_llm
@@ -30,7 +31,7 @@ from app.schemas.plan import (
     ShoppingItemPatch,
 )
 from app.schemas.profile import today_istanbul
-from app.services.compat_service import load_profiles
+from app.services.compat_service import load_profiles, require_consent
 from app.services.llm_guard import guarded
 from app.services.plans import (
     MAX_ATTEMPTS,
@@ -42,6 +43,7 @@ from app.services.plans import (
     delete_user_plans,
     evaluate_recipe,
     is_rejected,
+    local_plan,
     missing_ingredients,
     new_scan_id,
     plan_prompt,
@@ -114,10 +116,14 @@ async def create_plan(
                            extra={"profiles_without_health": without_health})
 
     forbidden = [current_user.email, *[p.name for p in profiles]]
-    draft = await guarded(llm.complete_json(
-        system=PLAN_SYSTEM, user=plan_prompt(ctx), schema=PlanLLM, user_id=current_user.id,
-        forbidden_values=forbidden, use_cache=False,
-    ))
+    if get_settings().PRESENTATION_MODE:
+        await require_consent(db, current_user)
+        draft = local_plan(ctx)
+    else:
+        draft = await guarded(llm.complete_json(
+            system=PLAN_SYSTEM, user=plan_prompt(ctx), schema=PlanLLM, user_id=current_user.id,
+            forbidden_values=forbidden, use_cache=False,
+        ))
 
     await delete_user_plans(db, current_user.id)
     plan = WeeklyPlan(user_id=current_user.id, start_date=today,
@@ -166,6 +172,8 @@ async def regenerate_meal(
         raise AppException(404, "NOT_FOUND", "errors.not_found")
     if plan.user_id != current_user.id:
         raise AppException(403, "FORBIDDEN", "errors.forbidden")
+    if get_settings().PRESENTATION_MODE:
+        await require_consent(db, current_user)
     profiles = await _plan_profiles(db, current_user, plan)
     ctx = await build_context(db, current_user, profiles, plan.start_date)
     old_recipe_id = meal.recipe_id

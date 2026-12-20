@@ -7,6 +7,7 @@ ile Vision hiç çağrılmaz. NFR-5.3.12 / SI-3.3.4: Vision'a yalnızca görünt
 özellik listesi gider; kullanıcı adı, e-posta veya kimlik gönderilmez (istek gövdesi
 gönderilmeden önce taranır).
 """
+import asyncio
 import base64
 import io
 import logging
@@ -92,13 +93,13 @@ class VisionClient:
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         settings = get_settings()
         self._url = settings.GOOGLE_VISION_URL
-        self._key = settings.GOOGLE_VISION_API_KEY
+        self._key = settings.GOOGLE_VISION_API_KEY.strip()
         self._timeout = settings.VISION_TIMEOUT_SECONDS
         self._transport = transport
 
     @property
     def configured(self) -> bool:
-        return bool(self._key)
+        return bool(self._key) and not get_settings().PRESENTATION_MODE
 
     async def read(self, image: bytes) -> list[OcrLine]:
         request_meta = {
@@ -113,14 +114,19 @@ class VisionClient:
             async with httpx.AsyncClient(
                 timeout=self._timeout, transport=self._transport
             ) as client:
-                response = await client.post(self._url, params={"key": self._key}, json=body)
+                response = await client.post(
+                    self._url, headers={"X-Goog-Api-Key": self._key}, json=body
+                )
         except httpx.HTTPError as exc:
             raise VisionUnavailable(type(exc).__name__) from exc
         if response.status_code != 200:
             raise VisionUnavailable(str(response.status_code))
         try:
-            return parse_vision_response(response.json())
-        except ValueError as exc:
+            lines = parse_vision_response(response.json())
+            if not lines:
+                raise VisionUnavailable("boş metin")
+            return lines
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError) as exc:
             raise VisionUnavailable("geçersiz JSON") from exc
 
 
@@ -129,9 +135,10 @@ def tesseract_read(image: bytes) -> list[OcrLine]:
     try:
         with Image.open(io.BytesIO(image)) as picture:
             data = pytesseract.image_to_data(
-                picture, lang="tur", config="--psm 6", output_type=pytesseract.Output.DICT
+                picture, lang="tur", config="--psm 6", output_type=pytesseract.Output.DICT,
+                timeout=get_settings().VISION_TIMEOUT_SECONDS,
             )
-    except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError, OSError) as exc:
+    except (pytesseract.TesseractNotFoundError, RuntimeError, OSError) as exc:
         raise OcrEngineUnavailable(type(exc).__name__) from exc
     grouped: dict[tuple[int, int, int], list[tuple[str, float]]] = {}
     for i, word in enumerate(data["text"]):
@@ -156,9 +163,9 @@ async def read_receipt(image: bytes, vision: VisionClient) -> OcrResult:
             return OcrResult(lines=await vision.read(image), engine="vision", fallback=False)
         except VisionUnavailable as exc:
             logger.warning("Vision kullanılamadı, Tesseract'a geçiliyor: %s", exc)
-            return OcrResult(lines=tesseract_read(image), engine="tesseract", fallback=True)
     fallback = settings.OCR_PRIMARY == "vision"
-    return OcrResult(lines=tesseract_read(image), engine="tesseract", fallback=fallback)
+    lines = await asyncio.to_thread(tesseract_read, image)
+    return OcrResult(lines=lines, engine="tesseract", fallback=fallback)
 
 
 def get_vision_client() -> VisionClient:

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Genel
+    PRESENTATION_MODE: bool = False
     APP_NAME: str = "Health Bite"
     APP_VERSION: str = "0.1.0"
     ENVIRONMENT: str = "local"  # local | production
@@ -106,7 +107,7 @@ class Settings(BaseSettings):
     # CORS: yalnızca yönetici paneli alan adı (Faz 8'de doldurulur).
     CORS_ALLOW_ORIGINS: list[str] = []
 
-    # E-posta (TBD-6.4.9, CI-3.4.13): SMTP_HOST boşsa konsola yazan sahte gönderici.
+    # E-posta (TBD-6.4.9, CI-3.4.13): SMTP_HOST ve STARTTLS zorunlu.
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
@@ -118,7 +119,7 @@ class Settings(BaseSettings):
     SECURITY_LOG_FILE: str = ""
 
     # Parola sıfırlama bağlantısının temeli (FR-4.1.6).
-    FRONTEND_BASE_URL: str = "http://localhost:5173"
+    FRONTEND_BASE_URL: str = "http://localhost:8081"
 
 
 @lru_cache

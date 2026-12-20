@@ -128,6 +128,37 @@ def test_a4_lockout_after_five_failures(db_client):
 
 
 # --- A5: parolamı unuttum (FR-4.1.6) ---
+@pytest.mark.parametrize("host,tls", [("", True), ("smtp.example.com", False)])
+def test_reset_requires_configured_tls(db_client, monkeypatch, host, tls):
+    from app.core.config import get_settings
+    from app.integrations.email import get_email_sender
+
+    _register(db_client)
+    db_client.app.dependency_overrides.pop(get_email_sender)
+    monkeypatch.setattr(get_settings(), "SMTP_HOST", host)
+    monkeypatch.setattr(get_settings(), "SMTP_USE_TLS", tls)
+    for email in ("merve@example.com", "unknown@example.com"):
+        resp = db_client.post("/api/v1/auth/password-reset/request", json={"email": email})
+        assert resp.status_code == 503
+        assert resp.json()["code"] == "EMAIL_UNAVAILABLE"
+
+
+def test_reset_delivery_failure_is_private(db_client, fake_email_sender, monkeypatch, caplog):
+    async def fail(email, url):
+        raise OSError(f"{email} {url}")
+
+    _register(db_client)
+    monkeypatch.setattr(fake_email_sender, "send_password_reset", fail)
+    path = "/api/v1/auth/password-reset/request"
+    known = db_client.post(path, json={"email": "merve@example.com"})
+    unknown = db_client.post(path, json={"email": "unknown@example.com"})
+    assert known.status_code == unknown.status_code == 200
+    assert known.json() == unknown.json()
+    assert "SMTP_RESET_FAILED" in caplog.text
+    assert "merve@example.com" not in caplog.text
+    assert "?token=" not in caplog.text
+
+
 def test_a5_password_reset_flow(db_client, fake_email_sender):
     _register(db_client)
 

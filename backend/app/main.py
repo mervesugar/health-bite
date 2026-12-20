@@ -9,10 +9,12 @@ JSON. Ara katmanlar: gövde boyutu sınırı (CI-3.4.5) ve varsayılan istek sı
 import asyncio
 import contextlib
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 
@@ -94,6 +96,8 @@ def create_app() -> FastAPI:
 
     # SI-3.3.2: tüm router'lar /api/v1 altında.
     app.include_router(api_v1_router, prefix="/api/v1")
+    if settings.PRESENTATION_MODE and Path("/app/web/index.html").is_file():
+        app.mount("/", StaticFiles(directory="/app/web", html=True), name="presentation")
     return app
 
 

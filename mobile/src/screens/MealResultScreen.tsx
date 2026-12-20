@@ -123,7 +123,8 @@ export function MealResultScreen({ navigation, route }: Props): React.JSX.Elemen
             <BuyukSonucKarti
               result={result.overall}
               title={result.overall_label ?? ''}
-              summary={t('meal.estimateReminder')}
+              summary={process.env.EXPO_PUBLIC_PRESENTATION === 'true'
+                ? analysis.estimate_note : t('meal.estimateReminder')}
             />
           ) : null}
           {result ? (

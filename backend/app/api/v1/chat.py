@@ -23,10 +23,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.chat.prefilter import Verdict, barcode_in, classify
 from app.chat.sources import ALLOWED_SOURCES, resolve
+from app.core.config import get_settings
 from app.core.errors import AppException
 from app.core.i18n import t
 from app.core.rate_limit import rate_limit_ocr_llm
 from app.core.security import require_role
+from app.core.text import normalize_tr
 from app.db.session import get_db
 from app.integrations.anonymizer import build_anonymous_labels
 from app.integrations.llm import LLMClient, get_llm_client
@@ -195,6 +197,23 @@ async def ask(
         reply_text, sources = await _product_reply(db, current_user, product,
                                                    payload.profile_ids)
         origin = "UYUM_MOTORU"
+    elif get_settings().PRESENTATION_MODE:
+        origin = "SUNUM"
+        question = normalize_tr(text)
+        if product is not None and "icindekiler" in question:
+            reply_text = t("chat.ingredients", name=product.name,
+                           items=product.ingredients_text or t("chat.no_source"))
+            sources = [t("chat.product_record")]
+        elif product is not None and "profilime" in question:
+            reply_text, sources = await _product_reply(db, current_user, product,
+                                                       payload.profile_ids)
+            origin = "UYUM_MOTORU"
+        elif "etiket" in question or "icindekiler" in question:
+            reply_text = t("chat.label_guide")
+            sources = resolve(["TGK_ETIKETLEME"])
+        else:
+            reply_text = t("chat.presentation")
+            no_source = True
     else:
         labels = await _anonymous_labels(db, current_user, payload.profile_ids)
         # NFR-5.3.12: soruda geçen aile üyesi adları LLM'e gitmeden genel ifadeyle değişir.

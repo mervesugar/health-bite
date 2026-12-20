@@ -152,17 +152,22 @@ def test_yukleme_vision_ile_okur_gorseli_siler_ve_kisisel_veri_gondermez(db_clie
     assert list(tmp_receipts.iterdir()) == []
     # Vision isteğinde kullanıcıya ait hiçbir bilgi yok.
     assert len(seen) == 1
+    assert seen[0].headers["X-Goog-Api-Key"] == "test-anahtari"
+    assert not seen[0].url.query
     sent = seen[0].content.decode()
     assert "gizli.kisi" not in sent and "example.com" not in sent
     assert "authorization" not in {k.lower() for k in seen[0].headers}
     assert json.loads(sent)["requests"][0]["features"][0]["type"] == "DOCUMENT_TEXT_DETECTION"
 
 
-def test_vision_zaman_asiminda_tesseract_yedegi(db_client, tmp_receipts, monkeypatch):
+@pytest.mark.parametrize("payload", [None, {"responses": [None]}, {"responses": [{}]}])
+def test_vision_hatasinda_tesseract_yedegi(db_client, tmp_receipts, monkeypatch, payload):
     """CI-3.4.11: Vision hata/zaman aşımında Tesseract ve ocr_fallback=true."""
     headers = register(db_client, "kullanici@example.com")
 
     def _timeout(request):
+        if payload is not None:
+            return httpx.Response(200, json=payload)
         raise httpx.ReadTimeout("zaman aşımı", request=request)
 
     _use_vision(db_client, _timeout)

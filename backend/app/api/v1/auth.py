@@ -12,7 +12,7 @@ from math import ceil
 from secrets import token_urlsafe
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,7 +41,7 @@ from app.core.security_log import (
     log_register,
 )
 from app.db.session import get_db
-from app.integrations.email import EmailSender, build_reset_url, get_email_sender
+from app.integrations.email import EmailSender, build_reset_url, deliver_reset, get_email_sender
 from app.models.consent import Consent, ConsentType
 from app.models.token import PasswordResetToken, RefreshToken, TokenBlacklist
 from app.models.user import Role, User
@@ -281,6 +281,7 @@ async def logout(
 @router.post("/password-reset/request")
 async def password_reset_request(
     payload: PasswordResetRequest,
+    background_tasks: BackgroundTasks,
     db: Annotated[AsyncSession, Depends(get_db)],
     sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> dict[str, Any]:
@@ -301,7 +302,7 @@ async def password_reset_request(
         )
         await db.commit()
         # FR-4.1.6: 30 dk geçerli, tek kullanımlık bağlantı.
-        await sender.send_password_reset(email, build_reset_url(plain))
+        background_tasks.add_task(deliver_reset, sender, email, build_reset_url(plain))
     log_password_reset_request(user.id if user else None)
     return {"message": t("auth.password_reset_sent")}
 

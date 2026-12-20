@@ -1,0 +1,14 @@
+# Dockerfile.sunum.dockerignore
+**
+!backend/app/**
+!backend/alembic/**
+!backend/alembic.ini
+!backend/requirements.txt
+!mobile/package*.json
+!mobile/app.json
+!mobile/index.ts
+!mobile/tsconfig.json
+!mobile/assets/**
+!mobile/src/**
+**/__pycache__/**
+**/.env*

@@ -54,9 +54,19 @@ def _clean(value: Any) -> str | None:
 
 def parse_off_payload(gtin: str, payload: dict[str, Any]) -> OffProduct | None:
     """OFF v2 yanıtını OffProduct'a çevirir; ürün yoksa None."""
-    if payload.get("status") not in (1, "1", "success"):
+    if not isinstance(payload, dict):
+        raise OffUnavailable("invalid_response")
+    if payload.get("status") in (0, "0"):
         return None
-    product = payload.get("product") or {}
+    product = payload.get("product")
+    if payload.get("status") not in (1, "1", "success") or not isinstance(product, dict):
+        raise OffUnavailable("invalid_product")
+    for key in ("categories_tags", "allergens_tags", "traces_tags"):
+        tags = product.get(key)
+        if tags is not None and (
+            not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags)
+        ):
+            raise OffUnavailable("invalid_tags")
     name = _clean(product.get("product_name_tr")) or _clean(product.get("product_name"))
     if not name:
         return None

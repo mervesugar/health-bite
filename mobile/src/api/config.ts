@@ -79,7 +79,9 @@ function devServerHostUri(): string | null {
 // Not: Expo, EXPO_PUBLIC_* değişkenlerini yalnızca `process.env.EXPO_PUBLIC_...` biçiminde
 // doğrudan yazıldığında pakete gömer; bu satır o yüzden bu şekilde kalmalıdır.
 export const API_BASE_URL: string = resolveApiBaseUrl(
-  process.env.EXPO_PUBLIC_API_URL,
+  Platform.OS === 'web' && process.env.EXPO_PUBLIC_PRESENTATION === 'true' && typeof window !== 'undefined'
+    ? window.location.origin
+    : process.env.EXPO_PUBLIC_API_URL,
   devServerHostUri(),
 );
 

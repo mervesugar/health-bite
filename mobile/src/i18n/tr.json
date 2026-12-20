@@ -259,7 +259,7 @@
     "receiptHint": "Fişi düz bir zeminde, tüm satırlar görünecek şekilde çekin.",
     "mealHint": "Tabağın tamamını yukarıdan, iyi ışıkta çekin.",
     "readingReceipt": "Fiş okunuyor…",
-    "analyzingMeal": "Yemek analiz ediliyor…",
+    "analyzingMeal": "Yemek fotoğrafı hazırlanıyor…",
     "permissionTitle": "Kamera izni gerekli",
     "permissionWhy": {
       "barcode": "Barkodu okumak için kameraya erişim gerekir. Dilerseniz numarayı elle de girebilirsiniz.",
@@ -475,6 +475,7 @@
   },
   "chat": {
     "title": "Health Bite Asistan",
+    "demo": "Sunum modunda etiket sorularını ve taradığınız ürünlerin profilinize uygunluğunu yanıtlayabilirim. Serbest sohbet kapalı.",
     "aboutProduct": "{{name}} hakkında",
     "empty": "Ürünler, içerikler ve beslenme hakkında soru sorabilirsiniz. Tanı, tedavi veya ilaç dozu sorularını yanıtlayamam.",
     "counter": "{{count}}/{{max}}",

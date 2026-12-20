@@ -45,6 +45,10 @@ class FakeOff:
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
+        if self.mode == "malformed":
+            return httpx.Response(200, json={"status": 1, "product": {
+                "product_name": "Test", "allergens_tags": "en:milk",
+            }})
         if self.mode == "timeout":
             raise httpx.ReadTimeout("zaman aşımı", request=request)
         if self.mode == "missing":
@@ -118,10 +122,11 @@ def test_stale_cache_is_refreshed_after_30_days(db_client, fake_off):
     assert len(fake_off.requests) == 2
 
 
-def test_off_timeout_returns_503_but_db_products_still_work(db_client, fake_off):
+@pytest.mark.parametrize("mode", ["timeout", "malformed"])
+def test_off_error_returns_503_but_db_products_still_work(db_client, fake_off, mode):
     headers = register(db_client, "zamanasimi@example.com")
     insert_product(db_client, name="Yerel Ürün", barcode="12345670")
-    fake_off.mode = "timeout"
+    fake_off.mode = mode
     resp = db_client.get("/api/v1/products/barcode/8690000000002", headers=headers)
     assert resp.status_code == 503
     assert resp.json()["message"].startswith("Ürün bilgisi şu anda alınamıyor")

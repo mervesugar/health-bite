@@ -99,16 +99,17 @@ def _cache_put(key: str, value: str) -> None:
 class LLMClient:
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         settings = get_settings()
-        self.provider = settings.LLM_PROVIDER
+        self.provider = settings.LLM_PROVIDER.strip().lower()
         self.model = settings.LLM_MODEL
         self._url = settings.LLM_BASE_URL.rstrip("/") + "/chat/completions"
-        self._key = settings.LLM_API_KEY
+        self._key = settings.LLM_API_KEY.strip()
         self._timeout = settings.LLM_TIMEOUT_SECONDS
         self._transport = transport
 
     @property
     def configured(self) -> bool:
-        return bool(self._key) and self.provider != "disabled"
+        return (bool(self._key) and self.provider != "disabled"
+                and not get_settings().PRESENTATION_MODE)
 
     async def complete_json(
         self,

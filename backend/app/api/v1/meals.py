@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, File, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import AppException
 from app.core.i18n import t
 from app.core.idempotency import idempotent
@@ -88,6 +89,15 @@ async def analyze_meal(
         decode(content)
     except InvalidImage as exc:
         raise AppException(422, "VALIDATION_ERROR", "errors.invalid_image", field="image") from exc
+
+    if get_settings().PRESENTATION_MODE:
+        del content
+        meal = MealAnalysis(user_id=current_user.id, dish_name=t("meals.manual_title"),
+                            ingredients=[], unrecognized=False)
+        db.add(meal)
+        await db.commit()
+        await db.refresh(meal)
+        return {**_analysis_out(meal), "estimate_note": t("meals.manual_note")}
 
     try:
         output = await guarded(llm.complete_json(

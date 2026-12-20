@@ -81,8 +81,9 @@ def test_onbellek_ve_gunluk_kota(monkeypatch):
         run("c")
 
 
-def test_llm_yapilandirilmamissa_503_ve_turkce_mesaj(db_client, monkeypatch):
-    monkeypatch.setenv("LLM_API_KEY", "")
+@pytest.mark.parametrize("key", ["", "   "])
+def test_llm_yapilandirilmamissa_503_ve_turkce_mesaj(db_client, monkeypatch, key):
+    monkeypatch.setenv("LLM_API_KEY", key)
     from app.core.config import get_settings
 
     get_settings.cache_clear()
@@ -93,6 +94,18 @@ def test_llm_yapilandirilmamissa_503_ve_turkce_mesaj(db_client, monkeypatch):
     assert resp.json()["code"] == "LLM_NOT_CONFIGURED"
     assert "etkinleştirilmedi" in resp.json()["message"]
     assert "fiş okuma çalışmaya devam eder" in resp.json()["message"]
+
+
+def test_manual_presentation(db_client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "PRESENTATION_MODE", True)
+    headers = register(db_client, "sunum@example.com")
+    resp = db_client.post(f"{API}/analyze", headers=headers,
+                          files={"image": ("y.jpg", _photo(), "image/jpeg")})
+    assert resp.status_code == 201
+    assert resp.json()["ingredients"] == []
+    assert "otomatik analiz edilmez" in resp.json()["estimate_note"]
 
 
 def test_yemek_analizi_tahmin_notu_ve_onayli_liste(db_client, monkeypatch):

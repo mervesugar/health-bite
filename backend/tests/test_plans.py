@@ -220,6 +220,22 @@ def test_sema_disi_plan_reddedilir(db_client, monkeypatch):
     assert db_client.get(f"{API}/latest", headers=headers).json() is None
 
 
+def test_presentation_plan(db_client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "PRESENTATION_MODE", True)
+    headers, owner, child = _family(db_client)
+    resp = db_client.post(API, headers=headers, json={"profile_ids": [owner, child]})
+    assert resp.status_code == 201, resp.text
+    plan = resp.json()
+    assert len(_returned_recipes(plan)) == 21
+    assert "Muzlu yulaf" not in _returned_recipes(plan)
+    meal = plan["days"][0]["meals"][0]
+    updated = db_client.post(f"{API}/meals/{meal['id']}/regenerate", headers=headers)
+    assert updated.status_code == 200
+    assert updated.json()["days"][0]["meals"][0]["recipe_name"] != meal["recipe_name"]
+
+
 def test_yonetici_plan_uclarina_erisemez(db_client):
     admin = make_admin(db_client, "yonetici@example.com")
     assert db_client.get(f"{API}/latest", headers=admin).status_code == 403
