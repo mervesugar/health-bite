@@ -170,3 +170,22 @@ def test_meal_semasi_fazla_alani_reddeder():
     with pytest.raises(ValueError):
         MealLLMOutput.model_validate({"yemek_adi": "x", "icerikler": [], "taninamadi": False,
                                       "tavsiye": "ilaç"})
+
+
+def test_demo_opt_in(db_client, monkeypatch):
+    monkeypatch.setenv("PRESENTATION_MODE", "true")
+    monkeypatch.setenv("SUNUM_GROQ_API_KEY", "test")
+    headers = register(db_client, "demo@example.com")
+    fake = install(db_client, monkeypatch, [
+        {"yemek_adi": "Çorba", "icerikler": ["soğan"], "taninamadi": False},
+        "bozuk",
+    ])
+    files = {"image": ("demo.jpg", _photo(), "image/jpeg")}
+    url = f"{API}/analyze"
+    assert db_client.post(url, headers=headers, files=files).json()["ingredients"] == []
+    assert not fake.requests
+    for expected in [["soğan"], []]:
+        result = db_client.post(url, headers=headers, files=files, data={"use_ai": "true"})
+        assert result.json()["ingredients"] == expected
+    assert len(fake.requests) == 2
+    assert "data:image/jpeg" in fake.sent_text()

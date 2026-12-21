@@ -234,6 +234,7 @@
     "deleted": "Fiş silindi."
   },
   "meals": {
+    "ai_unavailable": "Fotoğraf analiz edilemedi. Malzemeleri elle ekleyebilirsiniz.",
     "manual_title": "Yemeğin malzemeleri",
     "manual_note": "Sunum modunda fotoğraf otomatik analiz edilmez. Malzemeleri tek tek ekleyin. Yalnızca girdiğiniz içerikler değerlendirilecek.",
     "estimate_note": "Bu sonuç bir tahmindir. Malzemeleri kontrol edip düzeltin; değerlendirme yalnızca onayladığınız listeyle yapılır.",
@@ -241,9 +242,12 @@
     "default_name": "Yemek"
   },
   "chat": {
+    "ai_unavailable": "Şu anda yapay zekâ yanıt veremiyor. Bir ürün tarayabilir veya etiket rehberini kullanabilirsiniz.",
     "presentation": "Sunum modunda ürün uyumunu kontrol edebilir ve etiketleri açıklayabilirim. Bir ürün tarayın ya da “Besin etiketini nasıl okuyabilirim?” diye sorun.",
     "label_guide": "Önce içindekiler listesini ve vurgulanan alerjenleri inceleyin. Ardından eser miktar uyarılarına bakın. Ürünleri karşılaştırırken besin tablosunda aynı miktarı, örneğin 100 gramı esas alın.",
     "ingredients": "{name} için kayıtlı içerikler — {items}",
+    "alternative_source": "Doğrulanmış ürün kataloğu ve uyum kuralları",
+    "alternative_list": "Aynı kategorideki alternatifler: {items}. Satın almadan önce ambalajdaki güncel içerikleri kontrol edin.",
     "product_record": "Kayıtlı ürün bilgisi",
     "medical_refusal": "Bu konuda doktorunuza veya eczacınıza danışınız. Tanı, tedavi veya ilaç dozu hakkında yanıt veremem.",
     "emergency": "Acil bir durumdaysanız hemen 112'yi arayın.",

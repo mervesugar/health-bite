@@ -15,6 +15,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_LENGTH)
     profile_ids: list[int] = Field(default_factory=list, max_length=6)
     product_id: int | None = None
+    use_ai: bool = False
 
 
 class ChatLLMOutput(BaseModel):

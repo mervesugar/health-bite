@@ -164,3 +164,54 @@ def test_son_20_mesaj_ve_gecmis_silme(db_client, monkeypatch):
 def test_yonetici_sohbeti_kullanamaz(db_client):
     admin = make_admin(db_client, "yonetici@example.com")
     assert db_client.post(API, headers=admin, json={"message": "merhaba"}).status_code == 403
+
+
+def test_demo_product_followups(db_client, monkeypatch):
+    monkeypatch.setenv("PRESENTATION_MODE", "true")
+    monkeypatch.setenv("SUNUM_GROQ_API_KEY", "test")
+    fake = install(db_client, monkeypatch, [])
+    seed_rules(db_client)
+    headers = register(db_client, "sunum@example.com")
+    profile = create_profile(db_client, headers, name="Deniz")
+    grant_consent(db_client, headers)
+    add_health(db_client, headers, profile, ("ALERJI", "sut"))
+    product = insert_product(db_client, name="Sütlü bisküvi", ingredients="süt tozu",
+                             category="bisküvi")
+    insert_product(db_client, name="Pirinçli", ingredients="pirinç", category="bisküvi",
+                   allergens_confirmed=True)
+    insert_product(db_client, name="Sütlü", ingredients="süt", category="bisküvi")
+    for question, expected, origin in [
+        ("Bu bisküvi neden bana uygun değil?", "Uygun değil", "UYUM_MOTORU"),
+        ("Bu ürünün alternatifi var mı?", "Pirinçli", "UYUM_MOTORU"),
+        ("İçinde ne var?", "süt tozu", "SUNUM"),
+    ]:
+        response = db_client.post(API, headers=headers, json={
+            "message": question, "product_id": product, "profile_ids": [profile], "use_ai": True,
+        })
+        reply = response.json()["reply"]
+        assert reply["origin"] == origin and expected in reply["content"]
+        if "alternatif" in question:
+            assert "Sütlü" not in reply["content"]
+        assert reply["sources"]
+    assert not fake.requests
+
+
+def test_demo_opt_in(db_client, monkeypatch):
+    monkeypatch.setenv("PRESENTATION_MODE", "true")
+    monkeypatch.setenv("SUNUM_GROQ_API_KEY", "test")
+    headers = register(db_client, "demo@example.com")
+    create_profile(db_client, headers, name="Zeynep")
+    fake = install(db_client, monkeypatch, [
+        {"kategori": "GIDA", "yanit": "Etiketi kontrol edin.",
+         "kaynaklar": ["TGK_ETIKETLEME"], "kaynak_yok": False},
+        "bozuk",
+    ])
+    payload = {"message": "Zeynep etiketi nasıl okur?"}
+    assert db_client.post(API, headers=headers, json=payload).status_code == 200
+    assert not fake.requests
+    payload["use_ai"] = True
+    result = db_client.post(API, headers=headers, json=payload)
+    assert result.json()["reply"]["content"].startswith("Etiketi kontrol edin")
+    assert "Zeynep" not in fake.sent_text() and "demo@example.com" not in fake.sent_text()
+    assert db_client.post(API, headers=headers, json=payload).json()["reply"]["sources"]
+    assert len(fake.requests) == 2

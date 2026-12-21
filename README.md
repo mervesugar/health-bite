@@ -120,6 +120,12 @@ Plan adayları 21 hazır tariften seçilir. Yemek malzemelerini elle girin. Fiş
 Tesseract ile okunur. Yeni barkod sorguları için Open Food Facts bağlantısı gerekir.
 Bu modda ücretli model, Vision ve e-posta gönderimi devre dışıdır.
 
+İsteğe bağlı olarak sunucuda `SUNUM_GROQ_API_KEY` tanımlanabilir. Yalnızca ücretsiz
+Groq hesabıyla kullanın. Genel sohbette her soru ve yemek önizlemesinde her fotoğraf
+için ayrı seçim gerekir. Seçilen içerik Groq'a iletilir. Kişisel bilgi paylaşmayın.
+Anahtarı mobil uygulamaya veya Git'e eklemeyin. Kota dolarsa etiket rehberi ve
+elle malzeme girişi kullanılabilir. Ürün uygunluğunu kural motoru belirler.
+
 ## Testler
 
 Her satırı depo kökünden ayrı çalıştırın. İstemciler için önce ilgili klasörde `npm ci` çalıştırılmış olmalıdır.

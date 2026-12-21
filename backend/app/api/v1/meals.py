@@ -10,7 +10,8 @@ Tanınamayan yemekte (taninamadi) uyum sonucu üretilmez (4.6.2 A1).
 """
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+import cv2
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -79,6 +80,7 @@ async def analyze_meal(
     db: _Db,
     llm: Annotated[LLMClient, Depends(get_llm_client)],
     image: UploadFile = File(...),
+    use_ai: bool = Form(False),
 ) -> dict[str, Any]:
     if image.content_type not in _ALLOWED:
         raise AppException(422, "VALIDATION_ERROR", "errors.invalid_image", field="image")
@@ -86,28 +88,40 @@ async def analyze_meal(
     if len(content) > MAX_IMAGE_BYTES:
         raise AppException(413, "PAYLOAD_TOO_LARGE", "errors.payload_too_large", field="image")
     try:
-        decode(content)
+        pixels = decode(content)
     except InvalidImage as exc:
         raise AppException(422, "VALIDATION_ERROR", "errors.invalid_image", field="image") from exc
 
-    if get_settings().PRESENTATION_MODE:
-        del content
+    demo = get_settings().PRESENTATION_MODE
+    output = None
+    if not demo or (use_ai and llm.configured):
+        mime = image.content_type or "image/jpeg"
+        if demo:
+            # Yeniden kodlama konum ve kamera bilgilerini çıkarır.
+            scale = min(1.0, 896 / max(pixels.shape[:2]))
+            if scale < 1:
+                pixels = cv2.resize(pixels, None, fx=scale, fy=scale)
+            content = cv2.imencode(".jpg", pixels)[1].tobytes()
+            mime = "image/jpeg"
+        del pixels
+        try:
+            output = await guarded(llm.complete_json(
+                system=SYSTEM_PROMPT, user=USER_PROMPT, schema=MealLLMOutput,
+                user_id=current_user.id, image=content, image_mime=mime,
+                forbidden_values=[current_user.email], use_cache=not demo,
+            ))
+        except AppException as exc:
+            if not demo or exc.status_code not in (429, 503):
+                raise
+    del content
+    if output is None:
         meal = MealAnalysis(user_id=current_user.id, dish_name=t("meals.manual_title"),
                             ingredients=[], unrecognized=False)
         db.add(meal)
         await db.commit()
         await db.refresh(meal)
-        return {**_analysis_out(meal), "estimate_note": t("meals.manual_note")}
-
-    try:
-        output = await guarded(llm.complete_json(
-            system=SYSTEM_PROMPT, user=USER_PROMPT, schema=MealLLMOutput,
-            user_id=current_user.id, image=content, image_mime=image.content_type or "image/jpeg",
-            forbidden_values=[current_user.email],
-        ))
-    finally:
-        # Fotoğraf yalnızca bellekte tutuldu; referans bırakılır (NFR-5.3.13 ruhu).
-        del content
+        note = t("meals.ai_unavailable") if use_ai else t("meals.manual_note")
+        return {**_analysis_out(meal), "estimate_note": note}
 
     ingredients = _clean_ingredients(output.icerikler)
     unrecognized = output.taninamadi or not ingredients

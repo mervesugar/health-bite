@@ -92,6 +92,14 @@ async def alternatives(
     if product is None:
         raise AppException(404, "NOT_FOUND", "errors.not_found", field="product_id")
 
+    return await product_alternatives(db, current_user, product, profile_ids)
+
+
+async def product_alternatives(
+    db: AsyncSession, current_user: User, product: Product, profile_ids: list[int],
+) -> AlternativesResponse:
+    """FR-4.5.9, FR-4.7.7: ürün ekranı ve sohbet için ortak adaylar."""
+    await require_consent(db, current_user)
     profiles = await load_profiles(db, current_user, profile_ids)
     health = await load_health_items(db, profiles)
     health = {pid: items for pid, items in health.items() if items}

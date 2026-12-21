@@ -172,10 +172,10 @@ export const mealsApi = {
 // --- Sohbet (FR-4.7) ---
 export const chatApi = {
   history: () => get<{ items: ChatMessage[] }>('/chat'),
-  send: (message: string, profileIds: number[], productId?: number) =>
+  send: (message: string, profileIds: number[], productId?: number, useAI = false) =>
     post<{ user_message: ChatMessage; reply: ChatMessage; medical_disclaimer: string }>(
       '/chat',
-      { message, profile_ids: profileIds, product_id: productId ?? null },
+      { message, profile_ids: profileIds, product_id: productId ?? null, ...(useAI ? { use_ai: true } : {}) },
       { long: true },
     ),
   clear: () => del<{ message: string }>('/chat'),

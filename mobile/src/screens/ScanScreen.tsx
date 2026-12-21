@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Image, ScrollView, Platform, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { PresentationAI } from '../components/PresentationAI';
 import { useTranslation } from 'react-i18next';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -58,6 +59,7 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
   const { t } = useTranslation();
+  const [useAI, setUseAI] = useState(false);
   const { profiles, selectedIds } = useProfiles();
   const names = profiles
     .filter((p) => selectedIds.includes(p.id))
@@ -77,6 +79,7 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
   const working = useRef(false);
   const supported = Platform.OS !== 'web' || 'BarcodeDetector' in globalThis;
   const resetPhoto = useCallback(() => {
+    setUseAI(false);
     revision.current++;
     const old = pending.current;
     pending.current = null;
@@ -274,6 +277,8 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
           navigation.navigate('ReceiptReview', { upload });
         }
       } else {
+        if (useAI) body.append('use_ai', 'true');
+        setUseAI(false);
         const analysis = await mealsApi.analyze(body);
         if (ticket === revision.current) {
           pending.current = null;
@@ -406,6 +411,7 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: kind === k }}
                 onPress={() => {
+                  setUseAI(false);
                   select(k);
                   setMessage(null);
                 }}
@@ -421,6 +427,9 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
             ))}
           </View>
           <Text style={styles.body}>{t('scan.review')}</Text>
+          {kind === 'meal' && (
+            <PresentationAI kind="meal" value={useAI} onChange={setUseAI} />
+          )}
           {error}
           <Dugme
             disabled={!kind}

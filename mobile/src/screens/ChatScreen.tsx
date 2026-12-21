@@ -19,6 +19,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { PresentationAI } from '../components/PresentationAI';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -45,6 +46,7 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
   const styles = useStyles();
   const { palette: colors } = useTheme();
   const { t } = useTranslation();
+  const [useAI, setUseAI] = useState(false);
   const { selectedIds, profiles } = useProfiles();
   const productName = route.params?.productName;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -81,7 +83,10 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
     setBusy(true);
     setError(null);
     try {
-      const response = await chatApi.send(trimmed, selectedIds, route.params?.productId);
+      setUseAI(false);
+      const response = useAI && !route.params?.productId
+        ? await chatApi.send(trimmed, selectedIds, undefined, true)
+        : await chatApi.send(trimmed, selectedIds, route.params?.productId);
       setMessages((m) => [...m, response.user_message, response.reply].slice(-VISIBLE_MESSAGES));
       setText('');
       setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
@@ -123,6 +128,9 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
               .join(', ')}
           />
         )}
+        {!route.params?.productId && !busy && (
+          <PresentationAI kind="question" value={useAI} onChange={setUseAI} />
+        )}
         {!!productName && (
           <View
             style={{
@@ -156,8 +164,9 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
                 <Mark size={46} />
                 <Text style={{ fontWeight: '700', fontSize: 25 }}>{t('chat.welcome')}</Text>
                 <Text style={{ color: colors.textMuted, lineHeight: 22 }}>{t(process.env.EXPO_PUBLIC_PRESENTATION === 'true' ? 'chat.demo' : 'chat.empty')}</Text>
-                {(t('chat.topics', { returnObjects: true }) as string[])
-                  .slice(route.params?.productId ? 0 : 2)
+                {(t(route.params?.productId ? 'chat.productTopics' : 'chat.topics', {
+                  returnObjects: true,
+                }) as string[])
                   .map((q) => (
                     <Pressable
                       key={q}
@@ -200,6 +209,11 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
           }}
           renderItem={({ item }) => (
             <View style={[styles.bubble, item.role === 'KULLANICI' ? styles.mine : styles.theirs]}>
+              {item.role === 'ASISTAN' && ['LLM', 'UYUM_MOTORU', 'SUNUM'].includes(item.origin ?? '') && (
+                <Text style={styles.sourcesTitle}>
+                  {t(item.origin === 'LLM' ? 'chat.model' : item.origin === 'SUNUM' ? 'chat.guide' : 'chat.engine')}
+                </Text>
+              )}
               <Text style={item.role === 'KULLANICI' ? styles.mineText : styles.theirsText}>
                 {item.content}
               </Text>

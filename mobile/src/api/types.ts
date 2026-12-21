@@ -235,6 +235,7 @@ export interface MealAnalysis {
 }
 
 export interface ChatMessage {
+  origin?: string | null;
   id: number;
   role: 'KULLANICI' | 'ASISTAN';
   content: string;

@@ -23,6 +23,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
     await db.execute(text("SELECT 1"))
     return {
         "status": "ok",
+        "presentation_ai": settings.PRESENTATION_MODE and bool(settings.SUNUM_GROQ_API_KEY.strip()),
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "time": datetime.now(UTC).isoformat(),

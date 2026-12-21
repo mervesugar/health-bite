@@ -21,6 +21,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.compatibility import product_alternatives
 from app.chat.prefilter import Verdict, barcode_in, classify
 from app.chat.sources import ALLOWED_SOURCES, resolve
 from app.core.config import get_settings
@@ -63,6 +64,7 @@ def _message_out(message: ChatMessage) -> dict[str, Any]:
         "content": message.content,
         "sources": message.sources or [],
         "no_source": message.no_source,
+        "origin": message.origin,
         "refused": message.refused,
         "created_at": message.created_at,
     }
@@ -78,8 +80,10 @@ def _system_prompt(labels: list[str]) -> str:
         "kategori=TIBBI döndür. Gıda/beslenme dışı sorularda kategori=KAPSAM_DISI döndür. "
         "Yalnızca şu kaynaklara dayanabilirsin ve kaynaklar alanına yalnızca anahtarlarını "
         f"yaz: {source_list}. Bu kaynaklara dayanamıyorsan kaynak_yok=true döndür. "
-        "Belirli bir markalı ürünün kişiye uygun olup olmadığına karar verme. "
-        f"Soruyu soranın ailesine ait anonim bilgiler: {health}. "
+        "Kişiye uygunluk kararı verme. Ürün seçilmemişse ürün bilgisi uydurma. "
+        "Önce soruyu doğrudan yanıtla, ardından kısa bir örnek ver. "
+        "Selamlama, pazarlama dili ve Markdown kullanma. "
+        f"Seçili profillerden anonim bilgiler: {health}. "
         'Yalnızca şu JSON nesnesini döndür: {"kategori": "GIDA"|"TIBBI"|"KAPSAM_DISI", '
         '"yanit": string, "kaynaklar": [string], "kaynak_yok": boolean}.'
     )
@@ -123,7 +127,7 @@ async def _product_reply(
     overall = result_label(bundle.overall) if bundle.overall else None
     header = t("chat.product_header", product=product.name,
                result=overall or t("chat.no_result"))
-    return "\n".join([header, *parts]), sources
+    return "\n".join([header, *parts]), sources or [t("chat.product_record")]
 
 
 def _scrub_names(text: str, names: list[str]) -> str:
@@ -193,21 +197,32 @@ async def ask(
             reply_text = f"{t('chat.emergency')} {reply_text}"
         refused = True
         origin = "ON_FILTRE"
-    elif verdict == Verdict.URUN_UYGUNLUGU and product is not None:
+    elif product is not None and re.search(
+        r"\b(alternatif|yerine|benzer urun)", normalize_tr(text)
+    ):
+        options = await product_alternatives(db, current_user, product, payload.profile_ids)
+        origin = "UYUM_MOTORU"
+        sources = [t("chat.alternative_source")]
+        names_list = ", ".join(item["name"] for item in options.items)
+        reply_text = options.message or t("chat.alternative_list", items=names_list)
+    elif product is not None and (
+        verdict == Verdict.URUN_UYGUNLUGU
+        or re.search(r"\b(uygun|profilime|risk|neden dikkat)", normalize_tr(text))
+    ):
         reply_text, sources = await _product_reply(db, current_user, product,
                                                    payload.profile_ids)
         origin = "UYUM_MOTORU"
-    elif get_settings().PRESENTATION_MODE:
+    elif get_settings().PRESENTATION_MODE and (
+        not payload.use_ai or not llm.configured or product is not None
+    ):
         origin = "SUNUM"
         question = normalize_tr(text)
-        if product is not None and "icindekiler" in question:
+        if product is not None and re.search(
+            r"\b(icindekiler|icerik|icerig|alerjen|icinde|iceriyor)", question
+        ):
             reply_text = t("chat.ingredients", name=product.name,
                            items=product.ingredients_text or t("chat.no_source"))
             sources = [t("chat.product_record")]
-        elif product is not None and "profilime" in question:
-            reply_text, sources = await _product_reply(db, current_user, product,
-                                                       payload.profile_ids)
-            origin = "UYUM_MOTORU"
         elif "etiket" in question or "icindekiler" in question:
             reply_text = t("chat.label_guide")
             sources = resolve(["TGK_ETIKETLEME"])
@@ -215,19 +230,33 @@ async def ask(
             reply_text = t("chat.presentation")
             no_source = True
     else:
-        labels = await _anonymous_labels(db, current_user, payload.profile_ids)
+        demo = get_settings().PRESENTATION_MODE
+        labels = [] if demo else await _anonymous_labels(db, current_user, payload.profile_ids)
         # NFR-5.3.12: soruda geçen aile üyesi adları LLM'e gitmeden genel ifadeyle değişir.
         names = [p.name for p in await load_profiles(db, current_user, None)]
         question = _scrub_names(text, names)
         if product is not None:
             question = t("chat.product_context", name=product.name,
                          ingredients=product.ingredients_text or "-") + "\n" + question
-        output = await guarded(llm.complete_json(
-            system=_system_prompt(labels), user=question, schema=ChatLLMOutput,
-            user_id=current_user.id, forbidden_values=[current_user.email, *names],
-        ))
+        try:
+            output = await guarded(llm.complete_json(
+                system=_system_prompt(labels), user=question, schema=ChatLLMOutput,
+                user_id=current_user.id, forbidden_values=[current_user.email, *names],
+                use_cache=not demo,
+            ))
+        except AppException as exc:
+            if not demo or exc.status_code not in (429, 503):
+                raise
+            output = None
         origin = "LLM"
-        if output.kategori == "TIBBI":
+        if output is None:
+            origin = "SUNUM"
+            if "etiket" in normalize_tr(text) or "icindekiler" in normalize_tr(text):
+                reply_text = t("chat.label_guide")
+                sources = resolve(["TGK_ETIKETLEME"])
+            else:
+                reply_text, no_source = t("chat.ai_unavailable"), True
+        elif output.kategori == "TIBBI":
             reply_text, refused, origin = t("chat.medical_refusal"), True, "ON_FILTRE"
         elif output.kategori == "KAPSAM_DISI":
             reply_text, refused, origin = t("chat.out_of_scope"), True, "KAPSAM_DISI"

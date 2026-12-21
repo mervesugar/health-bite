@@ -105,11 +105,16 @@ class LLMClient:
         self._key = settings.LLM_API_KEY.strip()
         self._timeout = settings.LLM_TIMEOUT_SECONDS
         self._transport = transport
+        if settings.PRESENTATION_MODE:
+            self._key = settings.SUNUM_GROQ_API_KEY.strip()
+            self.provider = "groq"
+            self._url = "https://api.groq.com/openai/v1/chat/completions"
+            self.model = "qwen/qwen3.8-27b"
+            self._timeout = min(self._timeout, 15.0)
 
     @property
     def configured(self) -> bool:
-        return (bool(self._key) and self.provider != "disabled"
-                and not get_settings().PRESENTATION_MODE)
+        return bool(self._key) and self.provider != "disabled"
 
     async def complete_json(
         self,
@@ -167,6 +172,8 @@ class LLMClient:
                 {"role": "user", "content": content},
             ],
         }
+        if self.provider == "groq":
+            body["max_completion_tokens"] = 1024
         try:
             async with httpx.AsyncClient(
                 timeout=self._timeout, transport=self._transport

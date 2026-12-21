@@ -1,4 +1,9 @@
 {
+  "demoAI": {
+    "question": "Bu soruyu Groq’a gönder",
+    "meal": "Bu fotoğrafı Groq ile analiz et",
+    "notice": "Tek seferlik yapay zekâ analizi. Kişisel bilgi paylaşmayın."
+  },
   "_dosya": "mobile/src/i18n/tr.json — LOC-6.3.1, LOC-6.3.2",
   "a11y": {
     "result": "Uyum sonucu: {{result}}"
@@ -475,7 +480,10 @@
   },
   "chat": {
     "title": "Health Bite Asistan",
-    "demo": "Sunum modunda etiket sorularını ve taradığınız ürünlerin profilinize uygunluğunu yanıtlayabilirim. Serbest sohbet kapalı.",
+    "demo": "Sunum modunda etiket sorularını ve taradığınız ürünlerin profilinize uygunluğunu yanıtlayabilirim.",
+    "engine": "Uyum motoru",
+    "model": "Yapay zekâ yanıtı",
+    "guide": "Sunum rehberi",
     "aboutProduct": "{{name}} hakkında",
     "empty": "Ürünler, içerikler ve beslenme hakkında soru sorabilirsiniz. Tanı, tedavi veya ilaç dozu sorularını yanıtlayamam.",
     "counter": "{{count}}/{{max}}",
@@ -485,9 +493,12 @@
     "clearTitle": "Sohbeti temizle",
     "clearMessage": "Tüm sohbet geçmişi silinecek.",
     "welcome": "Bugün neyi merak ediyorsunuz?",
-    "topics": [
-      "Bu ürünü profilime göre açıklar mısın?",
+    "productTopics": [
+      "Bu ürün bana uygun mu?",
       "İçindekileri açıklar mısın?",
+      "Bu ürünün alternatifi var mı?"
+    ],
+    "topics": [
       "Besin etiketini nasıl okuyabilirim?",
       "İçindekiler listesinde nelere bakmalıyım?"
     ],
