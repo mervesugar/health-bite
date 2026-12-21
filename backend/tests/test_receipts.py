@@ -66,6 +66,11 @@ def test_dusuk_guvenli_satir_isaretlenir():
     assert flags == [("SUT 1L", True), ("PEYNIR", False), ("YOGURT KOVA", True)]
 
 
+def test_ocr_litre_birimi():
+    parsed = parse_lines([("SUT 1IL TAM YAGLI *24,90", 0.9), ("SU 11L *50,00", 0.9)])
+    assert [line.read_name for line in parsed.lines] == ["SUT 1L TAM YAGLI", "SU 11L"]
+
+
 def test_fiyat_bicimleri():
     """LOC-6.3.4: virgüllü ondalık ve binlik nokta."""
     assert parse_price("1.249,90") == Decimal("1249.90")

@@ -121,8 +121,8 @@ Tesseract ile okunur. Yeni barkod sorguları için Open Food Facts bağlantısı
 Bu modda ücretli model, Vision ve e-posta gönderimi devre dışıdır.
 
 İsteğe bağlı olarak sunucuda `SUNUM_GROQ_API_KEY` tanımlanabilir. Yalnızca ücretsiz
-Groq hesabıyla kullanın. Genel sohbette her soru ve yemek önizlemesinde her fotoğraf
-için ayrı seçim gerekir. Seçilen içerik Groq'a iletilir. Kişisel bilgi paylaşmayın.
+Groq hesabıyla kullanın. Genel sohbette kullanıcı yapay zekâyı açarsa seçim sohbet ekranından
+çıkana kadar geçerlidir. Her yemek fotoğrafı için ayrıca seçim gerekir. Seçilen içerik Groq'a iletilir. Kişisel bilgi paylaşmayın.
 Anahtarı mobil uygulamaya veya Git'e eklemeyin. Kota dolarsa etiket rehberi ve
 elle malzeme girişi kullanılabilir. Ürün uygunluğunu kural motoru belirler.
 

@@ -19,6 +19,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { PresentationAI } from '../components/PresentationAI';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,6 +48,7 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
   const { palette: colors } = useTheme();
   const { t } = useTranslation();
   const [useAI, setUseAI] = useState(false);
+  useFocusEffect(useCallback(() => () => setUseAI(false), [route.params?.productId]));
   const { selectedIds, profiles } = useProfiles();
   const productName = route.params?.productName;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -83,7 +85,6 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
     setBusy(true);
     setError(null);
     try {
-      setUseAI(false);
       const response = useAI && !route.params?.productId
         ? await chatApi.send(trimmed, selectedIds, undefined, true)
         : await chatApi.send(trimmed, selectedIds, route.params?.productId);
@@ -128,8 +129,8 @@ export function ChatScreen({ navigation, route }: Props): React.JSX.Element {
               .join(', ')}
           />
         )}
-        {!route.params?.productId && !busy && (
-          <PresentationAI kind="question" value={useAI} onChange={setUseAI} />
+        {!route.params?.productId && (
+          <PresentationAI kind="question" disabled={busy} value={useAI} onChange={setUseAI} />
         )}
         {!!productName && (
           <View

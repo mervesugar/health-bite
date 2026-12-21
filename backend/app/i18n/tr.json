@@ -238,7 +238,7 @@
     "manual_title": "Yemeğin malzemeleri",
     "manual_note": "Sunum modunda fotoğraf otomatik analiz edilmez. Malzemeleri tek tek ekleyin. Yalnızca girdiğiniz içerikler değerlendirilecek.",
     "estimate_note": "Bu sonuç bir tahmindir. Malzemeleri kontrol edip düzeltin; değerlendirme yalnızca onayladığınız listeyle yapılır.",
-    "unrecognized": "Yemek tanınamadı. Malzemeleri elle girebilir veya daha net bir fotoğraf çekebilirsiniz.",
+    "unrecognized": "Yemek tanınamadı. Lütfen tabağın tamamını gösteren daha net bir fotoğraf çekin.",
     "default_name": "Yemek"
   },
   "chat": {

@@ -102,6 +102,8 @@ def _clean_name(text: str) -> str:
     name = _VAT_COLUMN.sub(" ", text)
     name = re.sub(r"[*#¨]+", " ", name)
     name = re.sub(r"\s{2,}", " ", name).strip(" .:-")
+    # Tesseract bazı yazı tiplerinde 1L ifadesindeki 1'i 1I olarak okuyor.
+    name = re.sub(r"\b1[Iİ]L\b", "1L", name)
     return name[:200]
 
 

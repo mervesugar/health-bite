@@ -151,6 +151,9 @@ def test_taninamayan_yemekte_sonuc_yok(db_client, monkeypatch):
     body = resp.json()
     assert body["unrecognized"] is True and body["ingredients"] == []
     assert body["message"]
+    retry = db_client.post(f"{API}/{body['id']}/evaluate", headers=headers,
+                           json={"ingredients": ["patates"]})
+    assert retry.status_code == 422 and retry.json()["field"] == "image"
     empty = db_client.post(f"{API}/{body['id']}/evaluate", headers=headers,
                            json={"ingredients": []})
     assert empty.status_code == 422

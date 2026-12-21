@@ -1,6 +1,7 @@
 {
   "demoAI": {
-    "question": "Bu soruyu Groq’a gönder",
+    "question": "Bu sohbette yapay zekâyı kullan",
+    "chatNotice": "Açıkken genel sorularınız Groq’a gider. Ekrandan çıkınca kapanır. Kişisel bilgi yazmayın.",
     "meal": "Bu fotoğrafı Groq ile analiz et",
     "notice": "Tek seferlik yapay zekâ analizi. Kişisel bilgi paylaşmayın."
   },
