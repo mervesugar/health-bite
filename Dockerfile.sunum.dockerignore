@@ -6,6 +6,7 @@
 !backend/requirements.txt
 !mobile/package*.json
 !mobile/app.json
+!mobile/plugins/withLauncherInset.js
 !mobile/index.ts
 !mobile/tsconfig.json
 !mobile/assets/**
