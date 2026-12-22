@@ -146,9 +146,10 @@ class ProfileOut(BaseModel):
     declaration_given: bool
     guardian_declaration_given: bool
     created_at: datetime
+    measured_at: datetime
     updated_at: datetime
 
-    @field_validator("created_at", "updated_at")
+    @field_validator("created_at", "updated_at", "measured_at")
     @classmethod
     def _utc_dt(cls, value: datetime) -> datetime:
         return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
@@ -168,6 +169,7 @@ class ProfileOut(BaseModel):
             declaration_given=profile.declaration_given,
             guardian_declaration_given=profile.guardian_declaration_given,
             created_at=profile.created_at,
+            measured_at=profile.measured_at or profile.updated_at,
             updated_at=profile.updated_at,
         )
 

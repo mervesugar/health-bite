@@ -106,6 +106,32 @@ def test_urun_uygunlugu_uyum_motorundan(db_client, monkeypatch):
     assert fake.requests == []
 
 
+def test_chat_uses_label_for_energy_and_zero(db_client, monkeypatch):
+    from app.models.product import Product
+    from tests.helpers import run_db
+
+    headers = register(db_client, "label-chat@example.com")
+    product_id = insert_product(db_client, name="Örnek Ayran")
+    fake = install(db_client, monkeypatch, [])
+
+    async def add_facts(db):
+        product = await db.get(Product, product_id)
+        product.nutrition = {"unit": "ml", "values": {"energy-kcal": 23, "sugars": 0}}
+        await db.commit()
+
+    run_db(db_client, add_facts)
+    for question, expected in [
+        ("Kaç kalori?", "23 kcal"), ("Şeker kaç gram?", "0 g"),
+        ("Kaç gram yağ var?", "kayıtta yok"),
+    ]:
+        reply = db_client.post(API, headers=headers, json={
+            "product_id": product_id, "message": question,
+        }).json()["reply"]
+        assert expected in reply["content"] and "100 ml" in reply["content"]
+        assert reply["sources"]
+    assert not fake.requests
+
+
 def test_llm_yaniti_kaynakli_ve_anonim(db_client, monkeypatch):
     """FR-4.7.4, FR-4.7.6, NFR-5.3.12: yalnızca izinli kaynaklar; ad ve e-posta gitmez."""
     headers = register(db_client, "gizli@example.com")
@@ -215,3 +241,14 @@ def test_demo_opt_in(db_client, monkeypatch):
     assert "Zeynep" not in fake.sent_text() and "demo@example.com" not in fake.sent_text()
     assert db_client.post(API, headers=headers, json=payload).json()["reply"]["sources"]
     assert len(fake.requests) == 2
+
+
+def test_no_ingredient_claim_from_unverified_name(db_client):
+    headers = register(db_client, "labelcheck@example.com")
+    response = db_client.post(API, headers=headers, json={
+        "message": "Örnek ayran içinde palm", "use_ai": True
+    })
+    assert response.status_code == 200
+    reply = response.json()["reply"]
+    assert reply["no_source"]
+    assert "ambalaj" in reply["content"]

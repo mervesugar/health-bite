@@ -7,8 +7,8 @@ import { formatDateTime } from '../utils/format';
 import { useLibrary } from '../components/LocalLibrary';
 import { Mark } from '../components/Mark';
 import { useWindowDimensions } from 'react-native';
-import { Camera, ReceiptText, Heart, Bell } from 'lucide-react-native';
-import React, { useCallback, useState } from 'react';
+import { Camera, ReceiptText, Heart, Bell, ShoppingBasket, ClipboardList } from 'lucide-react-native';
+import React, { useCallback, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/native';
@@ -16,7 +16,8 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { productsApi } from '../api/endpoints';
+import type { Announcement } from '../api/types';
+import { announcementsApi, productsApi } from '../api/endpoints';
 import type { ScanItem } from '../api/types';
 import { useProfiles } from '../auth/ProfilesContext';
 import { LoadingRows } from '../components/LoadingRows';
@@ -43,9 +44,11 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const { palette: colors } = useTheme();
   const { t } = useTranslation();
   const { profiles, selectedIds } = useProfiles();
+  const [match, setMatch] = useState<Announcement>();
+  const nextCheck = useRef(0);
   const [scans, setScans] = useState<ScanItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { photos } = useLibrary();
+  const { photos, favorites = [] } = useLibrary();
   const owner = profiles.find((p) => p.is_owner) ?? profiles[0];
 
   const selected = profiles.filter((p) => selectedIds.includes(p.id));
@@ -56,6 +59,14 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
     try {
       const response = await productsApi.scans();
       setScans(response.items.slice(0, RECENT_LIMIT));
+      if (Date.now() >= nextCheck.current && announcementsApi?.list) {
+        nextCheck.current = Date.now() + 60000;
+        void announcementsApi.list({ mine: true, page: 1 }).then(page => {
+          setMatch(page.last_import_at && !page.is_demo
+            ? page.items.find(a => a.matched_brand && a.id > 0 && !/\(demo\)/i.test(a.company))
+            : undefined);
+        }).catch(() => setMatch(undefined));
+      }
       setError(null);
     } catch (e) {
       setError(errorMessage(e));
@@ -83,10 +94,12 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('library.title')}
-          style={styles.history}
+          style={[styles.history, { width: undefined, minWidth: 48, gap: 2 }]}
           onPress={() => navigation.navigate('Library')}
         >
-          <Heart size={22} color={colors.text} />
+          <Heart size={20} color={favorites.length ? colors.action : colors.text}
+            fill={favorites.length ? colors.action : 'transparent'} />
+          <Text style={{ fontSize: 11, fontWeight: '600' }}>{t('library.title')}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -113,33 +126,38 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
             openOwner={() => navigation.navigate('Profile')}
           />
           <View style={styles.hero}>
-            <Image
-              source={require('../../assets/vegetables.jpg')}
-              style={{ position: 'absolute', right: 0, top: 0, width: '44%', height: '100%' }}
-            />
-            <LinearGradient
-              colors={[colors.hero, colors.hero + '00']}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={{ position: 'absolute', left: '55%', top: 0, width: '23%', height: '100%' }}
-            />
-            <Text style={styles.title}>{personal ? t('home.question') : t('home.groupQuestion')}</Text>
-            <Text style={styles.guide}>
-              {personal
-                ? t('home.guide')
-                : selected.length === 1
-                  ? t('home.personGuide', { name: selected[0].name })
-                  : t('home.groupGuide', { count: selected.length })}
-            </Text>
-            <Pressable
-              testID="urun-tara"
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.scan, pressed && styles.pressed]}
-              onPress={() => navigation.navigate('Scan', { mode: 'barcode' })}
-            >
-              <BarkodIkonu color={colors.onAction} />
-              <Text style={styles.scanLabel}>{t('home.scanProduct')}</Text>
-            </Pressable>
+            <View pointerEvents="none" style={styles.heroPhoto}>
+              <Image
+                source={require('../../assets/vegetables.jpg')}
+                resizeMode="cover"
+                style={{ width: '100%', height: '100%' }}
+              />
+              <LinearGradient
+                colors={[colors.hero, colors.hero + '00']}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '35%' }}
+              />
+            </View>
+            <View style={styles.heroCopy}>
+              <Text style={styles.title}>{personal ? t('home.question') : t('home.groupQuestion')}</Text>
+              <Text style={styles.guide}>
+                {personal
+                  ? t('home.guide')
+                  : selected.length === 1
+                    ? t('home.personGuide', { name: selected[0].name })
+                    : t('home.groupGuide', { count: selected.length })}
+              </Text>
+              <Pressable
+                testID="urun-tara"
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.scan, pressed && styles.pressed]}
+                onPress={() => navigation.navigate('Scan', { mode: 'barcode' })}
+              >
+                <BarkodIkonu color={colors.onAction} />
+                <Text style={styles.scanLabel}>{t('home.scanProduct')}</Text>
+              </Pressable>
+            </View>
           </View>
           <View style={styles.row}>
             <Pressable
@@ -159,6 +177,14 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
               <Text style={styles.label}>{t('home.mealPhoto')}</Text>
             </Pressable>
           </View>
+          {match && (
+            <Pressable accessibilityRole="button" style={styles.entry}
+              onPress={() => navigation.navigate('AnnouncementDetail', { id: match.id })}>
+              <Bell size={22} color={colors.action} />
+              <Text style={styles.label}>{t('home.brandAlert', { brand: match.brand })}</Text>
+              <Text style={styles.arrow}>›</Text>
+            </Pressable>
+          )}
           <View style={styles.row}>
             <Text style={styles.section} accessibilityRole="header">
               {t('home.recentScans')}
@@ -232,6 +258,16 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
             <Text style={styles.label}>{t('home.receipts')}</Text>
             <Text style={styles.arrow}>›</Text>
           </Pressable>
+          <Pressable accessibilityRole="button" style={styles.entry} onPress={() => navigation.navigate('ShoppingList')}>
+            <ShoppingBasket size={22} color={colors.primary} />
+            <Text style={styles.label}>{t('home.shoppingShortcut')}</Text>
+            <Text style={styles.arrow}>›</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" style={styles.entry} onPress={() => navigation.navigate('Submissions')}>
+            <ClipboardList size={22} color={colors.primary} />
+            <Text style={styles.label}>{t('product.reviewTitle')}</Text>
+            <Text style={styles.arrow}>›</Text>
+          </Pressable>
           {scans?.length ? <TibbiUyari /> : null}
         </ScrollView>
       </View>
@@ -246,7 +282,7 @@ const useStyles = themed((colors) =>
       flexDirection: 'row',
       alignItems: 'center',
       paddingLeft: 12,
-      paddingRight: 68,
+      paddingRight: 16,
       paddingVertical: 6,
       gap: 4,
       backgroundColor: colors.surface,
@@ -257,10 +293,14 @@ const useStyles = themed((colors) =>
     greeting: { ...typography.title, color: colors.primary, letterSpacing: -0.8 },
     hero: {
       overflow: 'hidden',
-      paddingRight: '43%',
       backgroundColor: colors.hero,
-      padding: 20,
       borderRadius: 22,
+    },
+    heroPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '48%' },
+    heroCopy: {
+      width: '58%',
+      paddingLeft: 16,
+      paddingVertical: 18,
       gap: 8,
     },
     title: { ...typography.section, color: colors.text },

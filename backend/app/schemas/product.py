@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.i18n import t
+from app.services.label_details import label_details
 from app.models.product import Product, ProductSource, VerificationStatus
 from app.services.health_catalog import TURKISH_FOOD_CODEX_ALLERGEN_KEYS
 
@@ -36,6 +37,7 @@ class ProductOut(BaseModel):
     allergens: list[AllergenOut]
     traces: list[AllergenOut]
     category: str | None
+    nutrition: dict[str, Any] | None = None
     nutri_score: str | None
     source: str
     # DB-6.1.7 / LR-6.2.7: OFF kaydında "Open Food Facts (ODbL)" kaynak notu.
@@ -47,19 +49,21 @@ class ProductOut(BaseModel):
 
     @classmethod
     def from_model(cls, product: Product) -> "ProductOut":
+        label = label_details(product)
         return cls(
             id=product.id,
             barcode=product.barcode,
             name=product.name,
             brand=product.brand,
-            ingredients_text=product.ingredients_text,
+            ingredients_text=label.ingredients,
             allergens_confirmed=bool(product.allergens_confirmed),
-            allergens=allergen_out(product.allergens),
-            traces=allergen_out(product.traces),
+            allergens=allergen_out(list(label.allergens)),
+            traces=allergen_out(list(label.traces)),
             category=product.category,
+            nutrition=label.nutrition,
             nutri_score=product.nutri_score,
             source=product.source,
-            source_note=t("products.off_source_note")
+            source_note=label.note or t("products.off_source_note")
             if product.source == ProductSource.OFF
             else None,
             verification_status=product.verification_status,

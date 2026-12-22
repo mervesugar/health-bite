@@ -166,6 +166,14 @@ def test_not_found_then_user_product_is_unverified(db_client, fake_off):
     assert bad.status_code == 422
 
 
+def test_search_handles_brand_and_name_across_columns(db_client):
+    headers = register(db_client, "marka@example.com")
+    insert_product(db_client, name="Çikolatalı Gofret", brand="ÜLKER")
+    insert_product(db_client, name="Gofret", brand="Başka")
+    resp = db_client.get("/api/v1/products/search", params={"q": "ulker gofret"}, headers=headers)
+    assert [i["name"] for i in resp.json()["items"]] == ["Çikolatalı Gofret"]
+
+
 def test_turkish_accent_insensitive_search(db_client):
     headers = register(db_client, "arama@example.com")
     insert_product(db_client, name="Tam Yağlı Süt")
@@ -288,3 +296,27 @@ def test_scan_history_last_50_with_search(db_client):
 def test_admin_cannot_read_scan_history(db_client):
     admin = make_admin(db_client, "yonetici-tarama@example.com")
     assert db_client.get("/api/v1/products/scans", headers=admin).status_code == 403
+
+
+def test_own_submissions_and_label_draft(db_client, monkeypatch):
+    import io
+
+    from PIL import Image
+    from app.receipts.ocr import OcrLine
+
+    owner = register(db_client, "ownerlabel@example.com")
+    other = register(db_client, "otherlabel@example.com")
+    path = "/api/v1/products"
+    url = path + "/label-ocr"
+    assert db_client.post(url, headers=owner, files={"image": ("x.jpg", b"bad", "image/jpeg")}).status_code == 422
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50)).save(buf, "PNG")
+    monkeypatch.setattr("app.api.v1.products.tesseract_read", lambda _: [OcrLine(text="Süt, tuz", confidence=0.9)])
+    res = db_client.post(url, headers=owner, files={"image": ("x.png", buf.getvalue(), "image/png")})
+    assert res.json() == {"text": "Süt, tuz"}
+    assert db_client.get(path + "/submissions", headers=owner).json()["total"] == 0
+    created = db_client.post(path, headers=owner, json={"name": "Deneme", "ingredients_text": "Süt, tuz", "allergens": []})
+    assert created.status_code == 201
+    own = db_client.get(path + "/submissions", headers=owner).json()
+    assert own["items"][0]["status"] == "DOGRULANMAMIS"
+    assert db_client.get(path + "/submissions", headers=other).json()["total"] == 0

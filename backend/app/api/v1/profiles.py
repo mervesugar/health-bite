@@ -9,6 +9,7 @@ tek tek silme · FR-4.1.12 aile üyesi ekleme · FR-4.1.13 en çok 6 profil
 cascade · BR-5.5.1 / FR-4.13.3 / NFR-5.3.5: başka hesabın profiline her istek
 403 döner ve içerik sızdırmaz; yalnızca KULLANICI rolü erişir.
 """
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -123,6 +124,7 @@ async def create_profile(
         birth_date=birth_date,
         relation=relation,
         height_cm=height_cm,
+        measured_at=datetime.now(UTC),
         weight_kg=weight_kg,
         bmi=calculate_bmi(height_cm, weight_kg),
         is_owner=payload.is_owner,
@@ -202,10 +204,13 @@ async def update_profile(
         db.add(
             WeightHistory(
                 profile_id=profile.id,
+                recorded_at=profile.measured_at or profile.updated_at,
                 weight_kg=profile.weight_kg,
                 bmi=profile.bmi,
             )
         )
+
+        profile.measured_at = datetime.now(UTC)
 
     profile.name = new_name
     profile.birth_date = new_birth_date

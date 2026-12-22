@@ -35,6 +35,7 @@ from app.integrations.anonymizer import build_anonymous_labels
 from app.integrations.llm import LLMClient, get_llm_client
 from app.models.chat import ChatMessage, ChatRole
 from app.models.compat import SubjectType
+from app.services.label_details import label_details
 from app.models.product import Product
 from app.models.user import Role, User
 from app.schemas.chat import ChatLLMOutput, ChatRequest
@@ -81,7 +82,10 @@ def _system_prompt(labels: list[str]) -> str:
         "Yalnızca şu kaynaklara dayanabilirsin ve kaynaklar alanına yalnızca anahtarlarını "
         f"yaz: {source_list}. Bu kaynaklara dayanamıyorsan kaynak_yok=true döndür. "
         "Kişiye uygunluk kararı verme. Ürün seçilmemişse ürün bilgisi uydurma. "
-        "Önce soruyu doğrudan yanıtla, ardından kısa bir örnek ver. "
+        "Önce soruyu doğrudan yanıtla. Yalnızca gerekliyse kısa bir örnek ver. "
+        "Takip sorusunda baştaki gıda adını konu olarak kullan. Anlam belirsizse tek bir "
+        "netleştirme sorusu sor. Çeşidi belirtilmeyen markalar için kesin içerik söyleme. "
+        "Genel beslenme sorularında barkod isteme. Aynı açıklamayı tekrar etme. "
         "Selamlama, pazarlama dili ve Markdown kullanma. "
         f"Seçili profillerden anonim bilgiler: {health}. "
         'Yalnızca şu JSON nesnesini döndür: {"kategori": "GIDA"|"TIBBI"|"KAPSAM_DISI", '
@@ -128,6 +132,43 @@ async def _product_reply(
     header = t("chat.product_header", product=product.name,
                result=overall or t("chat.no_result"))
     return "\n".join([header, *parts]), sources or [t("chat.product_record")]
+
+
+_NUTRIENT_TERMS = {
+    "energy-kcal": r"\b(kalori|enerji|kcal)",
+    "proteins": r"\bprotein",
+    "fat": r"\byag",
+    "saturated-fat": r"\bdoymus yag",
+    "carbohydrates": r"\bkarbonhidrat",
+    "sugars": r"\bseker",
+    "salt": r"\btuz",
+    "fiber": r"\blif",
+}
+
+
+def _nutrient_reply(product: Product, question: str) -> str | None:
+    query = normalize_tr(question)
+    full = re.search(r"\b(besin deger|besin tablos|makrolar)", query)
+    keys = [key for key, pattern in _NUTRIENT_TERMS.items() if full or re.search(pattern, query)]
+    if not keys or (not full and not re.search(r"\b(kac|miktar|ne kadar|gram|kalori|kcal|orani)", query)):
+        return None
+    facts = label_details(product).nutrition or {}
+    values = facts.get("values") or {}
+    rows = []
+    for key in keys:
+        value = values.get(key)
+        label = f"chat.fact_{key}"
+        maximum = 1000 if key == "energy-kcal" else 100
+        if isinstance(value, (float, int)) and not isinstance(value, bool) and 0 <= value <= maximum:
+            formatted = str(round(value, 3)).replace(".", ",").removesuffix(",0")
+            rows.append(t(label, value=formatted))
+        elif not full:
+            rows.append(t("chat.fact_missing", field=t(label, value="").partition(":")[0]))
+    if not rows:
+        return t("chat.no_facts", name=product.name)
+    basis = facts.get("unit")
+    unit = "100 " + basis if basis in ("g", "ml") else t("chat.unknown_basis")
+    return t("chat.fact_title", name=product.name, basis=unit) + "\n" + "\n".join(rows)
 
 
 def _scrub_names(text: str, names: list[str]) -> str:
@@ -212,6 +253,22 @@ async def ask(
         reply_text, sources = await _product_reply(db, current_user, product,
                                                    payload.profile_ids)
         origin = "UYUM_MOTORU"
+    elif product is not None and (facts := _nutrient_reply(product, text)) is not None:
+        reply_text = facts
+        sources = [t("chat.product_record")]
+        origin = "SUNUM"
+    elif re.search(
+        r"\b(icinde|iceriyor|icerir mi|iceriginde|icindekiler|"
+        r"(palm|gluten|sut|laktoz|seker|alerjen|findik|soya|yumurta|yer fistigi)"
+        r"( yagi)? (var mi|bulunur mu))\b", normalize_tr(text)
+    ):
+        origin = "SUNUM"
+        if product and label_details(product).ingredients:
+            reply_text = t("chat.ingredients", name=product.name, items=label_details(product).ingredients)
+            sources = [t("chat.product_record")]
+        else:
+            reply_text = t("chat.check_label")
+            no_source = True
     elif get_settings().PRESENTATION_MODE and (
         not payload.use_ai or not llm.configured or product is not None
     ):
@@ -221,7 +278,7 @@ async def ask(
             r"\b(icindekiler|icerik|icerig|alerjen|icinde|iceriyor)", question
         ):
             reply_text = t("chat.ingredients", name=product.name,
-                           items=product.ingredients_text or t("chat.no_source"))
+                           items=label_details(product).ingredients or t("chat.no_source"))
             sources = [t("chat.product_record")]
         elif "etiket" in question or "icindekiler" in question:
             reply_text = t("chat.label_guide")
@@ -237,7 +294,7 @@ async def ask(
         question = _scrub_names(text, names)
         if product is not None:
             question = t("chat.product_context", name=product.name,
-                         ingredients=product.ingredients_text or "-") + "\n" + question
+                         ingredients=label_details(product).ingredients or "-") + "\n" + question
         try:
             output = await guarded(llm.complete_json(
                 system=_system_prompt(labels), user=question, schema=ChatLLMOutput,

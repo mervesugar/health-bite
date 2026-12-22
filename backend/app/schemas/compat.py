@@ -22,6 +22,7 @@ class EvaluateRequest(BaseModel):
 
 
 class EvaluateResponse(BaseModel):
+    announcement: dict[str, Any] | None = None
     scan_id: str
     subject_name: str | None
     product: dict[str, Any] | None

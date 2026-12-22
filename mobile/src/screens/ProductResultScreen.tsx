@@ -9,10 +9,11 @@
  * Rıza yoksa değerlendirme yapılmaz, rıza ekranına yönlendirilir (4.5.2 A6).
  */
 import { LoadingRows } from '../components/LoadingRows';
-import { Heart, ChevronUp, ChevronDown } from 'lucide-react-native';
+import { ProductLabel } from '../components/ProductLabel';
+import { Heart, MessageCircle, Scale } from 'lucide-react-native';
 import { PhotoEditor, useLibrary } from '../components/LocalLibrary';
 import { Text, themed, useTheme } from '../theme/Theme';
-import { useFocusEffect } from '@react-navigation/native';
+
 import { ProfilePicker } from '../components/ProfilePicker';
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -39,10 +40,16 @@ import { errorMessage } from '../utils/errors';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'ProductResult'>;
 
+export function onlyMissing(r: ProfileResult) {
+  return r.result === 'DIKKAT' && r.missing_info.length > 0 && !r.reasons.length && !r.notes.length;
+}
+
 function reasonSummary(result: ProfileResult): string | null {
   const names = result.reasons.filter((r) => r.level === result.result).map((r) => r.ingredient);
   return names.length > 0 ? Array.from(new Set(names)).join(', ') : null;
 }
+
+export { labelCodes } from '../components/ProductLabel';
 
 export function ProductResultScreen({ navigation, route }: Props): React.JSX.Element {
   const styles = useStyles();
@@ -57,11 +64,33 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
   const [error, setError] = useState<unknown>(null);
   const [notFound, setNotFound] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
-  const [showIngredients, setShowIngredients] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const blockedUntil = React.useRef(0);
+  React.useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+  const selectionKey = selectedIds.join(',');
+  const ids = React.useMemo(() => selectionKey.split(',').filter(Boolean).map(Number), [selectionKey]);
+  const lookup = React.useMemo(() => {
+    let pending: Promise<Product> | undefined;
+    return () =>
+      (pending ??= (
+        route.params.productId
+          ? productsApi.get(route.params.productId)
+          : productsApi.byBarcode(route.params.barcode ?? '')
+      ).catch((e) => {
+        pending = undefined;
+        throw e;
+      }));
+  }, [route.params.productId, route.params.barcode]);
   const [added, setAdded] = useState<number[]>([]);
 
   const request = React.useRef(0);
   const load = useCallback(async () => {
+    if (Date.now() < blockedUntil.current) return;
+    setSeconds(0);
     const id = ++request.current;
     setEvaluation(null);
     setAlternatives(null);
@@ -71,22 +100,24 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
     setError(null);
     setNotFound(false);
     try {
-      const loaded = route.params.productId
-        ? await productsApi.get(route.params.productId)
-        : await productsApi.byBarcode(route.params.barcode ?? '');
+      const loaded = await lookup();
       if (id !== request.current) return;
       setProduct(loaded);
-      const result = await compatApi.evaluateProduct(loaded.id, selectedIds);
+      const result = await compatApi.evaluateProduct(loaded.id, ids);
       if (id !== request.current) return;
       setEvaluation(result);
+      if (result.product) {
+        setProduct({ ...loaded, ...result.product, nutrition: result.product.nutrition ?? loaded.nutrition });
+      }
       if (result.results.some((r) => r.result === 'UYGUN_DEGIL')) {
-        const options = await compatApi.alternatives(loaded.id, selectedIds);
+        const options = await compatApi.alternatives(loaded.id, ids).catch(() => null);
         if (id !== request.current) return;
         setAlternatives(options);
       } else {
         setAlternatives(null);
       }
-      if (loaded.brand) {
+      if (result.announcement) setAnnouncement(result.announcement);
+      else if (loaded.brand) {
         announcementsApi
           .brandMatches(loaded.brand)
           .then((data) => {
@@ -96,24 +127,32 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
       }
     } catch (e) {
       if (id !== request.current) return;
+      if (e instanceof ApiError && e.status === 429) {
+        const delay = Math.max(1, Math.ceil(e.retryAfter || 60));
+        blockedUntil.current = Date.now() + delay * 1000;
+        setSeconds(delay);
+      }
       if (e instanceof ApiError && e.code === 'PRODUCT_NOT_FOUND') {
         setNotFound(true);
       }
       setError(e);
     }
-  }, [route.params.productId, route.params.barcode, selectedIds]);
+  }, [lookup, ids]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-      return () => {
-        request.current++;
-      };
-    }, [load]),
-  );
+  React.useEffect(() => {
+    const timer = setTimeout(() => void load(), 250);
+    return () => {
+      clearTimeout(timer);
+      request.current++;
+    };
+  }, [load]);
 
   const header = <EkranBasligi title={t('product.title')} onBack={navigation.goBack} />;
   const consentMissing = error instanceof ApiError && error.code === 'CONSENT_REQUIRED';
+
+  React.useEffect(() => {
+    if (consentMissing) return navigation.addListener('focus', () => void load());
+  }, [navigation, consentMissing, load]);
 
   if (notFound) {
     return (
@@ -126,23 +165,24 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
           <Text style={styles.muted}>{t('product.checkCode')}</Text>
         </Kart>
         <Dugme
+          label={t('product.addProduct')}
+          onPress={() => navigation.replace('AddProduct', { barcode: route.params.barcode })}
+        />
+        <Dugme variant="secondary" label={t('product.checkLabel')} onPress={() => navigation.navigate('LabelCheck',{barcode:route.params.barcode, name:route.params.barcode ?? t('product.notFound')})}/>
+        <Dugme
+          variant="secondary"
           label={t('product.rescan')}
-          onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { mode: 'barcode' } })}
+          onPress={() => navigation.popTo('Tabs', { screen: 'Scan', params: { mode: 'barcode' } })}
         />
         <Dugme
           variant="secondary"
           label={t('scan.enterManually')}
           onPress={() =>
-            navigation.navigate('Tabs', {
+            navigation.popTo('Tabs', {
               screen: 'Scan',
               params: { mode: 'barcode', manualCode: route.params.barcode ?? '' },
             })
           }
-        />
-        <Dugme
-          variant="secondary"
-          label={t('product.addProduct')}
-          onPress={() => navigation.replace('AddProduct', { barcode: route.params.barcode })}
         />
       </Ekran>
     );
@@ -158,16 +198,10 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
   const worst = evaluation?.overall ?? null;
   const worstNames = evaluation?.results.filter((r) => r.result === worst).map((r) => r.profile_name) ?? [];
   const everyoneSame = evaluation ? evaluation.results.every((r) => r.result === worst) : false;
-  const flagged = new Set(
-    evaluation?.results
-      .flatMap((r) =>
-        r.reasons
-          .filter((reason) => reason.level !== 'UYGUN')
-          .map((reason) => reason.ingredient.trim().toLocaleLowerCase('tr-TR')),
-      )
-      .filter(Boolean),
-  );
-  const firstReason = evaluation?.results.find((r) => r.result === worst);
+  const reasons = evaluation?.results.flatMap(r => r.reasons) ?? [];
+  const affected = evaluation?.results.filter(r => r.result === worst) ?? [];
+  const firstReason = affected.find(r => !onlyMissing(r)) ?? affected[0];
+  const incompleteOnly = firstReason && onlyMissing(firstReason);
 
   return (
     <Ekran header={header}>
@@ -197,6 +231,9 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
               />
             </Pressable>
           </View>
+          {favorites.includes(product.id) && (
+            <Dugme variant="link" label={t('library.openSaved')} onPress={() => navigation.navigate('Library')} />
+          )}
         </Kart>
       ) : null}
 
@@ -209,18 +246,20 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
           <Dugme
             label={t('product.openAnnouncements')}
             variant="link"
-            onPress={() => navigation.navigate('Tabs', { screen: 'Announcements' })}
+            onPress={() => navigation.popTo('Tabs', { screen: 'Announcements' })}
           />
         </Kart>
       ) : null}
 
-      <ProfilePicker />
+      <ProfilePicker disabled={seconds > 0} />
 
       {consentMissing ? (
         <Kart style={styles.pad}>
           <Text style={styles.body}>{errorMessage(error)}</Text>
           <Dugme label={t('health.giveConsent')} onPress={() => navigation.navigate('Consent')} />
         </Kart>
+      ) : seconds > 0 ? (
+        <Text style={styles.warning}>{t('label.wait', { seconds })}</Text>
       ) : error ? (
         <HataBandi message={errorMessage(error)} onRetry={load} />
       ) : null}
@@ -229,7 +268,7 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
       {evaluation && worst ? (
         <BuyukSonucKarti
           result={worst}
-          title={
+          title={incompleteOnly ? t('product.insufficient') :
             evaluation.results.length === 1 &&
             profiles.some((p) => p.id === evaluation.results[0].profile_id && p.is_owner)
               ? t(`product.personal.${worst}`)
@@ -255,6 +294,10 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
           }
         />
       ) : null}
+
+      {product && !product.ingredients_text?.trim() && !consentMissing && (
+        <Dugme label={t('product.checkLabel')} onPress={()=>navigation.navigate('LabelCheck',{name:product.name})}/>
+      )}
 
       {evaluation ? (
         <>
@@ -282,7 +325,7 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
                           (r.result === 'UYGUN' ? t('product.noRestriction') : t('product.inspect')))}
                     </Text>
                   </View>
-                  {r.result ? <UyumRozeti result={r.result} size="sm" /> : null}
+                  {onlyMissing(r) ? <Text style={styles.warning}>{t('product.insufficient')}</Text> : r.result ? <UyumRozeti result={r.result} size="sm" /> : null}
                 </Pressable>
                 {r.needs_health_info ? (
                   <Dugme
@@ -332,16 +375,17 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
         </>
       ) : null}
 
-      {alternatives ? (
+      {product && <ProductLabel key={product.id} product={product} reasons={reasons} />}
+
+      {alternatives && !alternatives.items.length ? (
+        <Text style={styles.muted}>{alternatives.message}</Text>
+      ) : alternatives ? (
         <>
           <Text style={styles.section} accessibilityRole="header">
             {t('product.alternatives')}
           </Text>
           <Kart>
-            {alternatives.items.length === 0 ? (
-              <Text style={[styles.muted, styles.pad]}>{alternatives.message}</Text>
-            ) : (
-              alternatives.items.map((alt, index) => (
+            {alternatives.items.map((alt, index) => (
                 <View key={alt.id}>
                   {index > 0 ? <Ayirici /> : null}
                   <UrunSatiri
@@ -361,85 +405,28 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
                     }}
                   />
                 </View>
-              ))
-            )}
+              ))}
           </Kart>
         </>
       ) : null}
 
       {product ? (
-        <Kart>
-          <Pressable
-            onPress={() => setShowIngredients((v) => !v)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showIngredients }}
-            style={styles.memberRow}
-          >
-            <Text style={[styles.memberName, styles.flex]}>{t('product.ingredients')}</Text>
-            <View>
-              {showIngredients ? (
-                <ChevronUp color={p.textMuted} size={20} />
-              ) : (
-                <ChevronDown color={p.textMuted} size={20} />
-              )}
-            </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable accessibilityRole="button" style={[styles.tool, { backgroundColor: p.hero }]}
+            onPress={() => navigation.navigate('Library', { productId: product.id })}>
+            <Scale size={21} color={p.success} />
+            <Text style={styles.toolText}>{t('library.compare')}</Text>
           </Pressable>
-          {showIngredients ? (
-            <View style={styles.reasons}>
-              <Text style={styles.body}>
-                {product.ingredients_text?.split(/([,;])/).map((part, index) =>
-                  [...flagged].some((word) => part.toLocaleLowerCase('tr-TR').includes(word)) ? (
-                    <Text
-                      key={index}
-                      style={{
-                        color: worst === 'DIKKAT' ? p.warning : p.danger,
-                        fontWeight: '700',
-                        textDecorationLine: 'underline',
-                      }}
-                    >
-                      {part}
-                    </Text>
-                  ) : (
-                    part
-                  ),
-                ) ?? t('product.noIngredients')}
-              </Text>
-              <Text style={styles.body}>
-                {t('product.allergens')}:{' '}
-                {product.allergens.map((a) => a.name).join(', ') ||
-                  t(product.allergens_confirmed ? 'product.none' : 'product.unknownLabel')}
-              </Text>
-              {product.traces.length > 0 ? (
-                <Text style={styles.body}>
-                  {t('product.traces')}: {product.traces.map((a) => a.name).join(', ')}
-                </Text>
-              ) : null}
-              {product.nutri_score ? (
-                <Text style={styles.body}>{t('product.nutriScore', { score: product.nutri_score })}</Text>
-              ) : null}
-              <Text style={styles.muted}>{product.source_note ?? t(`product.source.${product.source}`)}</Text>
-            </View>
-          ) : null}
-        </Kart>
-      ) : null}
-
-      {product ? (
-        <>
-          <Dugme
-            label={t('library.compare')}
-            variant="secondary"
-            onPress={() => navigation.navigate('Library', { productId: product.id })}
-          />
-          <Dugme
-            label={t('product.askAbout')}
-            variant="link"
-            onPress={() => navigation.navigate('Chat', { productId: product.id, productName: product.name })}
-          />
-        </>
+          <Pressable accessibilityRole="button" style={[styles.tool, { backgroundColor: p.peach }]}
+            onPress={() => navigation.navigate('Chat', { productId: product.id, productName: product.name })}>
+            <MessageCircle size={21} color={p.accent} />
+            <Text style={styles.toolText}>{t('product.askAbout')}</Text>
+          </Pressable>
+        </View>
       ) : null}
       <Dugme
         label={t('product.again')}
-        onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { mode: 'barcode' } })}
+        onPress={() => navigation.popTo('Tabs', { screen: 'Scan', params: { mode: 'barcode' } })}
       />
       <TibbiUyari />
     </Ekran>
@@ -448,6 +435,8 @@ export function ProductResultScreen({ navigation, route }: Props): React.JSX.Ele
 
 const useStyles = themed((colors) =>
   StyleSheet.create({
+    tool: { flex: 1, padding: 12, minHeight: 64, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 8 },
+    toolText: { flexShrink: 1, fontWeight: '700', fontSize: 14, color: colors.primary },
     flex: { flex: 1 },
     pad: { padding: space.lg, gap: space.md },
     padX: { paddingHorizontal: space.lg },

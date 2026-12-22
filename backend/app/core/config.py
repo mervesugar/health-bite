@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     IMAGE_BODY_PATH_PREFIXES: list[str] = [
         "/api/v1/receipts",
         "/api/v1/products/decode",
+        "/api/v1/products/label-ocr",
         "/api/v1/meals/analyze",
     ]
 
@@ -100,7 +101,7 @@ class Settings(BaseSettings):
 
     # FR-4.10.6 / LR-6.2.8: Bakanlık duyuru sayfası (TBD-6.4.7: elle CSV aktarımı)
     ANNOUNCEMENTS_SOURCE_URL: str = (
-        "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/gkd/TaklitTagsis"
+        "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/gkd/TaklitVeyaTagsis"
     )
     # Yerel/sunum: hiç aktarım yoksa örnek (demo) duyurular yüklenir; üretimde hiç çalışmaz.
     SEED_DEMO_ANNOUNCEMENTS: bool = True

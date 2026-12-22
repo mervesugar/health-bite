@@ -6,6 +6,7 @@ CI-3.4.11: 5 saniye zaman aşımı; aşılırsa OffUnavailable yükseltilir (4.4
 NFR-5.3.12: OFF'a yalnızca ürün numarası (GTIN) gider; kullanıcı/profil bilgisi gitmez.
 Yalnızca bu modül dış ağa çıkar; testlerde transport sahte olanla değiştirilir.
 """
+
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,10 +22,17 @@ OFF_FIELDS = ",".join(
         "brands",
         "ingredients_text",
         "ingredients_text_tr",
+        "ingredients_text_en",
+        "generic_name_tr",
+        "product_name_en",
         "allergens_tags",
         "traces_tags",
         "categories_tags",
         "nutriscore_grade",
+        "nutriments",
+        "nutrition_data_per",
+        "quantity",
+        "serving_size",
     )
 )
 
@@ -43,6 +51,58 @@ class OffProduct:
     trace_tags: list[str] = field(default_factory=list)
     category: str | None = None
     nutri_score: str | None = None
+    nutrition: dict | None = None
+
+
+def _nutrition(product: dict) -> dict | None:
+    import math
+    import re
+
+    nutrients = product.get("nutriments")
+    if not isinstance(nutrients, dict):
+        return None
+    values = {}
+    for nutrient in (
+        "energy-kcal",
+        "fat",
+        "saturated-fat",
+        "carbohydrates",
+        "sugars",
+        "fiber",
+        "proteins",
+        "salt",
+    ):
+        raw = nutrients.get(nutrient + "_100g")
+        if not isinstance(raw, (str, int, float)) or isinstance(raw, bool):
+            continue
+        try:
+            value = float(raw)
+        except (ValueError, OverflowError):
+            continue
+        if math.isfinite(value) and 0 <= value <= (1000 if nutrient == "energy-kcal" else 100):
+            values[nutrient] = value
+    if not values:
+        return None
+    data = {"values": values}
+    basis = product.get("nutrition_data_per")
+    for key in ("quantity", "serving_size"):
+        match = re.fullmatch(
+            r"\s*(\d{1,6}(?:[.,]\d{1,3})?)\s*(kg|gr?\.?|ml|cl|lt|l)\s*", str(product.get(key)), re.I
+        )
+        if not match:
+            continue
+        unit = match[2].lower().rstrip(".")
+        unit = {"gr": "g", "lt": "l"}.get(unit, unit)
+        amount = float(match[1].replace(",", ".")) * {"kg": 1000, "l": 1000, "cl": 10}.get(unit, 1)
+        dimension = "g" if unit in ("kg", "g") else "ml"
+        if amount > 0 and (
+            basis == "100" + dimension or (basis == "serving" and key == "serving_size")
+        ):
+            data[key] = amount
+            data["unit"] = dimension
+    if basis in ("100g", "100ml"):
+        data["unit"] = basis[3:]
+    return data
 
 
 def _clean(value: Any) -> str | None:
@@ -67,7 +127,10 @@ def parse_off_payload(gtin: str, payload: dict[str, Any]) -> OffProduct | None:
             not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags)
         ):
             raise OffUnavailable("invalid_tags")
-    name = _clean(product.get("product_name_tr")) or _clean(product.get("product_name"))
+    name = (
+        _clean(product.get("product_name_tr")) or _clean(product.get("product_name"))
+        or _clean(product.get("generic_name_tr")) or _clean(product.get("product_name_en"))
+    )
     if not name:
         return None
     categories = [c for c in product.get("categories_tags") or [] if isinstance(c, str)]
@@ -77,12 +140,14 @@ def parse_off_payload(gtin: str, payload: dict[str, Any]) -> OffProduct | None:
         name=name[:200],
         brand=(_clean(product.get("brands")) or "")[:200] or None,
         ingredients_text=_clean(product.get("ingredients_text_tr"))
-        or _clean(product.get("ingredients_text")),
+        or _clean(product.get("ingredients_text"))
+        or _clean(product.get("ingredients_text_en")),
         allergen_tags=[a for a in product.get("allergens_tags") or [] if isinstance(a, str)],
         trace_tags=[a for a in product.get("traces_tags") or [] if isinstance(a, str)],
         # En özel kategori listenin sonundadır (FR-4.5.9 alternatif eşleştirmesi).
         category=categories[-1][:200] if categories else None,
-        nutri_score=grade.upper()[:1] if grade and grade.lower() in "abcde" else None,
+        nutrition=_nutrition(product),
+        nutri_score=grade.upper()[:1] if grade and grade.lower() in {"a", "b", "c", "d", "e"} else None,
     )
 
 

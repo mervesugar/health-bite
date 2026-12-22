@@ -3,7 +3,7 @@ import { Text } from '../theme/Theme';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Constants from 'expo-constants';
+import app from '../../app.json';
 import {
   ChevronRight,
   Check,
@@ -117,7 +117,7 @@ export function SettingsScreen({ navigation }: Props) {
         {notice && <Text style={{ padding: 16, lineHeight: 23 }}>{t('auth.aydinlatmaText')}</Text>}
       </Kart>
       <Text style={{ color: p.textMuted }}>
-        {t('settings.app')} · {Constants.expoConfig?.version}
+        {t('settings.app')} · {app.expo.version}
       </Text>
       <Dugme variant="secondary" label={t('auth.logout')} onPress={() => void logout()} />
     </Ekran>

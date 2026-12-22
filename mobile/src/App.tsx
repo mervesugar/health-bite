@@ -15,6 +15,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { ThemeContext, type Mode } from './theme/Theme';
 import { useColorScheme, Platform, StyleSheet, View } from 'react-native';
 
+import { ServerReady } from './components/ServerReady';
 import { AuthProvider } from './auth/AuthContext';
 import { RootNavigator } from './navigation/RootNavigator';
 import { colors as light, night } from './theme/tokens';
@@ -22,14 +23,16 @@ import { colors as light, night } from './theme/tokens';
 const key = 'healthbite.appearance';
 export default function App(): React.JSX.Element {
   const { t } = useTranslation();
+  const Startup = Platform.OS === 'android' && process.env.EXPO_PUBLIC_PRESENTATION === 'true'
+    ? ServerReady : React.Fragment;
   const system = useColorScheme();
-  const [mode, setMode] = React.useState<Mode>('system');
+  const [mode, setMode] = React.useState<Mode>('light');
   const [fonts] = useFonts({ Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold });
   React.useEffect(() => {
     let alive = true;
     void AsyncStorage.getItem(key)
       .then((value) => {
-        if (alive && (value === 'dark' || value === 'light')) setMode(value);
+        if (alive && (value === 'dark' || value === 'light' || value === 'system')) setMode(value);
       })
       .catch(() => {});
     return () => {
@@ -61,12 +64,14 @@ export default function App(): React.JSX.Element {
       <View style={styles.outer}>
         <View style={styles.app}>
           <SafeAreaProvider>
-            <AuthProvider>
-              <NavigationContainer theme={theme} documentTitle={{ formatter: () => t('common.appName') }}>
-                <StatusBar style={dark ? 'light' : 'dark'} />
-                <RootNavigator />
-              </NavigationContainer>
-            </AuthProvider>
+            <Startup>
+              <AuthProvider>
+                <NavigationContainer theme={theme} documentTitle={{ formatter: () => t('common.appName') }}>
+                  <StatusBar style={dark ? 'light' : 'dark'} />
+                  <RootNavigator />
+                </NavigationContainer>
+              </AuthProvider>
+            </Startup>
           </SafeAreaProvider>
         </View>
       </View>

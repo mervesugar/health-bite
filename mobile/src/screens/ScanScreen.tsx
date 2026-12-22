@@ -107,9 +107,13 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
   const camera = useRef<CameraView>(null);
 
   const handled = useRef(false);
+  const previous = useRef('');
+  const [repeat, setRepeat] = useState(false);
 
   useEffect(() => {
     if (!focused) return;
+    handled.current = false;
+    setRepeat(false);
     resetPhoto();
     restart();
     setManual(route.params?.manualCode !== undefined);
@@ -187,6 +191,11 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
         setMessage(t('scan.notFoodCode'));
         return;
       }
+      if (gtin === previous.current) {
+        setRepeat(true);
+        return;
+      }
+      previous.current = gtin;
       handled.current = true;
       openProduct(gtin);
     },
@@ -198,6 +207,8 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
       setMessage(t('scan.manualInvalid'));
       return;
     }
+    if (handled.current) return;
+    handled.current = true;
     setMessage(null);
     openProduct(code.trim());
   };
@@ -441,6 +452,11 @@ export function ScanScreen({ navigation, route }: Props): React.JSX.Element {
         </ScrollView>
       ) : live ? (
         <ScrollView contentContainerStyle={styles.livePanel} keyboardShouldPersistTaps="handled">
+          {repeat && automatic && <Dugme label={t('label.repeat')} variant="secondary" onPress={()=>{
+            if (handled.current || working.current) return;
+            handled.current = true;
+            openProduct(previous.current);
+          }}/>}
           <View style={styles.camera}>
             {focused && (
               <CameraView

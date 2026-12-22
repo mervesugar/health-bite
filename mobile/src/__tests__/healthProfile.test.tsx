@@ -4,12 +4,14 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HealthScreen } from '../screens/HealthScreen';
-import { consentApi, healthApi } from '../api/endpoints';
-jest.mock('@react-navigation/native', () => ({ useFocusEffect: () => undefined }));
+import { consentApi, healthApi, profilesApi } from '../api/endpoints';
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
+}));
 jest.mock('../api/endpoints', () => ({
   consentApi: { status: jest.fn(async () => ({ active: true })) },
   healthApi: { list: jest.fn(async () => ({ items: [] })) },
-  profilesApi: { weights: jest.fn(async () => ({ items: [] })) },
+  profilesApi: { update: jest.fn(), weights: jest.fn(async () => ({ items: [] })) },
 }));
 const mockProfiles = [
   { id: 2, name: 'Ece', age: 22, height_cm: 165, weight_kg: 58, bmi: 21.3 },
@@ -61,4 +63,12 @@ it('sağlık satırları seçili profilin ilgili bölümünü açar', async () =
     await fireEvent.press(await screen.findByText(label));
     expect(navigate).toHaveBeenLastCalledWith('HealthEdit', { profileId: 1, section });
   }
+});
+
+it('ölçümü virgüllü değerle yalnızca açık profile kaydeder', async () => {
+  await openProfile();
+  await fireEvent.press(await screen.findByText('Yeni ölçüm ekle'));
+  await fireEvent.changeText(screen.getByDisplayValue(''), '63,5');
+  await fireEvent.press(screen.getByText('Kaydet'));
+  expect(profilesApi.update).toHaveBeenCalledWith(1, { weight_kg: 63.5 });
 });

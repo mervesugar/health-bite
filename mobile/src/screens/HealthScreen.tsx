@@ -11,7 +11,6 @@ import {
   UsersRound,
   ShieldCheck,
   LayoutTemplate,
-  ChartNoAxesCombined,
   TriangleAlert,
   Pill,
   ClipboardList,
@@ -30,6 +29,7 @@ import { consentApi, healthApi, profilesApi } from '../api/endpoints';
 import type { ConsentStatus, HealthRecord, WeightEntry } from '../api/types';
 import { PhotoEditor } from '../components/LocalLibrary';
 import { useProfiles } from '../auth/ProfilesContext';
+import { Alan } from '../components/Alan';
 import { Dugme } from '../components/Dugme';
 import { Ekran } from '../components/Ekran';
 import { EkranBasligi } from '../components/EkranBasligi';
@@ -58,6 +58,10 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
   const [consent, setConsent] = useState<ConsentStatus | null>(null);
   const [records, setRecords] = useState<HealthRecord[]>([]);
   const [showAll, expand] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const kg = Number(draft?.trim().replace(',', '.'));
   const [weights, setWeights] = useState<WeightEntry[]>([]);
   const [showBmi, setShowBmi] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,10 +84,10 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
     try {
       const [status, weightPage] = await Promise.all([consentApi.status(), profilesApi.weights(active.id)]);
       if (id !== request.current) return;
-      const entries = status.active ? (await healthApi.list(active.id)).items : [];
-      if (id !== request.current) return;
       setConsent(status);
       setWeights(weightPage.items);
+      const entries = status.active ? (await healthApi.list(active.id)).items : [];
+      if (id !== request.current) return;
       setRecords(entries);
       setError(null);
     } catch (e) {
@@ -93,15 +97,13 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
 
   useFocusEffect(
     useCallback(() => {
-      void refresh();
-    }, [refresh]),
+      setDraft(null);
+      void load();
+      return () => {
+        request.current++;
+      };
+    }, [load]),
   );
-  React.useLayoutEffect(() => {
-    void load();
-    return () => {
-      request.current++;
-    };
-  }, [load]);
 
   const byKind = (kind: HealthRecord['kind']): string => {
     const values = records.filter((r) => r.kind === kind).map((r) => r.value);
@@ -113,7 +115,14 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
       .slice()
       .sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at))
       .map((w) => ({ at: w.recorded_at, value: showBmi ? w.bmi : w.weight_kg })),
-    ...(active ? [{ at: new Date().toISOString(), value: showBmi ? active.bmi : active.weight_kg }] : []),
+    ...(active
+      ? [
+          {
+            at: active.measured_at ?? active.updated_at ?? '',
+            value: showBmi ? active.bmi : active.weight_kg,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -190,22 +199,7 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
           </View>
         </Kart>
       ) : null}
-      {active && consent && weights.length === 0 && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => navigation.navigate('EditProfile', { profileId: active.id })}
-        >
-          <Kart style={styles.healthRow}>
-            <ChartNoAxesCombined size={23} color={colors.primary} />
-            <View style={styles.flex}>
-              <Text style={styles.cardTitle}>{t('health.history')}</Text>
-              <Text style={styles.muted}>{t('health.firstMeasurement')}</Text>
-            </View>
-            <ChevronRight size={19} color={colors.textMuted} />
-          </Kart>
-        </Pressable>
-      )}
-      {active && weights.length > 0 ? (
+      {active && (consent || weights.length > 0) ? (
         <Kart style={styles.pad}>
           <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
             <Text style={[styles.cardTitle, { flexShrink: 1 }]}>{t('health.history')}</Text>
@@ -225,7 +219,73 @@ export function HealthScreen({ navigation }: Props): React.JSX.Element {
               ))}
             </View>
           </View>
-          <KiloGrafigi points={history} unit={showBmi ? t('health.bmiShort') : t('health.kg')} />
+          <Text style={styles.muted}>
+            {t('health.currentWeight')} · {t('health.kgValue', { value: formatDecimal(active.weight_kg, 1) })}
+            {active.measured_at ? ' · ' + formatDateTime(active.measured_at) : ''}
+          </Text>
+          {weights.length === 0 ? (
+            <Text style={styles.muted}>{t('health.firstMeasurement')}</Text>
+          ) : (
+            <KiloGrafigi points={history} unit={showBmi ? t('health.bmiShort') : t('health.kg')} />
+          )}
+          {draft === null ? (
+            <Dugme
+              label={t('health.newWeight')}
+              variant="secondary"
+              onPress={() => {
+                setDraft('');
+                setSaveError('');
+              }}
+            />
+          ) : (
+            <>
+              <Alan
+                label={t('profile.weight')}
+                value={draft}
+                keyboardType="decimal-pad"
+                editable={!saving}
+                onChangeText={(value) => {
+                  setDraft(value);
+                  setSaveError('');
+                }}
+                error={
+                  saveError ||
+                  (draft && (!/^\d{1,3}([.,]\d)?$/.test(draft) || kg < 2 || kg > 300)
+                    ? t('profile.errors.weight')
+                    : kg === active.weight_kg
+                      ? t('health.sameWeight')
+                      : null)
+                }
+              />
+              <View style={styles.rowBetween}>
+                <Dugme
+                  variant="link"
+                  label={t('common.cancel')}
+                  disabled={saving}
+                  onPress={() => setDraft(null)}
+                />
+                <Dugme
+                  label={t('common.save')}
+                  loading={saving}
+                  disabled={
+                    !/^\d{1,3}([.,]\d)?$/.test(draft) || kg < 2 || kg > 300 || kg === active.weight_kg
+                  }
+                  onPress={async () => {
+                    const current = request.current;
+                    setSaving(true);
+                    try {
+                      await profilesApi.update(active.id, { weight_kg: kg });
+                      await refresh();
+                    } catch (e) {
+                      if (current === request.current) setSaveError(errorMessage(e));
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                />
+              </View>
+            </>
+          )}
           {weights
             .slice()
             .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))

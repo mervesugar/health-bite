@@ -3,7 +3,7 @@
     "name": "Health Bite",
     "scheme": "healthbite",
     "slug": "health-bite",
-    "version": "0.1.0",
+    "version": "0.1.9",
     "orientation": "portrait",
     "icon": "./assets/health-bite-universal.png",
     "userInterfaceStyle": "automatic",
@@ -17,6 +17,8 @@
       "bundleIdentifier": "tr.healthbite.app"
     },
     "android": {
+      "versionCode": 10,
+      "softwareKeyboardLayoutMode": "resize",
       "package": "tr.healthbite.app",
       "adaptiveIcon": {
         "backgroundColor": "#FAFAF8",
@@ -36,6 +38,7 @@
       "favicon": "./assets/health-bite.png"
     },
     "plugins": [
+      "./plugins/withLauncherInset",
       "expo-secure-store",
       "expo-sharing",
       [

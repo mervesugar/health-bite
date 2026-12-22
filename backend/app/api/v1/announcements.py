@@ -122,6 +122,7 @@ async def list_announcements(
         source_url=settings.ANNOUNCEMENTS_SOURCE_URL,
         source_name=t("announcements.source_name"),
         has_brands=bool(brands),
+        is_demo=bool(batch and batch.file_name == "ornek_duyurular.csv" and batch.imported_by is None),
     )
     return body
 
@@ -133,6 +134,9 @@ async def brand_matches(
     brand: str = Query(min_length=1, max_length=200),
 ) -> dict[str, Any]:
     """FR-4.10.8: uyum sonucu değişmez; yalnızca sayı ve parti notu döner."""
+    batch = await last_import(db)
+    if batch and batch.file_name == "ornek_duyurular.csv" and batch.imported_by is None:
+        return {"count": 0, "note": None}
     count = await brand_match_count(db, brand)
     return {"count": count, "note": t("announcements.batch_note") if count else None}
 

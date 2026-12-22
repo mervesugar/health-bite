@@ -56,6 +56,7 @@ class Product(Base):
     traces: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)
     # FR-4.5.9: OFF kategori etiketi (alternatif önerisi aynı kategoriden yapılır).
     category: Mapped[str | None] = mapped_column(String(200), index=True, nullable=True)
+    nutrition: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
     nutri_score: Mapped[str | None] = mapped_column(String(1), nullable=True)
     source: Mapped[str] = mapped_column(
         Enum(*ProductSource.ALL, name="product_source", native_enum=False, length=16),

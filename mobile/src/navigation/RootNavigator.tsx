@@ -39,6 +39,8 @@ import { LoginScreen } from '../screens/LoginScreen';
 import { MealResultScreen } from '../screens/MealResultScreen';
 import { PlanScreen } from '../screens/PlanScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
+import { SubmissionsScreen } from '../screens/SubmissionsScreen';
+import { LabelCheckScreen } from '../screens/LabelCheckScreen';
 import { ProductResultScreen } from '../screens/ProductResultScreen';
 import { ProfileSetupScreen } from '../screens/ProfileSetupScreen';
 import { ReceiptResultScreen } from '../screens/ReceiptResultScreen';
@@ -123,6 +125,8 @@ function MainNavigator(): React.JSX.Element {
       <MainStack.Screen name="Tabs" component={Tabs} />
       <MainStack.Screen name="Activity" component={ActivityScreen} />
       <MainStack.Screen name="Library" component={LibraryScreen} />
+      <MainStack.Screen name="Submissions" component={SubmissionsScreen} />
+      <MainStack.Screen name="LabelCheck" component={LabelCheckScreen} />
       <MainStack.Screen name="ProductResult" component={ProductResultScreen} />
       <MainStack.Screen name="AddProduct" component={AddProductScreen} />
       <MainStack.Screen name="ScanHistory" component={ScanHistoryScreen} />

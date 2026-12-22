@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/Theme';
 import { SohbetIkonu } from './Ikonlar';
 
-const SIZE = 46;
+const SIZE = 48;
 const GAP = 16;
 
 export function AssistantButton({ open }: { open: () => void }): React.JSX.Element {
@@ -26,7 +26,7 @@ export function AssistantButton({ open }: { open: () => void }): React.JSX.Eleme
           origin.current = Math.min(position.current, limit);
         },
         onPanResponderMove: (_, gesture) => {
-          position.current = Math.max(0, Math.min(limit, origin.current + gesture.dy));
+          position.current = Math.max(0, Math.min(limit, origin.current - gesture.dy));
           setOffset(position.current);
         },
       }),
@@ -44,7 +44,7 @@ export function AssistantButton({ open }: { open: () => void }): React.JSX.Eleme
         style={[
           styles.float,
           {
-            top: insets.top + 7 + Math.min(offset, limit),
+            bottom: GAP + Math.min(offset, limit),
             right: GAP + insets.right,
             backgroundColor: palette.primary,
             ...(Platform.OS === 'web' ? { touchAction: 'none' } : {}),

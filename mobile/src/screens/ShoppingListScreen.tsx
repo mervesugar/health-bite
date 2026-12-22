@@ -46,21 +46,53 @@ export function ShoppingListScreen({ navigation }: Props): React.JSX.Element {
     void load();
   }, [load]);
 
-  const act = async (fn: () => Promise<unknown>): Promise<void> => {
+  const [saving, setSaving] = useState<Set<number>>(new Set());
+  const locks = React.useRef(new Set<number>());
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  const act = async (id: number, fn: () => Promise<void>) => {
+    if (locks.current.has(id)) return;
+    locks.current.add(id);
+    setSaving(new Set(locks.current));
+    setError(null);
     try {
       await fn();
-      await load();
     } catch (e) {
-      setError(errorMessage(e));
+      const failure = e as { status?: number; retryAfter?: number };
+      if (failure?.status === 429) setWait(Math.max(1, Math.ceil(failure.retryAfter || 60)));
+      else setError(errorMessage(e));
+    } finally {
+      locks.current.delete(id);
+      setSaving(new Set(locks.current));
     }
   };
+
+  const toggle = (item: ShoppingItem) => act(item.id, async () => {
+    const replace = (value: ShoppingItem) =>
+      setItems(rows => rows.map(row => row.id === item.id ? value : row));
+    replace({ ...item, checked: !item.checked });
+    try {
+      replace(await plansApi.toggleItem(item.id, !item.checked));
+    } catch (e) {
+      replace(item);
+      throw e;
+    }
+  });
 
   const [pending, setPending] = useState<ShoppingItem | null>(null);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => {
       setPending(null);
-      void act(() => plansApi.removeItem(pending.id));
+      void act(pending.id, async () => {
+        await plansApi.removeItem(pending.id);
+        setItems(rows => rows.filter(row => row.id !== pending.id));
+      });
     }, 5000);
     return () => clearTimeout(timer);
   }, [pending]);
@@ -68,7 +100,8 @@ export function ShoppingListScreen({ navigation }: Props): React.JSX.Element {
   const done = items.filter((x) => x.checked).length;
   return (
     <Ekran header={<EkranBasligi title={t('shopping.title')} onBack={navigation.goBack} />}>
-      {error ? <HataBandi message={error} onRetry={load} /> : null}
+      {!!wait && <Text style={{ color: colors.textMuted }}>{t('shopping.wait', { count: wait })}</Text>}
+      {error ? <HataBandi message={error} onRetry={loaded ? undefined : load} /> : null}
       {items.length > 0 && (
         <View style={{ gap: 10 }}>
           <Text style={{ fontWeight: '700', fontSize: 18 }}>
@@ -94,11 +127,12 @@ export function ShoppingListScreen({ navigation }: Props): React.JSX.Element {
       <Alan label={t('shopping.add')} value={name} onChangeText={setName} />
       <Dugme
         label={t('common.add')}
-        disabled={!name.trim()}
+        disabled={!loaded || !!wait || saving.has(0) || !name.trim()}
         onPress={() =>
-          void act(async () => {
-            await plansApi.addItem(name.trim());
-            setName('');
+          void act(0, async () => {
+            const added = await plansApi.addItem(name.trim());
+            setItems(rows => [...rows, added]);
+            setName(current => current === name ? '' : current);
           })
         }
       />
@@ -126,7 +160,8 @@ export function ShoppingListScreen({ navigation }: Props): React.JSX.Element {
                 ) : (
                   <View style={styles.row}>
                     <Pressable
-                      onPress={() => void act(() => plansApi.toggleItem(item.id, !item.checked))}
+                      disabled={!!wait || saving.has(item.id)}
+                      onPress={() => void toggle(item)}
                       accessibilityRole="checkbox"
                       accessibilityLabel={item.name}
                       accessibilityState={{ checked: item.checked }}
@@ -145,7 +180,7 @@ export function ShoppingListScreen({ navigation }: Props): React.JSX.Element {
                     <Dugme
                       label={t('common.delete')}
                       variant="link"
-                      disabled={!!pending}
+                      disabled={!!pending || !!wait || saving.has(item.id)}
                       onPress={() => setPending(item)}
                     />
                   </View>

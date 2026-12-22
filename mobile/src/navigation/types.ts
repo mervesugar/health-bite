@@ -23,8 +23,10 @@ export type MainStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   Activity: undefined;
   Library: { productId?: number } | undefined;
+  Submissions: undefined;
+  LabelCheck: { name: string; barcode?: string };
   ProductResult: { productId?: number; barcode?: string };
-  AddProduct: { barcode?: string };
+  AddProduct: { barcode?: string; draft?: string };
   ScanHistory: undefined;
   Consent: undefined;
   AddMember: undefined;
@@ -43,6 +45,6 @@ export type MainStackParamList = {
   Chat: { productId?: number; productName?: string } | undefined;
   RecipeDetail: { meal: PlanMeal };
   ShoppingList: undefined;
-  AnnouncementDetail: { id: number };
+  AnnouncementDetail: { id: number; sample?: import('../api/types').Announcement };
   ComponentGallery: undefined;
 };

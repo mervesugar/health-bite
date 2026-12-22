@@ -8,9 +8,10 @@ import { SlidersHorizontal, Megaphone } from 'lucide-react-native';
 import { LoadingRows } from '../components/LoadingRows';
 import { Text, themed, useTheme } from '../theme/Theme';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useMinistryLink } from '../utils/announcementSource';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { CompositeScreenProps } from '@react-navigation/native';
+import { useIsFocused, type CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -46,9 +47,12 @@ function Etiket({ text }: { text: string }): React.JSX.Element {
 export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   const styles = useStyles();
   const { t } = useTranslation();
+  const { openMinistry, checking } = useMinistryLink();
   const { palette: colors } = useTheme();
+  const focused = useIsFocused();
   const request = React.useRef(0);
   const [q, setQ] = useState('');
+  const [showSamples, setShowSamples] = useState(false);
   const [mine, setMine] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [dateFrom, setDateFrom] = useState('');
@@ -76,8 +80,12 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   const badDate = Boolean(
     (dateFrom.trim() && !fromDate) || (dateTo.trim() && !toDate) || (fromDate && toDate && fromDate > toDate),
   );
-  const load = useCallback(async () => {
+  const [refreshing, setRefreshing] = useState(false);
+  const [report, setReport] = useState('');
+  const load = useCallback(async (previous?: AnnouncementPage) => {
     const id = ++request.current;
+    setRefreshing(!!previous);
+    setReport('');
     if (badDate) {
       setPage(null);
       setError(null);
@@ -105,16 +113,29 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
       query.province = province.trim();
     }
     try {
-      const next = await announcementsApi.list(query);
+      const response = await announcementsApi.list(query);
+      // Older servers may return synthetic rows as a regular import.
+      const next = response.is_demo || (response.items.length > 0 && response.items.every(a => /\(demo\)/i.test(a.company)))
+        ? { ...response, items: [], total: 0, total_pages: 0, last_import_at: null }
+        : response;
       if (id !== request.current) return;
+      if (previous) {
+        const same = JSON.stringify(previous.items) === JSON.stringify(next.items) &&
+          previous.total === next.total && previous.last_import_at === next.last_import_at;
+        setReport(!next.last_import_at ? 'announcements.noImport' :
+          same ? 'announcements.unchanged' : 'announcements.updated');
+      }
       setPage(next);
       setError(null);
     } catch (e) {
       if (id === request.current) setError(errorMessage(e));
+    } finally {
+      if (id === request.current) setRefreshing(false);
     }
   }, [badDate, q, mine, dateFrom, dateTo, group, province, pageNo]);
 
   useEffect(() => {
+    if (!focused) return;
     setPage(null);
     setError(null);
     const timer = setTimeout(() => void load(), q || group || province || dateFrom || dateTo ? 320 : 0);
@@ -122,7 +143,7 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
       clearTimeout(timer);
       request.current++;
     };
-  }, [load]);
+  }, [load, focused]);
 
   const clearFilters = (): void => {
     setQ('');
@@ -134,11 +155,32 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   };
 
   const filtersActive = Boolean(q.trim() || dateFrom || dateTo || group || province);
+  const demo =
+    process.env.EXPO_PUBLIC_PRESENTATION === 'true' &&
+    page &&
+    !page.last_import_at &&
+    !page.items.length &&
+    !mine;
+  const samples = demo
+    ? (t('announcements.samples', { returnObjects: true }) as Omit<Announcement, 'source_url'>[])
+        .filter(
+          (a) =>
+            (!fromDate || a.announced_at >= fromDate) &&
+            (!toDate || a.announced_at <= toDate) &&
+            (q.trim().length < 2 ||
+              normalize([a.brand, a.product_name, a.company].join(' ')).includes(normalize(q))) &&
+            normalize(a.province ?? '').includes(normalize(province)) &&
+            normalize(a.product_group ?? '').includes(normalize(group)),
+        )
+        .map((a) => ({ ...a, source_url: page.source_url }))
+    : [];
   const matched = page?.items.filter((a) => a.matched_brand) ?? [];
   const card = (a: Announcement): React.JSX.Element => (
     <Pressable
       key={a.id}
-      onPress={() => navigation.navigate('AnnouncementDetail', { id: a.id })}
+      onPress={() =>
+        navigation.navigate('AnnouncementDetail', { id: a.id, sample: a.id < 0 ? a : undefined })
+      }
       accessibilityRole="button"
     >
       <Kart style={styles.card}>
@@ -157,7 +199,12 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
   return (
     <Ekran
       assistantSpace
-      header={<EkranBasligi title={t('announcements.title')} subtitle={t('announcements.subtitle')} />}
+      header={
+        <EkranBasligi
+          title={t('announcements.title')}
+          subtitle={demo ? t('announcements.samplesTitle') : t('announcements.subtitle')}
+        />
+      }
     >
       <Alan
         search
@@ -258,21 +305,36 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
           </View>
           {page && !badDate ? (
             <Text accessibilityLiveRegion="polite">
-              {t('announcements.resultCount', { count: page.total })}
+              {t('announcements.resultCount', { count: demo ? samples.length : page.total })}
             </Text>
           ) : null}
           <Dugme label={t('announcements.clearFilters')} variant="link" onPress={clearFilters} />
         </Kart>
       ) : null}
-      {error ? <HataBandi message={error} onRetry={load} /> : null}
+      {error ? <HataBandi message={error} onRetry={() => void load()} /> : null}
 
       {!badDate && !page && !error && <LoadingRows label={t('common.loading')} />}
-      {page && !page.last_import_at ? (
+      {demo ? (
+        <>
+          <Text style={styles.muted}>{t('announcements.samplesNote')}</Text>
+          <Dugme variant="secondary" label={t(showSamples ? 'announcements.collapse' : 'announcements.preview')}
+            onPress={() => setShowSamples(value => !value)} />
+          {showSamples && samples.map(card)}
+          {showSamples && !samples.length && (
+            <BosDurum
+              icon={Megaphone}
+              message={t('announcements.noResults')}
+              actionLabel={t('announcements.clearFilters')}
+              onAction={clearFilters}
+            />
+          )}
+        </>
+      ) : page && !page.last_import_at ? (
         <BosDurum
           icon={Megaphone}
           message={t('announcements.notLoaded')}
           actionLabel={t('announcements.openSource')}
-          onAction={() => void Linking.openURL(page.source_url)}
+          onAction={openMinistry}
         />
       ) : null}
       {page && page.last_import_at && page.items.length === 0 ? (
@@ -337,10 +399,21 @@ export function AnnouncementsScreen({ navigation }: Props): React.JSX.Element {
         </>
       ) : null}
 
+      {page && (
+        <Dugme
+          variant="link"
+          label={t(refreshing ? 'common.loading' : 'announcements.reload')}
+          disabled={refreshing}
+          onPress={() => void load(page)}
+        />
+      )}
       {page ? (
         <View style={styles.sourceRow}>
-          <Pressable onPress={() => void Linking.openURL(page.source_url)} accessibilityRole="link">
-            <Text style={styles.link}>{t('announcements.source', { source: page.source_name })}</Text>
+          {!!report && <Text accessibilityLiveRegion="polite" style={styles.muted}>{t(report)}</Text>}
+          <Pressable disabled={checking} onPress={openMinistry} accessibilityRole="link">
+            <Text style={styles.link}>
+              {checking ? t('announcements.checking') : demo ? t('announcements.official') : t('announcements.source', { source: page.source_name })}
+            </Text>
           </Pressable>
           {page.last_import_at ? (
             <Text style={styles.muted}>

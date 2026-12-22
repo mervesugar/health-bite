@@ -3,7 +3,8 @@
  * FR-4.10.6: kaynak bağlantısı ve son aktarım tarihi. */
 import { Text, themed } from '../theme/Theme';
 import React, { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useMinistryLink } from '../utils/announcementSource';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -25,6 +26,7 @@ type Props = NativeStackScreenProps<MainStackParamList, 'AnnouncementDetail'>;
 export function AnnouncementDetailScreen({ navigation, route }: Props): React.JSX.Element {
   const styles = useStyles();
   const { t } = useTranslation();
+  const { openMinistry, checking } = useMinistryLink();
   const [attempt, retry] = React.useReducer((n) => n + 1, 0);
   const [item, setItem] = useState<Announcement | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,10 @@ export function AnnouncementDetailScreen({ navigation, route }: Props): React.JS
     let active = true;
     setError(null);
     setItem(null);
+    if (route.params.sample) {
+      setItem(route.params.sample);
+      return;
+    }
     announcementsApi
       .get(route.params.id)
       .then((value) => {
@@ -67,6 +73,7 @@ export function AnnouncementDetailScreen({ navigation, route }: Props): React.JS
       {!item && !error ? <IlerlemeGostergesi label={t('common.loading')} /> : null}
       {item ? (
         <>
+          {route.params.sample && <Text style={styles.note}>{t('announcements.samplesTitle')}</Text>}
           <View style={styles.intro}>
             <Text style={styles.date}>{formatDate(item.announced_at)}</Text>
             <Text style={styles.subject}>{item.product_name}</Text>
@@ -95,12 +102,15 @@ export function AnnouncementDetailScreen({ navigation, route }: Props): React.JS
       {item ? (
         <>
           <Text style={styles.note}>
-            {t('announcements.lastImport', { date: formatDateTime(item.imported_at) })}
+            {route.params.sample
+              ? t('announcements.samplesNote')
+              : t('announcements.lastImport', { date: formatDateTime(item.imported_at) })}
           </Text>
           <Dugme
-            label={t('announcements.openSource')}
+            disabled={checking}
+            label={t(checking ? 'announcements.checking' : 'announcements.official')}
             variant="secondary"
-            onPress={() => void Linking.openURL(item.source_url)}
+            onPress={openMinistry}
           />
         </>
       ) : null}

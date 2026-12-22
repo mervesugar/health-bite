@@ -111,16 +111,23 @@ export const privacyApi = {
 
 // --- Ürün ve uyum (FR-4.4, FR-4.5) ---
 export const productsApi = {
+  readLabel: (form: FormData) => upload<{ text: string }>('/products/label-ocr', form),
+  submissions: (page = 1) => get<Page<{
+    id: number; name: string; brand?: string | null; reason?: string | null;
+    status: 'DOGRULANMAMIS' | 'DOGRULANMIS' | 'REDDEDILMIS';
+  }>>('/products/submissions', { params: { page, page_size: 20 } }),
   byBarcode: (gtin: string) => get<Product>(`/products/barcode/${gtin}`),
   get: (id: number) => get<Product>(`/products/${id}`),
   search: (q: string) => get<Page<Product>>('/products/search', { params: { q, page_size: 20 } }),
-  create: (input: { name: string; brand?: string; barcode?: string; allergens: string[] }) =>
+  create: (input: { name: string; brand?: string; barcode?: string; ingredients_text?: string; allergens: string[] }) =>
     post<Product>('/products', input),
   scans: (q?: string) =>
     get<{ items: ScanItem[]; total: number }>('/products/scans', { params: q ? { q } : {} }),
 };
 
 export const compatApi = {
+  evaluateLabel: (text: string, profileIds: number[]) =>
+    post<EvaluateResponse>('/compatibility/evaluate', { ingredients: [text], profile_ids: profileIds }),
   evaluateProduct: (productId: number, profileIds: number[]) =>
     post<EvaluateResponse>('/compatibility/evaluate', { product_id: productId, profile_ids: profileIds }),
   alternatives: (productId: number, profileIds: number[]) =>

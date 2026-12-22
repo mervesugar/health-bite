@@ -7,17 +7,18 @@ import { useTranslation } from 'react-i18next';
 
 import { space } from '../theme/tokens';
 
-export function TibbiUyari(): React.JSX.Element {
+export function TibbiUyari({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const styles = useStyles();
   const { t } = useTranslation();
   return (
-    <Text style={styles.text} testID="tibbi-uyari" accessibilityRole="text">
+    <Text style={[styles.text, compact && styles.compact]} testID="tibbi-uyari" accessibilityRole="text">
       {t('common.medicalDisclaimer')}
     </Text>
   );
 }
 
 const useStyles = themed(colors => StyleSheet.create({
+  compact: { fontSize: 11, lineHeight: 15, paddingVertical: 6, paddingHorizontal: 4 },
   text: {
     fontSize: 13,
     color: colors.textMuted,

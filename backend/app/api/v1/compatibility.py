@@ -21,6 +21,7 @@ from app.models.product import Product, VerificationStatus
 from app.models.user import Role, User
 from app.schemas.compat import AlternativesResponse, EvaluateRequest, EvaluateResponse
 from app.schemas.product import ProductOut
+from app.services.announcements import brand_match_count
 from app.services.compat_service import (
     evaluate_subject,
     ingredients_subject,
@@ -68,7 +69,10 @@ async def evaluate(
         subject_id=subject_id,
         subject_name=subject_name,
     )
+    brand = product_out["brand"] if product_out else None
+    count = await brand_match_count(db, brand) if brand else 0
     return EvaluateResponse(
+        announcement={"count": count, "note": t("announcements.batch_note") if count else None},
         scan_id=bundle.scan_id,
         subject_name=subject_name,
         product=product_out,

@@ -9,16 +9,19 @@ POST ""               FR-4.4.6–4.4.7: kullanıcı ürünü → DOGRULANMAMIS, 
 GET  /scans           FR-4.4.9: son 50 tarama; ?q= ≥3 karakter ürün adı araması.
 GET  /{id}            FR-4.4.5: ürün ayrıntısı (alternatif ürün ekranı).
 """
+import asyncio
 import io
 import re
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppException
 from app.core.pagination import PageParams, paginate
+from app.core.rate_limit import rate_limit_ocr_llm
+from app.receipts.ocr import OcrEngineUnavailable, tesseract_read
 from app.core.security import get_current_user, require_role
 from app.core.text import normalize_tr
 from app.db.session import get_db
@@ -133,7 +136,12 @@ async def search_products(
         await db.execute(
             select(Product)
             .where(*conditions)
-            .order_by(Product.name_normalized.asc(), Product.id.asc())
+            .order_by(
+                (Product.name_normalized == normalize_tr(q)).desc(),
+                (Product.verification_status == VerificationStatus.DOGRULANMIS).desc(),
+                Product.ingredients_text.is_not(None).desc(),
+                Product.name_normalized.asc(), Product.id.asc(),
+            )
             .offset((params.page - 1) * params.page_size)
             .limit(params.page_size)
         )
@@ -174,6 +182,55 @@ async def create_user_product(
     await db.commit()
     await db.refresh(product)
     return ProductOut.from_model(product)
+
+
+@router.post("/label-ocr")
+@rate_limit_ocr_llm()
+async def label_ocr(
+    request: Request,
+    current_user: _RequireKullanici,
+    image: Annotated[UploadFile, File()],
+) -> dict[str, str]:
+    """FR-4.4.6, LOC-6.3.7: Türkçe etiket taslağı. Kullanıcı doğrulamadan kaydedilmez."""
+    from PIL import Image
+
+    raw = await image.read()
+    await image.close()
+    try:
+        with Image.open(io.BytesIO(raw), formats=["JPEG", "PNG"]) as picture:
+            if image.content_type not in _ALLOWED_IMAGE_TYPES or picture.width * picture.height > 6000000:
+                raise ValueError
+            picture.verify()
+    except (ValueError, OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise AppException(422, "INVALID_IMAGE", "errors.invalid_image", field="image") from exc
+    try:
+        lines = await asyncio.to_thread(tesseract_read, raw)
+    except OcrEngineUnavailable as exc:
+        raise AppException(503, "OCR_UNAVAILABLE", "errors.label_ocr") from exc
+    draft = " ".join(line.text for line in lines).strip()
+    if not draft or len(draft) > 3000:
+        raise AppException(422, "LABEL_UNREADABLE", "errors.label_ocr", field="image")
+    return {"text": draft}
+
+
+@router.get("/submissions")
+async def submissions(
+    current_user: _RequireKullanici,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    params: PageParams = Depends(),
+) -> dict[str, Any]:
+    """FR-4.4.6–7, FR-4.11.5–6: yalnızca oturum sahibinin ürün önerileri."""
+    own = Product.created_by_user_id == current_user.id
+    total = await db.scalar(select(func.count()).select_from(Product).where(own))
+    rows = await db.scalars(
+        select(Product).where(own).order_by(Product.created_at.desc(), Product.id.desc())
+        .offset((params.page - 1) * params.page_size).limit(params.page_size)
+    )
+    return paginate([
+        {"id": row.id, "name": row.name, "brand": row.brand, "status": row.verification_status,
+         "reason": row.rejection_reason if row.verification_status == VerificationStatus.REDDEDILMIS else None}
+        for row in rows
+    ], total or 0, params)
 
 
 @router.get("/scans")

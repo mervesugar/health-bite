@@ -28,8 +28,8 @@ export function Ekran({
 }: Props): React.JSX.Element {
   const styles = useStyles();
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      {assistantSpace ? <View style={{ paddingRight: 60, minHeight: 60 }}>{header}</View> : header}
+    <SafeAreaView style={styles.safe} edges={assistantSpace ? ['top','left','right'] : ['top','left','right','bottom']}>
+      {header}
       {scroll ? (
         <ScrollView
           contentContainerStyle={[styles.content, assistantSpace && { paddingBottom: 88 }]}

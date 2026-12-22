@@ -2,7 +2,7 @@
 """Ürün arama, barkod sorgusu (önce DB, sonra OFF) ve 30 günlük OFF önbelleği."""
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import or_, select
+from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -58,6 +58,7 @@ def _apply_off(product: Product, off: OffProduct) -> None:
     product.allergens = map_off_allergens(off.allergen_tags)
     product.traces = map_off_allergens(off.trace_tags)
     product.category = off.category
+    product.nutrition = off.nutrition
     product.nutri_score = off.nutri_score
     product.fetched_at = datetime.now(UTC)
 
@@ -117,8 +118,17 @@ async def lookup_barcode(db: AsyncSession, gtin: str, off_client: OffClient) -> 
 
 def search_filter(query: str):
     """LOC-6.3.6: aksan/büyük-küçük harf duyarsız ad ve marka araması ("sut" → "süt")."""
-    needle = f"%{normalize_tr(query)}%"
-    return or_(Product.name_normalized.like(needle), Product.brand.ilike(f"%{query.strip()}%"))
+    terms = normalize_tr(query).split()
+    if not terms:
+        return false()
+    brand = Product.brand
+    for source, target in zip("ÇçĞğİıÖöŞşÜü", "ccggiioossuu", strict=True):
+        brand = func.replace(brand, source, target)
+    brand = func.lower(brand)
+    return and_(*(or_(
+        Product.name_normalized.contains(term, autoescape=True),
+        brand.contains(term, autoescape=True),
+    ) for term in terms))
 
 
 def searchable():

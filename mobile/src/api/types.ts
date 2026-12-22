@@ -24,6 +24,8 @@ export interface TokenResponse {
 }
 
 export interface Profile {
+  measured_at?: string;
+  updated_at?: string;
   id: number;
   name: string;
   birth_date: string;
@@ -106,6 +108,12 @@ export interface Product {
   allergens: Allergen[];
   traces: Allergen[];
   category: string | null;
+  nutrition?: {
+    unit?: 'ml' | 'g';
+    quantity?: number;
+    serving_size?: number;
+    values: Record<string, number>;
+  } | null;
   nutri_score: string | null;
   source: 'OFF' | 'KULLANICI' | 'YONETICI';
   source_note: string | null;
@@ -139,6 +147,7 @@ export interface ProfileResult {
 }
 
 export interface EvaluateResponse {
+  announcement?: {count: number; note: string | null};
   scan_id: string;
   subject_name: string | null;
   product: Product | null;
@@ -296,6 +305,7 @@ export interface Announcement {
 }
 
 export interface AnnouncementPage extends Page<Announcement> {
+  is_demo?: boolean;
   last_import_at: string | null;
   source_url: string;
   source_name: string;

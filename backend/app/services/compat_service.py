@@ -32,6 +32,7 @@ from app.core.errors import AppException
 from app.core.i18n import t
 from app.models.compat import CompatResult, CompatRule, RuleKind
 from app.models.health_record import HealthRecord, HealthRecordKind
+from app.services.label_details import label_details
 from app.models.product import Product, VerificationStatus
 from app.models.profile import Profile
 from app.models.user import User
@@ -90,11 +91,12 @@ async def load_active_rules(db: AsyncSession) -> list[Rule]:
 
 
 def product_subject(product: Product) -> Subject:
+    label = label_details(product)
     return Subject(
-        ingredients_text=product.ingredients_text,
+        ingredients_text=label.ingredients,
         allergens_confirmed=product.allergens_confirmed,
-        allergens=tuple(product.allergens or ()),
-        traces=tuple(product.traces or ()),
+        allergens=label.allergens,
+        traces=label.traces,
         verified=product.verification_status == VerificationStatus.DOGRULANMIS,
     )
 

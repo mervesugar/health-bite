@@ -221,6 +221,7 @@ def test_weight_history_recorded_on_change_and_deletable(db_client):
         f"{PROFILES_URL}/{pid}", json={"height_cm": 182.0}, headers=headers
     )
     assert height_only.status_code == 200
+    assert height_only.json()["measured_at"] == created["measured_at"]
     expected_bmi_before_weight_change = calculate_bmi(182.0, 80.0)
     assert height_only.json()["bmi"] == expected_bmi_before_weight_change
     assert db_client.get(f"{PROFILES_URL}/{pid}/weights", headers=headers).json()["total"] == 0
@@ -241,6 +242,7 @@ def test_weight_history_recorded_on_change_and_deletable(db_client):
     items = hist_body["items"]
     assert items[0]["weight_kg"] == 80.0
     assert items[0]["bmi"] == expected_bmi_before_weight_change
+    assert items[0]["recorded_at"] == created["measured_at"]
     assert items[0]["recorded_at"].endswith(("Z", "+00:00"))
     assert items[1]["weight_kg"] == 84.0
     assert items[1]["bmi"] == calculate_bmi(182.0, 84.0)

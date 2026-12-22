@@ -6,7 +6,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { space } from '../theme/tokens';
-import { formatDecimal, istanbulMonthIndex } from '../utils/format';
+import { formatDecimal, formatDate } from '../utils/format';
 
 export interface Point {
   at: string;
@@ -34,9 +34,12 @@ export function KiloGrafigi({ points, unit }: { points: Point[]; unit: string })
     y: HEIGHT - DOT - ((p.value - min) / span) * (HEIGHT - DOT * 3),
   }));
   const last = points[points.length - 1];
-  const months = t('common.monthsShort', { returnObjects: true }) as string[];
+  const ticks = Array.from(new Set([0, Math.floor(points.length / 2), points.length - 1]));
   return (
-    <View accessible accessibilityLabel={t('health.chartA11y', { value: formatDecimal(last.value, 1), unit })}>
+    <View
+      accessible
+      accessibilityLabel={t('health.chartA11y', { value: formatDecimal(last.value, 1), unit })}
+    >
       <View style={styles.chart} onLayout={onLayout}>
         {width > 0
           ? coords.slice(1).map((c, i) => {
@@ -70,15 +73,20 @@ export function KiloGrafigi({ points, unit }: { points: Point[]; unit: string })
             ))
           : null}
         {width > 0 ? (
-          <Text style={[styles.lastLabel, { left: Math.max(0, coords[coords.length - 1].x - 40), top: Math.max(0, coords[coords.length - 1].y - 22) }]}>
+          <Text
+            style={[
+              styles.lastLabel,
+              { left: Math.max(0, width - 80), top: Math.max(0, coords[coords.length - 1].y - 22) },
+            ]}
+          >
             {`${formatDecimal(last.value, 1)} ${unit}`}
           </Text>
         ) : null}
       </View>
       <View style={styles.axis}>
-        {points.map((p, i) => (
+        {ticks.map((i) => (
           <Text key={`m${i}`} style={styles.axisLabel}>
-            {months[istanbulMonthIndex(p.at)]}
+            {points[i].at ? formatDate(points[i].at) : t('health.currentWeight')}
           </Text>
         ))}
       </View>
@@ -86,21 +94,30 @@ export function KiloGrafigi({ points, unit }: { points: Point[]; unit: string })
   );
 }
 
-const useStyles = themed(colors => StyleSheet.create({
-  chart: { height: HEIGHT, marginTop: space.md },
-  line: { position: 'absolute', height: 2, backgroundColor: colors.primary },
-  dot: {
-    position: 'absolute',
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: colors.surface,
-  },
-  lastDot: { backgroundColor: colors.primary },
-  lastLabel: { position: 'absolute', fontSize: 13, fontWeight: '700', color: colors.primary, width: 80, textAlign: 'center' },
-  axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
-  axisLabel: { fontSize: 12, color: colors.textMuted },
-  empty: { fontSize: 13, color: colors.textMuted, paddingVertical: space.md },
-}));
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    chart: { height: HEIGHT, marginTop: space.md },
+    line: { position: 'absolute', height: 2, backgroundColor: colors.primary },
+    dot: {
+      position: 'absolute',
+      width: DOT,
+      height: DOT,
+      borderRadius: DOT / 2,
+      borderWidth: 2,
+      borderColor: colors.primary,
+      backgroundColor: colors.surface,
+    },
+    lastDot: { backgroundColor: colors.primary },
+    lastLabel: {
+      position: 'absolute',
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.primary,
+      width: 80,
+      textAlign: 'center',
+    },
+    axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
+    axisLabel: { fontSize: 12, color: colors.textMuted },
+    empty: { fontSize: 13, color: colors.textMuted, paddingVertical: space.md },
+  }),
+);

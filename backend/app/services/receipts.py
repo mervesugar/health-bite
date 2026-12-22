@@ -24,10 +24,9 @@ from app.models.profile import Profile
 from app.models.receipt import Receipt, ReceiptLine
 from app.models.user import User
 from app.services.compat_service import evaluate_subject, product_subject
-from app.services.products import searchable
+from app.services.products import search_filter, searchable
 
 GROUP_KEYS = ("UYGUN_DEGIL", "DIKKAT", "UYGUN", "ESLESMEDI", "DEGERLENDIRILEMEDI")
-MIN_MATCH_SCORE = 0.5
 _UNIT_TOKEN = re.compile(r"^\d+([.,]\d+)?(g|gr|kg|l|lt|ml|cl|ad|adet|x)?$")
 _STOP = {"tam", "yagli", "yarim", "light", "adet", "paket", "pk", "kutu", "sise", "cam", "pet"}
 
@@ -47,23 +46,21 @@ async def match_product(db: AsyncSession, read_name: str) -> Product | None:
     tokens = name_tokens(read_name)
     if not tokens:
         return None
-    anchor = max(tokens, key=len)
-    candidates = (
-        await db.execute(
-            select(Product)
-            .where(searchable(), Product.name_normalized.like(f"%{anchor[:6]}%"))
-            .limit(50)
-        )
-    ).scalars().all()
-    best: tuple[float, int, Product] | None = None
+    # FR-4.3.6: brand may be in a separate column. Never resolve a tie by row order.
+    # Türkçe ünsüz yumuşaması: ekmek → ekmeği (normalize_tr: ekmegi).
+    tokens = [tok[:-1] if len(tok) >= 5 and tok.endswith("k") else tok for tok in tokens]
+    fragments = " ".join(tok[:6] for tok in tokens)
+    candidates = (await db.scalars(
+        select(Product).where(searchable(), search_filter(fragments)).limit(51)
+    )).all()
+    if len(candidates) > 50:
+        return None
+    matched = []
     for product in candidates:
-        product_tokens = name_tokens(product.name) + name_tokens(product.brand or "")
-        hits = sum(_token_hit(tok, product_tokens) for tok in tokens)
-        score = hits / len(tokens)
-        key = (score, -len(product_tokens), product)
-        if score >= MIN_MATCH_SCORE and (best is None or key[:2] > best[:2]):
-            best = key
-    return best[2] if best else None
+        words = name_tokens(product.name) + name_tokens(product.brand or "")
+        if all(_token_hit(tok, words) for tok in tokens):
+            matched.append(product)
+    return matched[0] if len(matched) == 1 else None
 
 
 def _money(value: Decimal | None) -> float | None:

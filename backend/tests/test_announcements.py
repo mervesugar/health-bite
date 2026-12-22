@@ -139,6 +139,7 @@ def test_ornek_duyurular_yalnizca_hic_aktarim_yoksa_yuklenir(db_client, monkeypa
     user = register(db_client, "kullanici@example.com")
     body = db_client.get(API, headers=user).json()
     assert body["total"] == 8 and body["last_import_at"]
+    assert body["is_demo"] is True
     assert all("(demo)" in a["company"] for a in body["items"])
     assert db_client.get(API, params={"q": "pul biber"}, headers=user).json()["total"] == 1
     # İkinci çalıştırma hiçbir şey eklemez.

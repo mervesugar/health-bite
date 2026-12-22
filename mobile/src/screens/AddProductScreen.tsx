@@ -8,6 +8,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { productsApi } from '../api/endpoints';
 import { Alan } from '../components/Alan';
+import { LabelReader } from '../components/LabelReader';
 import { Dugme } from '../components/Dugme';
 import { Ekran } from '../components/Ekran';
 import { EkranBasligi } from '../components/EkranBasligi';
@@ -40,6 +41,7 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
   const styles = useStyles();
   const { t } = useTranslation();
   const [name, setName] = useState('');
+  const [ingredients, setIngredients] = useState(route.params.draft ?? '');
   const [brand, setBrand] = useState('');
   const [barcode, setBarcode] = useState(route.params.barcode ?? '');
   const [allergens, setAllergens] = useState<string[]>([]);
@@ -57,6 +59,7 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
     try {
       const created = await productsApi.create({
         name: name.trim(),
+        ingredients_text: ingredients.trim() || undefined,
         brand: brand.trim() || undefined,
         barcode: barcode.trim() || undefined,
         allergens,
@@ -86,6 +89,9 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
         keyboardType="number-pad"
         error={fieldError(error, 'barcode')}
       />
+      <LabelReader disabled={busy} onUse={setIngredients} />
+      <Alan label={t('addProduct.ingredients')} value={ingredients} onChangeText={setIngredients}
+        multiline maxLength={5000} error={fieldError(error, 'ingredients_text')} />
       <Text style={styles.section}>
         {t('addProduct.allergens')} · {allergens.length}
       </Text>
@@ -105,7 +111,8 @@ export function AddProductScreen({ navigation, route }: Props): React.JSX.Elemen
         ))}
       </Kart>
       {error ? <HataBandi message={errorMessage(error)} /> : null}
-      <Dugme label={t('common.save')} onPress={submit} loading={busy} disabled={!name.trim()} />
+      <Text>{t('product.reviewInfo')}</Text>
+      <Dugme label={t('addProduct.submitReview')} onPress={submit} loading={busy} disabled={!name.trim()} />
     </Ekran>
   );
 }
